@@ -39,7 +39,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-course-local}
       DEMO_DATA_ENABLED: "${DEMO_DATA_ENABLED:-true}"
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/app/api/dlc/0"]
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/app/api/health"]
       interval: 5s
       timeout: 5s
       start_period: 30s

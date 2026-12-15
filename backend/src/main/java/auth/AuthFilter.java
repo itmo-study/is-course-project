@@ -34,6 +34,9 @@ public class AuthFilter implements ContainerRequestFilter {
         if (!path.startsWith("/")) {
             path = "/" + path;
         }
+        if (path.equals("/health") && "GET".equals(requestContext.getMethod())) {
+            return;
+        }
         System.out.println(path);
 
         if (!(path.startsWith("/auth") || path.startsWith("/dlc"))) {
