@@ -1,0 +1,8 @@
+[
+  {"user": "dada", "builds": ["aura-hunt", "gen-lock", "pallet-breaker", "endgame", "team-repair", "field-medic", "quiet-escape", "long-chase"]},
+  {"user": "admin", "builds": ["scourge-hooks", "gen-kicks", "terror-radius", "injury-pressure", "hook-rescue", "solo-info", "last-gate", "anti-tunnel"]},
+  {"user": "Mira", "builds": ["hex-pressure", "obsession", "team-repair", "skill-checks"]},
+  {"user": "Felix", "builds": ["carry", "basic-attacks", "quiet-escape", "self-recovery"]},
+  {"user": "Nora", "builds": ["anti-heal", "stealth", "field-medic", "boon-support"]},
+  {"user": "Theo", "builds": ["gen-kicks", "locker-search", "long-chase", "sprint-recovery"]}
+]

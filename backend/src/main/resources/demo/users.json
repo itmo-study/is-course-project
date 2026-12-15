@@ -1,0 +1,8 @@
+[
+  {"username": "dada", "email": "dada@example.com", "password": "dada", "roles": ["ROLE_USER"]},
+  {"username": "admin", "email": "admin@example.com", "password": "admin", "roles": ["ROLE_USER", "ROLE_ADMIN"]},
+  {"username": "Mira", "email": "mira@example.com", "password": "demo-mira", "roles": ["ROLE_USER"]},
+  {"username": "Felix", "email": "felix@example.com", "password": "demo-felix", "roles": ["ROLE_USER"]},
+  {"username": "Nora", "email": "nora@example.com", "password": "demo-nora", "roles": ["ROLE_USER"]},
+  {"username": "Theo", "email": "theo@example.com", "password": "demo-theo", "roles": ["ROLE_USER"]}
+]

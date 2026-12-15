@@ -5,19 +5,29 @@ import _repository.build.KillerBuildRepository;
 import _repository.build.SurvivorBuildRepository;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
-import model._utils.Role;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import model._utils.BaseEntity;
+import model._utils.Build;
 import model._utils.User;
+import model._utils.rating.UserKillerBuildRating;
+import model._utils.rating.UserSurvivorBuildRating;
 import model.build.KillerBuild;
 import model.build.SurvivorBuild;
+import model.match.KillerMatch;
+import model.match.SurvivorMatch;
 import model.perk.KillerPerk;
 import model.perk.SurvivorPerk;
-import utils.Utility;
+import model.tag.KillerBuildTag;
+import model.tag.SurvivorBuildTag;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-import static utils.UserGenerator.generateUser;
 import static utils.UserGenerator.hashPassword;
 
 @Stateless
@@ -32,51 +42,135 @@ public class DemoDataSeeder {
     @EJB
     private SurvivorBuildRepository survivorBuildRepository;
 
-    @EJB
-    private Utility utility;
+    @PersistenceContext
+    private EntityManager em;
 
     public void seedIfEmpty(List<KillerPerk> killerPerks, List<SurvivorPerk> survivorPerks) {
         if (userRepository.hasAny() || killerBuildRepository.hasAny() || survivorBuildRepository.hasAny()) {
             return;
         }
 
-        generateUsers(10);
-        generateBuilds(25, new ArrayList<>(killerPerks), new ArrayList<>(survivorPerks));
+        var data = DemoData.load();
+        var users = createUsers(data.users());
+        var builds = createBuilds(data.builds(), killerPerks, survivorPerks);
+        addFavorites(data.favorites(), users, builds);
+        addTags(data.tags(), users, builds);
+        addMatches(data.matches(), users, builds);
+        em.flush();
+        addRatings(data.ratings(), users, builds);
     }
 
-    private void generateUsers(int count) {
-        List<User> users = new ArrayList<>();
-
-        User dada = new User();
-        dada.setUsername("dada");
-        dada.setEmail("dada@gmail.com");
-        dada.setRoles(new HashSet<>(List.of(Role.ROLE_USER)));
-        dada.setPassword(hashPassword("dada"));
-        users.add(dada);
-
-        User admin = new User();
-        admin.setUsername("admin");
-        admin.setEmail("admin@gmail.com");
-        admin.setRoles(new HashSet<>(List.of(Role.ROLE_ADMIN, Role.ROLE_USER)));
-        admin.setPassword(hashPassword("admin"));
-        users.add(admin);
-
-        for (int i = 0; i < count; i++) {
+    private Map<String, User> createUsers(List<DemoData.Account> accounts) {
+        Map<String, User> users = new HashMap<>();
+        for (var account : accounts) {
+            User user = new User();
+            user.setUsername(account.username());
+            user.setEmail(account.email());
+            user.setRoles(new HashSet<>(account.roles()));
+            user.setPassword(hashPassword(account.password()));
+            if (users.putIfAbsent(account.username(), user) != null) {
+                throw new IllegalStateException("Повторяется логин " + account.username());
+            }
             // нужно ли инжектить сервис?
-            users.add(generateUser());
+            userRepository.create(user);
         }
-
-        userRepository.createAll(users);
+        return users;
     }
 
-    private void generateBuilds(int count, List<KillerPerk> killerPerks, List<SurvivorPerk> survivorPerks) {
-        List<KillerBuild> killerBuilds = new ArrayList<>();
-        List<SurvivorBuild> survivorBuilds = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            killerBuilds.add(utility.generateRandomKillerBuild(killerPerks));
-            survivorBuilds.add(utility.generateRandomSurvivorBuild(survivorPerks));
+    private Map<String, Build> createBuilds(List<DemoData.Loadout> loadouts,
+                                            List<KillerPerk> killerPerks, List<SurvivorPerk> survivorPerks) {
+        var killers = killerPerks.stream().collect(Collectors.toMap(KillerPerk::getId, Function.identity()));
+        var survivors = survivorPerks.stream().collect(Collectors.toMap(SurvivorPerk::getId, Function.identity()));
+        Map<String, Build> builds = new HashMap<>();
+        for (var row : loadouts) {
+            if (row.perks().size() != 4 || new HashSet<>(row.perks()).size() != 4) {
+                throw new IllegalStateException("Билд должен содержать четыре разных перка: " + row.key());
+            }
+            Build build = switch (row.side()) {
+                case KILLER -> {
+                    var killer = new KillerBuild();
+                    row.perks().forEach(id -> killer.getPerks().add(required(killers, id)));
+                    killer.setUsageCount(row.usageCount());
+                    killer.setApprovedByAdmin(row.approved());
+                    yield killer;
+                }
+                case SURVIVOR -> {
+                    var survivor = new SurvivorBuild();
+                    row.perks().forEach(id -> survivor.getPerks().add(required(survivors, id)));
+                    survivor.setUsageCount(row.usageCount());
+                    survivor.setApprovedByAdmin(row.approved());
+                    yield survivor;
+                }
+            };
+            if (builds.putIfAbsent(row.key(), build) != null) {
+                throw new IllegalStateException("Повторяется ключ билда " + row.key());
+            }
+            em.persist(build);
         }
-        killerBuildRepository.createAll(killerBuilds);
-        survivorBuildRepository.createAll(survivorBuilds);
+        return builds;
+    }
+
+    private void addFavorites(List<DemoData.Favorites> favorites, Map<String, User> users, Map<String, Build> builds) {
+        for (var row : favorites) {
+            User user = required(users, row.user());
+            for (String key : row.builds()) {
+                Build build = required(builds, key);
+                if (build instanceof KillerBuild killer) {
+                    user.addFavoriteKillerBuild(killer);
+                } else {
+                    user.addFavoriteSurvivorBuild((SurvivorBuild) build);
+                }
+            }
+        }
+    }
+
+    private void addTags(List<DemoData.Tag> tags, Map<String, User> users, Map<String, Build> builds) {
+        for (var row : tags) {
+            User user = required(users, row.user());
+            Build build = required(builds, row.build());
+            if (build instanceof KillerBuild killer) {
+                em.persist(new KillerBuildTag(0, killer, user, row.tag()));
+            } else {
+                em.persist(new SurvivorBuildTag(0, (SurvivorBuild) build, user, row.tag()));
+            }
+        }
+    }
+
+    private void addMatches(List<DemoData.Match> matches, Map<String, User> users, Map<String, Build> builds) {
+        for (var row : matches) {
+            User user = required(users, row.user());
+            Build build = required(builds, row.build());
+            BaseEntity match = build instanceof KillerBuild killer
+                    ? new KillerMatch(0, killer, user, row.won())
+                    : new SurvivorMatch(0, (SurvivorBuild) build, user, row.won());
+            em.persist(match);
+            // @PrePersist подставляет текущее время при сохранении матча.
+            match.setCreatedAt(row.createdAt());
+        }
+    }
+
+    private void addRatings(List<DemoData.Ratings> ratings, Map<String, User> users, Map<String, Build> builds) {
+        for (var row : ratings) {
+            Build build = required(builds, row.build());
+            row.scores().forEach((username, score) -> {
+                User user = required(users, username);
+                if (score == null || score < 1 || score > 10) {
+                    throw new IllegalStateException("Недопустимая оценка для билда " + row.build());
+                }
+                if (build instanceof KillerBuild killer) {
+                    em.persist(new UserKillerBuildRating(null, user, killer, score));
+                } else {
+                    em.persist(new UserSurvivorBuildRating(null, user, (SurvivorBuild) build, score));
+                }
+            });
+        }
+    }
+
+    private static <K, V> V required(Map<K, V> values, K key) {
+        V value = values.get(key);
+        if (value == null) {
+            throw new IllegalStateException("Неизвестный ключ в демоданных: " + key);
+        }
+        return value;
     }
 }

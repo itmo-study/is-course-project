@@ -114,7 +114,7 @@
                 <version>3.4.0</version>
                 <!-- костылек -->
                 <configuration>
-                    <warSourceIncludes>WEB-INF/classes/META-INF/persistence.xml</warSourceIncludes>
+                    <warSourceIncludes>WEB-INF/classes/META-INF/persistence.xml,WEB-INF/classes/demo/*.json</warSourceIncludes>
                 </configuration>
             </plugin>
         </plugins>
@@ -125,6 +125,7 @@
                 <directory>src/main/resources</directory>
                 <includes>
                     <include>META-INF/persistence.xml</include>
+                    <include>demo/*.json</include>
                 </includes>
             </resource>
         </resources>
