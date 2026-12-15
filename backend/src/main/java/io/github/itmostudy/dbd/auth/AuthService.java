@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.auth;
 
-import io.github.itmostudy.dbd.user.Role;
 import io.github.itmostudy.dbd.user.User;
+import io.github.itmostudy.dbd.user.UserRole;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
@@ -33,16 +33,16 @@ public class AuthService {
     public String createUser(User user) {
         // TODO: отсутствует проверочка
 /*        User mUser = getUserByName(user.getUsername());
-        AdminRequest mAdminRequest = getAdminRequestByName(user.getUsername());
+        AdminRegistrationRequest mAdminRegistrationRequest = getAdminRegistrationRequestByName(user.getUsername());
 
-        if (mUser != null || mAdminRequest != null) {
+        if (mUser != null || mAdminRegistrationRequest != null) {
             System.out.println("meow1: " + mUser == null ? "null" : mUser.toString());
-            System.out.println("meow2: " + mAdminRequest == null ? "null" : mAdminRequest.toString());
+            System.out.println("meow2: " + mAdminRegistrationRequest == null ? "null" : mAdminRegistrationRequest.toString());
             return "User already exists";
         }*/
 
         // если нет роли админа, то создаем пользователя
-        if (!user.getRoles().contains(Role.ROLE_ADMIN)) {
+        if (!user.getRoles().contains(UserRole.ROLE_ADMIN)) {
             user.setPassword(BCrypt.hashpw(user.getPassword(), BCrypt.gensalt()));
             em.persist(user);
             return "User successfully signed up";
@@ -50,7 +50,7 @@ public class AuthService {
 
         // если роль админа есть и админы в системе существуют, создаем заявку
         if (this.getAdminsList() != null && !this.getAdminsList().isEmpty()) {
-            em.persist(new AdminRequest(
+            em.persist(new AdminRegistrationRequest(
                     user.getUsername(),
                     BCrypt.hashpw(user.getPassword(), BCrypt.gensalt())
             ));
@@ -80,11 +80,11 @@ public class AuthService {
     }
 
     @Transactional
-    public AdminRequest getAdminRequestByName(String name) {
-        String jpql = "SELECT o FROM AdminRequest o WHERE o.name = :name";
-        Query query = em.createQuery(jpql, AdminRequest.class);
+    public AdminRegistrationRequest getAdminRegistrationRequestByName(String name) {
+        String jpql = "SELECT o FROM AdminRegistrationRequest o WHERE o.name = :name";
+        Query query = em.createQuery(jpql, AdminRegistrationRequest.class);
         query.setParameter("name", name);
-        List<AdminRequest> users = query.getResultList();
+        List<AdminRegistrationRequest> users = query.getResultList();
         System.out.println(users.toString());
         if (users.isEmpty()) return null;
         return users.get(0);
@@ -96,18 +96,18 @@ public class AuthService {
                         "SELECT u FROM User u WHERE :role MEMBER OF u.roles",
                         User.class
                 )
-                .setParameter("role", Role.ROLE_ADMIN)
+                .setParameter("role", UserRole.ROLE_ADMIN)
                 .getResultList();
     }
 
-    public User createEntityFromDTO(UserDTO userDTO) {
+    public User createUserFromRequest(AuthRequest authRequest) {
         User user = new User();
-        user.setUsername(userDTO.getName());
-        user.setPassword(userDTO.getPassword());
+        user.setUsername(authRequest.getName());
+        user.setPassword(authRequest.getPassword());
         user.setRoles(
-                new HashSet<Role>(Arrays.asList(userDTO.getIsAdmin().equals("true") ?
-                    new Role[]{Role.ROLE_ADMIN, Role.ROLE_USER} :
-                    new Role[]{Role.ROLE_USER})));
+                new HashSet<UserRole>(Arrays.asList(authRequest.getIsAdmin().equals("true") ?
+                    new UserRole[]{UserRole.ROLE_ADMIN, UserRole.ROLE_USER} :
+                    new UserRole[]{UserRole.ROLE_USER})));
         return user;
     }
 }

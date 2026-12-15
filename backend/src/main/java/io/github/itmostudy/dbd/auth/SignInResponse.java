@@ -1,6 +1,6 @@
 package io.github.itmostudy.dbd.auth;
 
-import io.github.itmostudy.dbd.user.Role;
+import io.github.itmostudy.dbd.user.UserRole;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,5 +14,5 @@ import java.util.List;
 @NoArgsConstructor
 public class SignInResponse {
     private String token;
-    private List<Role> roles;
+    private List<UserRole> roles;
 }

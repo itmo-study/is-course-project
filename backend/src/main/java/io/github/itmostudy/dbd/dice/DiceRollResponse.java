@@ -9,7 +9,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class DiceAPIDTO {
+public class DiceRollResponse {
     // {
     //      "input":"1d20",
     //      "result":19,

@@ -4,7 +4,7 @@ import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRating;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRatingRepository;
 import io.github.itmostudy.dbd.common.persistence.BaseService;
-import io.github.itmostudy.dbd.startup.GlobalState;
+import io.github.itmostudy.dbd.startup.PerkCache;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -22,10 +22,10 @@ public class SurvivorBuildService extends BaseService<SurvivorBuild, Long> {
     private UserSurvivorBuildRatingRepository ratingRepository;
 
     @EJB
-    private GlobalState globalState;
+    private PerkCache perkCache;
 
     @EJB
-    private Utility utility;
+    private RandomBuildGenerator randomBuildGenerator;
 
     @Override
     protected SurvivorBuildRepository getRepository() {
@@ -33,7 +33,7 @@ public class SurvivorBuildService extends BaseService<SurvivorBuild, Long> {
     }
 
     public SurvivorBuild generateRandomSurvivorBuild() {
-        return utility.generateRandomSurvivorBuild(globalState.getSurvivorPerks());
+        return randomBuildGenerator.generateRandomSurvivorBuild(perkCache.getSurvivorPerks());
     }
 
     @TransactionAttribute

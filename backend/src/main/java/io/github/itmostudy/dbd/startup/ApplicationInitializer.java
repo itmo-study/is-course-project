@@ -10,7 +10,7 @@ import jakarta.ejb.Startup;
 
 @Startup
 @Singleton
-public class Initializer {
+public class ApplicationInitializer {
 
     // До V3 каталог загружался из JSON при старте приложения.
     // TOOD: локалка
@@ -20,7 +20,7 @@ public class Initializer {
     // private static final String PATH = "json/final-output.json";
 
     @EJB
-    private GlobalState globalState;
+    private PerkCache perkCache;
 
     @EJB
     private KillerPerkRepository killerPerkRepository;
@@ -36,11 +36,11 @@ public class Initializer {
     @PostConstruct
     public void init() {
         System.out.println("Initializing...");
-        // инициализация GlobalState
+        // инициализация PerkCache
         var killerPerks = killerPerkRepository.findAll();
         var survivorPerks = survivorPerkRepository.findAll();
-        globalState.setKillerPerks(killerPerks);
-        globalState.setSurvivorPerks(survivorPerks);
+        perkCache.setKillerPerks(killerPerks);
+        perkCache.setSurvivorPerks(survivorPerks);
 
         if (Boolean.parseBoolean(System.getenv("DEMO_DATA_ENABLED"))) {
             demoDataSeeder.seedIfEmpty(killerPerks, survivorPerks);

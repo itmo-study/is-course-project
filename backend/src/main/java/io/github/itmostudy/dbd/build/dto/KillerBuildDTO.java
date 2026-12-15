@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.build.dto;
 
 import io.github.itmostudy.dbd.build.model.KillerBuild;
-import io.github.itmostudy.dbd.catalog.perk.KillerPerkDTO;
+import io.github.itmostudy.dbd.catalog.perk.KillerPerkDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,18 +14,18 @@ import java.util.stream.Collectors;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class KillerBuildDTO {
+public class KillerBuildDto {
     private Long id;
-    private List<KillerPerkDTO> perks;
+    private List<KillerPerkDto> perks;
     private long usageCount = 1;
     private double rating = 10;
     private boolean approvedByAdmin;
 
-    public static KillerBuildDTO fromEntity(KillerBuild build) {
-        return new KillerBuildDTO(
+    public static KillerBuildDto fromEntity(KillerBuild build) {
+        return new KillerBuildDto(
                 build.getId(),
                 build.getPerks().stream()
-                        .map(KillerPerkDTO::fromEntity)
+                        .map(KillerPerkDto::fromEntity)
                         .collect(Collectors.toList()),
                 build.getUsageCount(),
                 build.getRating(),

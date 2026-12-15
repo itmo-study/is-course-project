@@ -3,9 +3,9 @@ package io.github.itmostudy.dbd.auth;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
-import io.github.itmostudy.dbd.common.response.ResponseEntity;
-import io.github.itmostudy.dbd.common.response.ResponseStatus;
-import io.github.itmostudy.dbd.user.Role;
+import io.github.itmostudy.dbd.common.response.ApiResponse;
+import io.github.itmostudy.dbd.common.response.ApiResponseStatus;
+import io.github.itmostudy.dbd.user.UserRole;
 import jakarta.annotation.Priority;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 @Provider  // аннотация, чтобы зарегистрировать фильтр как ресурс
 @Priority(2)  // фильтр с наибольшим приоритетом
-public class AuthFilter implements ContainerRequestFilter {
+public class JwtAuthenticationFilter implements ContainerRequestFilter {
 
     private final static String SECRET_KEY = "secret_key";
 
@@ -49,7 +49,7 @@ public class AuthFilter implements ContainerRequestFilter {
                 System.out.println("Request denied");
                 requestContext.abortWith(
                         Response.status(Response.Status.UNAUTHORIZED)
-                                .entity(new ResponseEntity(ResponseStatus.ERROR, "Authorization token is missing or malformed", null))
+                                .entity(new ApiResponse(ApiResponseStatus.ERROR, "Authorization token is missing or malformed", null))
                                 .build()
                 );
                 return;
@@ -72,7 +72,7 @@ public class AuthFilter implements ContainerRequestFilter {
                 Long userId = decodedJWT.getClaim("id").asLong();
 
                 // извлечение ролей
-                List<Role> roles = parseRolesFromJwt(decodedJWT.getClaim("roles").asString());
+                List<UserRole> roles = parseRolesFromJwt(decodedJWT.getClaim("roles").asString());
 
                 // Устанавливаем кастомный SecurityContext
                 requestContext.setSecurityContext(new SecurityContext() {
@@ -83,7 +83,7 @@ public class AuthFilter implements ContainerRequestFilter {
 
                     @Override
                     public boolean isUserInRole(String role) {
-                        return roles != null && roles.contains(Role.valueOf(role));
+                        return roles != null && roles.contains(UserRole.valueOf(role));
                     }
 
                     @Override
@@ -97,11 +97,11 @@ public class AuthFilter implements ContainerRequestFilter {
                     }
                 });
 
-                if (path.matches("^/build/(survivor|killer)/([\\w-]+)/approve$") && !requestContext.getSecurityContext().isUserInRole(Role.ROLE_ADMIN.toString())) {
+                if (path.matches("^/build/(survivor|killer)/([\\w-]+)/approve$") && !requestContext.getSecurityContext().isUserInRole(UserRole.ROLE_ADMIN.toString())) {
                     System.out.println("Request denied. User does not have admin privilege");
                     requestContext.abortWith(
                             Response.status(Response.Status.UNAUTHORIZED)
-                                    .entity(new ResponseEntity(ResponseStatus.ERROR, "User does not have admin privilege", null))
+                                    .entity(new ApiResponse(ApiResponseStatus.ERROR, "User does not have admin privilege", null))
                                     .build()
                     );
                 }
@@ -111,7 +111,7 @@ public class AuthFilter implements ContainerRequestFilter {
 
                 requestContext.abortWith(
                         Response.status(Response.Status.UNAUTHORIZED)
-                                .entity(new ResponseEntity(ResponseStatus.ERROR, "Invalid or expired token", null))
+                                .entity(new ApiResponse(ApiResponseStatus.ERROR, "Invalid or expired token", null))
                                 .build()
                 );
             }
@@ -120,7 +120,7 @@ public class AuthFilter implements ContainerRequestFilter {
         }
     }
 
-    public List<Role> parseRolesFromJwt(String rolesClaim) {
+    public List<UserRole> parseRolesFromJwt(String rolesClaim) {
         if (rolesClaim == null || rolesClaim.trim().isEmpty()) {
             return Collections.emptyList();
         }
@@ -136,7 +136,7 @@ public class AuthFilter implements ContainerRequestFilter {
 
         return Arrays.stream(cleanedRoles.split(","))
                 .map(String::trim)
-                .map(Role::valueOf)
+                .map(UserRole::valueOf)
                 .collect(Collectors.toList());
     }
 }

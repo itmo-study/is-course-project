@@ -9,7 +9,7 @@ import io.github.itmostudy.dbd.build.rating.UserKillerBuildRating;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRating;
 import io.github.itmostudy.dbd.catalog.perk.KillerPerk;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerk;
-import io.github.itmostudy.dbd.common.persistence.BaseEntity;
+import io.github.itmostudy.dbd.common.persistence.TimestampedEntity;
 import io.github.itmostudy.dbd.match.KillerMatch;
 import io.github.itmostudy.dbd.match.SurvivorMatch;
 import io.github.itmostudy.dbd.tag.KillerBuildTag;
@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static io.github.itmostudy.dbd.startup.demo.UserGenerator.hashPassword;
+import static io.github.itmostudy.dbd.startup.demo.DemoUserGenerator.hashPassword;
 
 @Stateless
 public class DemoDataSeeder {
@@ -140,7 +140,7 @@ public class DemoDataSeeder {
         for (var row : matches) {
             User user = required(users, row.user());
             Build build = required(builds, row.build());
-            BaseEntity match = build instanceof KillerBuild killer
+            TimestampedEntity match = build instanceof KillerBuild killer
                     ? new KillerMatch(0, killer, user, row.won())
                     : new SurvivorMatch(0, (SurvivorBuild) build, user, row.won());
             em.persist(match);

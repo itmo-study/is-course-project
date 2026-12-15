@@ -1,8 +1,8 @@
 package io.github.itmostudy.dbd.match;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.github.itmostudy.dbd.build.dto.KillerBuildDTO;
-import io.github.itmostudy.dbd.user.UserDTO;
+import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
+import io.github.itmostudy.dbd.user.UserDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,27 +14,27 @@ import java.util.stream.Collectors;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class KillerMatchDTO {
+public class KillerMatchDto {
     private Long id;
-    private KillerBuildDTO build;
+    private KillerBuildDto build;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private UserDTO user;
+    private UserDto user;
     private boolean won;
     private String createdAt;
     private String updatedAt;
 
-    public static KillerMatchDTO fromEntity(KillerMatch match) {
+    public static KillerMatchDto fromEntity(KillerMatch match) {
         if (match == null) {
             return null;
         }
 
-        KillerBuildDTO buildDTO = match.getBuild() != null ? KillerBuildDTO.fromEntity(match.getBuild()) : null;
-        UserDTO userDTO = match.getUser() != null ? UserDTO.fromEntity(match.getUser()) : null;
+        KillerBuildDto buildDto = match.getBuild() != null ? KillerBuildDto.fromEntity(match.getBuild()) : null;
+        UserDto userDto = match.getUser() != null ? UserDto.fromEntity(match.getUser()) : null;
 
-        return new KillerMatchDTO(
+        return new KillerMatchDto(
                 match.getId(),
-                buildDTO,
-                userDTO,
+                buildDto,
+                userDto,
                 match.isWon(),
                 match.getCreatedAt(),
                 match.getUpdatedAt()

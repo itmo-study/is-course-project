@@ -1,4 +1,4 @@
 package io.github.itmostudy.dbd.catalog.character;
 
-public interface Character {
+public interface GameCharacter {
 }

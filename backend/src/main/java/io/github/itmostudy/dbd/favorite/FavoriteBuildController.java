@@ -1,12 +1,12 @@
 package io.github.itmostudy.dbd.favorite;
 
 import io.github.itmostudy.dbd.auth.UserPrincipal;
-import io.github.itmostudy.dbd.build.dto.KillerBuildDTO;
-import io.github.itmostudy.dbd.build.dto.SurvivorBuildDTO;
+import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
+import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
-import io.github.itmostudy.dbd.common.response.ResponseEntity;
-import io.github.itmostudy.dbd.common.response.ResponseStatus;
+import io.github.itmostudy.dbd.common.response.ApiResponse;
+import io.github.itmostudy.dbd.common.response.ApiResponseStatus;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ws.rs.*;
@@ -22,9 +22,9 @@ import java.util.List;
 @Path("/favorites")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class FavoriteController {
+public class FavoriteBuildController {
     @EJB
-    private FavoriteService favoriteService;
+    private FavoriteBuildService favoriteBuildService;
 
     @GET
     @Path("/build/survivor")
@@ -32,16 +32,16 @@ public class FavoriteController {
         try {
             UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
-            List<SurvivorBuild> builds = favoriteService.getFavoriteSurvivorBuilds(userPrincipal.getUserId());
-            List<SurvivorBuildDTO> dtos = new ArrayList<>();
+            List<SurvivorBuild> builds = favoriteBuildService.getFavoriteSurvivorBuilds(userPrincipal.getUserId());
+            List<SurvivorBuildDto> dtos = new ArrayList<>();
             for(SurvivorBuild build : builds) {
-                dtos.add(SurvivorBuildDTO.fromEntity(build));
+                dtos.add(SurvivorBuildDto.fromEntity(build));
             }
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", dtos)).build();
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", dtos)).build();
         } catch (IllegalStateException e) {
             // пока не работает корректно
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }
@@ -55,12 +55,12 @@ public class FavoriteController {
         try {
             UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
-            favoriteService.addSurvivorBuildToFavorites(userPrincipal.getUserId(), buildId);
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+            favoriteBuildService.addSurvivorBuildToFavorites(userPrincipal.getUserId(), buildId);
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
         } catch (IllegalArgumentException e) {
             // пока не работает корректно
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }
@@ -74,11 +74,11 @@ public class FavoriteController {
         try {
             UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
-            favoriteService.removeSurvivorBuildFromFavorites(userPrincipal.getUserId(), buildId);
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+            favoriteBuildService.removeSurvivorBuildFromFavorites(userPrincipal.getUserId(), buildId);
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
         } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }
@@ -89,16 +89,16 @@ public class FavoriteController {
         try {
             UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
-            List<KillerBuild> builds = favoriteService.getFavoriteKillerBuilds(userPrincipal.getUserId());
-            List<KillerBuildDTO> dtos = new ArrayList<>();
+            List<KillerBuild> builds = favoriteBuildService.getFavoriteKillerBuilds(userPrincipal.getUserId());
+            List<KillerBuildDto> dtos = new ArrayList<>();
             for(KillerBuild build : builds) {
-                dtos.add(KillerBuildDTO.fromEntity(build));
+                dtos.add(KillerBuildDto.fromEntity(build));
             }
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", dtos)).build();
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", dtos)).build();
         } catch (IllegalStateException e) {
             // пока не работает корректно
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }
@@ -112,11 +112,11 @@ public class FavoriteController {
         try {
             UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
-            favoriteService.addKillerBuildToFavorites(userPrincipal.getUserId(), buildId);
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+            favoriteBuildService.addKillerBuildToFavorites(userPrincipal.getUserId(), buildId);
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
         } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }
@@ -130,11 +130,11 @@ public class FavoriteController {
         try {
             UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
-            favoriteService.removeKillerBuildFromFavorites(userPrincipal.getUserId(), buildId);
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+            favoriteBuildService.removeKillerBuildFromFavorites(userPrincipal.getUserId(), buildId);
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
         } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }

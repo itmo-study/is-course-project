@@ -13,7 +13,7 @@ import jakarta.ejb.TransactionAttribute;
 import java.util.List;
 
 @Stateless
-public class FavoriteService {
+public class FavoriteBuildService {
     @EJB
     protected UserRepository userRepository;
 

@@ -14,7 +14,7 @@ import java.util.List;
 @Startup
 @Getter
 @Setter
-public class GlobalState {
+public class PerkCache {
     public List<KillerPerk> killerPerks = new ArrayList<>();
     public List<SurvivorPerk> survivorPerks = new ArrayList<>();
 }

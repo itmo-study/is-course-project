@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.build.dto;
 
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
-import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkDTO;
+import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,18 +14,18 @@ import java.util.stream.Collectors;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class SurvivorBuildDTO {
+public class SurvivorBuildDto {
     private Long id;
-    private List<SurvivorPerkDTO> perks;
+    private List<SurvivorPerkDto> perks;
     private long usageCount = 1;
     private double rating = 10;
     private boolean approvedByAdmin;
 
-    public static SurvivorBuildDTO fromEntity(SurvivorBuild build) {
-        return new SurvivorBuildDTO(
+    public static SurvivorBuildDto fromEntity(SurvivorBuild build) {
+        return new SurvivorBuildDto(
                 build.getId(),
                 build.getPerks().stream()
-                        .map(SurvivorPerkDTO::fromEntity)
+                        .map(SurvivorPerkDto::fromEntity)
                         .collect(Collectors.toList()),
                 build.getUsageCount(),
                 build.getRating(),

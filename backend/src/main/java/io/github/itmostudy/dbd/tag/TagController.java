@@ -3,8 +3,8 @@ package io.github.itmostudy.dbd.tag;
 import io.github.itmostudy.dbd.auth.UserPrincipal;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
-import io.github.itmostudy.dbd.common.response.ResponseEntity;
-import io.github.itmostudy.dbd.common.response.ResponseStatus;
+import io.github.itmostudy.dbd.common.response.ApiResponse;
+import io.github.itmostudy.dbd.common.response.ApiResponseStatus;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -62,19 +62,19 @@ public class TagController {
         if (tags == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        List<KillerBuildTagDTO> tagDTOs = new ArrayList<>();
+        List<KillerBuildTagDto> tagDtos = new ArrayList<>();
         for (KillerBuildTag tag : tags) {
-            KillerBuildTagDTO tagDTO = KillerBuildTagDTO.fromEntity(tag);
-            tagDTOs.add(tagDTO);
+            KillerBuildTagDto tagDto = KillerBuildTagDto.fromEntity(tag);
+            tagDtos.add(tagDto);
         }
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", tagDTOs)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", tagDtos)).build();
     }
 
     @POST
     @Path("/build/killer")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addKillerBuildTag(KillerBuildTagDTO dto, @Context SecurityContext securityContext) {
+    public Response addKillerBuildTag(KillerBuildTagDto dto, @Context SecurityContext securityContext) {
         KillerBuildTag tag = new KillerBuildTag();
 
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
@@ -89,7 +89,7 @@ public class TagController {
         tag.setUser(user);
 
         killerBuildTagService.addKillerBuildTag(tag);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 
     @DELETE
@@ -107,7 +107,7 @@ public class TagController {
         tag.setId(id);
 
         killerBuildTagService.removeKillerBuildTag(tag);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 
     @GET
@@ -146,19 +146,19 @@ public class TagController {
         if (tags == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        List<SurvivorBuildTagDTO> tagDTOs = new ArrayList<>();
+        List<SurvivorBuildTagDto> tagDtos = new ArrayList<>();
         for (SurvivorBuildTag tag : tags) {
-            SurvivorBuildTagDTO tagDTO = SurvivorBuildTagDTO.fromEntity(tag);
-            tagDTOs.add(tagDTO);
+            SurvivorBuildTagDto tagDto = SurvivorBuildTagDto.fromEntity(tag);
+            tagDtos.add(tagDto);
         }
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", tagDTOs)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", tagDtos)).build();
     }
 
     @POST
     @Path("/build/survivor")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addSurvivorBuildTag(SurvivorBuildTagDTO dto, @Context SecurityContext securityContext) {
+    public Response addSurvivorBuildTag(SurvivorBuildTagDto dto, @Context SecurityContext securityContext) {
         SurvivorBuildTag tag = new SurvivorBuildTag();
 
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
@@ -173,7 +173,7 @@ public class TagController {
         tag.setUser(user);
 
         survivorBuildTagService.addSurvivorBuildTag(tag);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 
     @DELETE
@@ -191,6 +191,6 @@ public class TagController {
         tag.setId(id);
 
         survivorBuildTagService.removeSurvivorBuildTag(tag);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 }

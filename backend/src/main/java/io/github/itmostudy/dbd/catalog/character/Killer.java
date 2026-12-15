@@ -17,7 +17,7 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "killer")
-public class Killer implements Character {
+public class Killer implements GameCharacter {
     @Id
     //@GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -29,7 +29,7 @@ public class Killer implements Character {
     private List<KillerPerk> perks = new ArrayList<>();
 
     @OneToMany(mappedBy = "killer", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Addon> addon = new ArrayList<>();
+    private List<KillerAddon> addon = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "dlc_id")

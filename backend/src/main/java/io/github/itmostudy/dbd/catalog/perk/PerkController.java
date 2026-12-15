@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.catalog.perk;
 
-import io.github.itmostudy.dbd.common.response.ResponseEntity;
-import io.github.itmostudy.dbd.common.response.ResponseStatus;
+import io.github.itmostudy.dbd.common.response.ApiResponse;
+import io.github.itmostudy.dbd.common.response.ApiResponseStatus;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ws.rs.GET;
@@ -32,12 +32,12 @@ public class PerkController {
         if (perks == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        List<SurvivorPerkDTO> perkDTOs = new ArrayList<>();
+        List<SurvivorPerkDto> perkDtos = new ArrayList<>();
         for (SurvivorPerk perk : perks) {
-            SurvivorPerkDTO perkDTO = SurvivorPerkDTO.fromEntity(perk);
-            perkDTOs.add(perkDTO);
+            SurvivorPerkDto perkDto = SurvivorPerkDto.fromEntity(perk);
+            perkDtos.add(perkDto);
         }
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", perkDTOs)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", perkDtos)).build();
     }
 
     @GET
@@ -48,11 +48,11 @@ public class PerkController {
         if (perks == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        List<KillerPerkDTO> perkDTOs = new ArrayList<>();
+        List<KillerPerkDto> perkDtos = new ArrayList<>();
         for (KillerPerk perk : perks) {
-            KillerPerkDTO perkDTO = KillerPerkDTO.fromEntity(perk);
-            perkDTOs.add(perkDTO);
+            KillerPerkDto perkDto = KillerPerkDto.fromEntity(perk);
+            perkDtos.add(perkDto);
         }
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", perkDTOs)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", perkDtos)).build();
     }
 }

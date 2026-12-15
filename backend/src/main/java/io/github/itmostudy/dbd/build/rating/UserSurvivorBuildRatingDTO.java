@@ -5,17 +5,17 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class UserSurvivorBuildRatingDTO {
+public class UserSurvivorBuildRatingDto {
     private Long id;
     private Long userId;
     private Long buildId;
     private int rating;
 
-    public static UserSurvivorBuildRatingDTO fromEntity(UserSurvivorBuildRating entity) {
+    public static UserSurvivorBuildRatingDto fromEntity(UserSurvivorBuildRating entity) {
         if (entity == null) {
             return null;
         }
-        UserSurvivorBuildRatingDTO dto = new UserSurvivorBuildRatingDTO();
+        UserSurvivorBuildRatingDto dto = new UserSurvivorBuildRatingDto();
         dto.setId(entity.getId());
         dto.setUserId(entity.getUser().getId());
         dto.setBuildId(entity.getBuild().getId());

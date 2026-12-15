@@ -9,14 +9,14 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class SurvivorPerkDTO {
+public class SurvivorPerkDto {
     private Long id;
     private String name;
     private String description;
     private Long survivorId; // Только ID для избежания цикла
 
-    public static SurvivorPerkDTO fromEntity(SurvivorPerk perk) {
-        return new SurvivorPerkDTO(
+    public static SurvivorPerkDto fromEntity(SurvivorPerk perk) {
+        return new SurvivorPerkDto(
                 perk.getId(),
                 perk.getName(),
                 perk.getDescription(),

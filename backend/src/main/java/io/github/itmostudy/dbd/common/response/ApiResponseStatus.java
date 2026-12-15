@@ -1,6 +1,6 @@
 package io.github.itmostudy.dbd.common.response;
 
-public enum ResponseStatus {
+public enum ApiResponseStatus {
     SUCCESS,
     ERROR
 }

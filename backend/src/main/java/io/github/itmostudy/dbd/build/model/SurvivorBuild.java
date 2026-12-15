@@ -2,7 +2,7 @@ package io.github.itmostudy.dbd.build.model;
 
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRating;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerk;
-import io.github.itmostudy.dbd.common.persistence.BaseEntity;
+import io.github.itmostudy.dbd.common.persistence.TimestampedEntity;
 import io.github.itmostudy.dbd.match.SurvivorMatch;
 import io.github.itmostudy.dbd.tag.SurvivorBuildTag;
 import io.github.itmostudy.dbd.user.User;
@@ -21,7 +21,7 @@ import java.util.*;
 @Setter
 @Entity
 @Table(name = "survivor_build")
-public class SurvivorBuild extends BaseEntity implements Build {
+public class SurvivorBuild extends TimestampedEntity implements Build {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;

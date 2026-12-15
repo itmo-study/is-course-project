@@ -17,7 +17,7 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "survivor")
-public class Survivor implements Character {
+public class Survivor implements GameCharacter {
     @Id
     //@GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;

@@ -1,8 +1,8 @@
 package io.github.itmostudy.dbd.tag;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.github.itmostudy.dbd.build.dto.KillerBuildDTO;
-import io.github.itmostudy.dbd.user.UserDTO;
+import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
+import io.github.itmostudy.dbd.user.UserDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,27 +12,27 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class KillerBuildTagDTO {
+public class KillerBuildTagDto {
     private Long id;
-    private KillerBuildDTO build;
+    private KillerBuildDto build;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private UserDTO user;
+    private UserDto user;
     private String tag;
     private String createdAt;
     private String updatedAt;
 
-    public static KillerBuildTagDTO fromEntity(KillerBuildTag tag) {
+    public static KillerBuildTagDto fromEntity(KillerBuildTag tag) {
         if (tag == null) {
             return null;
         }
 
-        KillerBuildDTO buildDTO = tag.getBuild() != null ? KillerBuildDTO.fromEntity(tag.getBuild()) : null;
-        UserDTO userDTO = tag.getUser() != null ? UserDTO.fromEntity(tag.getUser()) : null;
+        KillerBuildDto buildDto = tag.getBuild() != null ? KillerBuildDto.fromEntity(tag.getBuild()) : null;
+        UserDto userDto = tag.getUser() != null ? UserDto.fromEntity(tag.getUser()) : null;
 
-        return new KillerBuildTagDTO(
+        return new KillerBuildTagDto(
                 tag.getId(),
-                buildDTO,
-                userDTO,
+                buildDto,
+                userDto,
                 tag.getTag(),
                 tag.getCreatedAt(),
                 tag.getUpdatedAt()

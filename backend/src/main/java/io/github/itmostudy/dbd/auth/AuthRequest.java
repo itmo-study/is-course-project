@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserDTO {
+public class AuthRequest {
     @NotNull(message = "Поле name не должно быть пустым")
     @NotEmpty
     private String name;

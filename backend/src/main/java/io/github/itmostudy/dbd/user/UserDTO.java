@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.user;
 
-import io.github.itmostudy.dbd.build.dto.KillerBuildDTO;
-import io.github.itmostudy.dbd.build.dto.SurvivorBuildDTO;
+import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
+import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,34 +17,34 @@ import java.util.stream.Collectors;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserDTO {
+public class UserDto {
     private Long id;
     private String username;
     private String email;
     private String password;
-    private Set<Role> roles;
-    private List<SurvivorBuildDTO> favoriteSurvivorBuilds;
-    private List<KillerBuildDTO> favoriteKillerBuilds;
+    private Set<UserRole> roles;
+    private List<SurvivorBuildDto> favoriteSurvivorBuilds;
+    private List<KillerBuildDto> favoriteKillerBuilds;
     private String createdAt;
     private String updatedAt;
 
-    public static UserDTO fromEntity(User user) {
-        List<SurvivorBuildDTO> survivorBuildDTOs = user.getFavoriteSurvivorBuilds().stream()
-                .map(SurvivorBuildDTO::fromEntity)
+    public static UserDto fromEntity(User user) {
+        List<SurvivorBuildDto> survivorBuildDtos = user.getFavoriteSurvivorBuilds().stream()
+                .map(SurvivorBuildDto::fromEntity)
                 .collect(Collectors.toList());
 
-        List<KillerBuildDTO> killerBuildDTOs = user.getFavoriteKillerBuilds().stream()
-                .map(KillerBuildDTO::fromEntity)
+        List<KillerBuildDto> killerBuildDtos = user.getFavoriteKillerBuilds().stream()
+                .map(KillerBuildDto::fromEntity)
                 .collect(Collectors.toList());
 
-        return new UserDTO(
+        return new UserDto(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getPassword(),
                 user.getRoles(),
-                survivorBuildDTOs,
-                killerBuildDTOs,
+                survivorBuildDtos,
+                killerBuildDtos,
                 user.getCreatedAt(),
                 user.getUpdatedAt()
         );
@@ -60,7 +60,7 @@ public class UserDTO {
         if (this.favoriteSurvivorBuilds != null) {
             user.setFavoriteSurvivorBuilds(
                     this.favoriteSurvivorBuilds.stream()
-                            .map(SurvivorBuildDTO::toEntity)
+                            .map(SurvivorBuildDto::toEntity)
                             .collect(Collectors.toList())
             );
         } else {
@@ -69,7 +69,7 @@ public class UserDTO {
         if (this.favoriteKillerBuilds != null) {
             user.setFavoriteKillerBuilds(
                     this.favoriteKillerBuilds.stream()
-                            .map(KillerBuildDTO::toEntity)
+                            .map(KillerBuildDto::toEntity)
                             .collect(Collectors.toList())
             );
         } else {

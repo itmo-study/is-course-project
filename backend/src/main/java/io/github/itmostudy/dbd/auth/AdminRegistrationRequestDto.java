@@ -8,7 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @Getter
 @Setter
-public class AdminRequestDTO {
+public class AdminRegistrationRequestDto {
     @NotNull
     private long id;
     @NotNull

@@ -2,7 +2,7 @@ package io.github.itmostudy.dbd.build.model;
 
 import io.github.itmostudy.dbd.build.rating.UserKillerBuildRating;
 import io.github.itmostudy.dbd.catalog.perk.KillerPerk;
-import io.github.itmostudy.dbd.common.persistence.BaseEntity;
+import io.github.itmostudy.dbd.common.persistence.TimestampedEntity;
 import io.github.itmostudy.dbd.match.KillerMatch;
 import io.github.itmostudy.dbd.tag.KillerBuildTag;
 import io.github.itmostudy.dbd.user.User;
@@ -21,7 +21,7 @@ import java.util.*;
 @Setter
 @Entity
 @Table(name = "killer_build")
-public class KillerBuild extends BaseEntity implements Build {
+public class KillerBuild extends TimestampedEntity implements Build {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;

@@ -4,7 +4,7 @@ import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.rating.UserKillerBuildRating;
 import io.github.itmostudy.dbd.build.rating.UserKillerBuildRatingRepository;
 import io.github.itmostudy.dbd.common.persistence.BaseService;
-import io.github.itmostudy.dbd.startup.GlobalState;
+import io.github.itmostudy.dbd.startup.PerkCache;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -25,10 +25,10 @@ public class KillerBuildService extends BaseService<KillerBuild, Long> {
     private UserKillerBuildRatingRepository ratingRepository;
 
     @EJB
-    private GlobalState globalState;
+    private PerkCache perkCache;
 
     @EJB
-    private Utility utility;
+    private RandomBuildGenerator randomBuildGenerator;
 
     @Override
     protected KillerBuildRepository getRepository() {
@@ -36,7 +36,7 @@ public class KillerBuildService extends BaseService<KillerBuild, Long> {
     }
 
     public KillerBuild generateRandomKillerBuild() {
-        return utility.generateRandomKillerBuild(globalState.getKillerPerks());
+        return randomBuildGenerator.generateRandomKillerBuild(perkCache.getKillerPerks());
     }
 
     @TransactionAttribute

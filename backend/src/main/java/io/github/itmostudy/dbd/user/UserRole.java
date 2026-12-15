@@ -1,6 +1,6 @@
 package io.github.itmostudy.dbd.user;
 
-public enum Role {
+public enum UserRole {
     ROLE_USER,
     ROLE_ADMIN
 }

@@ -4,7 +4,7 @@ import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.build.rating.UserKillerBuildRating;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRating;
-import io.github.itmostudy.dbd.common.persistence.BaseEntity;
+import io.github.itmostudy.dbd.common.persistence.TimestampedEntity;
 import io.github.itmostudy.dbd.match.KillerMatch;
 import io.github.itmostudy.dbd.match.SurvivorMatch;
 import io.github.itmostudy.dbd.tag.KillerBuildTag;
@@ -26,7 +26,7 @@ import java.util.Set;
 @Setter
 @Entity
 @Table(name = "users")
-public class User extends BaseEntity {
+public class User extends TimestampedEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -40,10 +40,10 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private String password;
 
-    @ElementCollection(targetClass = Role.class, fetch = FetchType.EAGER)
+    @ElementCollection(targetClass = UserRole.class, fetch = FetchType.EAGER)
     @CollectionTable(name = "user_role", joinColumns = @JoinColumn(name = "user_id"))
     @Enumerated(EnumType.STRING)
-    private Set<Role> roles;
+    private Set<UserRole> roles;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

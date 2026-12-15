@@ -15,7 +15,7 @@ import java.io.IOException;
 
 @WebFilter("/api/*")
 @Priority(1)
-public class CORSFilter implements Filter {
+public class CorsFilter implements Filter {
 
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {

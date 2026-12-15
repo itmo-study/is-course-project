@@ -9,12 +9,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 @Stateless
-public class ExternalAPIService {
+public class DiceService {
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final static String ROLL_D20_DICE_URL = "https://rolz.org/api"; // "https://rolz.org/api/?1d20.json"
 
-    public DiceAPIDTO rollDice(int amount, int value) {
+    public DiceRollResponse rollDice(int amount, int value) {
         try {
             // Создаем HTTP-запрос
             HttpRequest request = HttpRequest.newBuilder()
@@ -25,7 +25,7 @@ public class ExternalAPIService {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() == 200) {
-                return objectMapper.readValue(response.body(), DiceAPIDTO.class);
+                return objectMapper.readValue(response.body(), DiceRollResponse.class);
             } else {
                 throw new RuntimeException("Ошибка при получении данных: " + response.statusCode());
             }

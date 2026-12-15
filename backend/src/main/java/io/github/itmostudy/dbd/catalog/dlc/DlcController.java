@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.catalog.dlc;
 
-import io.github.itmostudy.dbd.common.response.ResponseEntity;
-import io.github.itmostudy.dbd.common.response.ResponseStatus;
+import io.github.itmostudy.dbd.common.response.ApiResponse;
+import io.github.itmostudy.dbd.common.response.ApiResponseStatus;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ws.rs.*;
@@ -27,8 +27,8 @@ public class DlcController {
         if (dlc == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        DlcDTO dlcDTO = DlcDTO.fromEntity(dlc);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", dlcDTO)).build();
+        DlcDto dlcDto = DlcDto.fromEntity(dlc);
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", dlcDto)).build();
     }
 
     @GET
@@ -38,11 +38,11 @@ public class DlcController {
         if (dlcs == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        List<DlcDTO> dlcDTOs = new ArrayList<>();
+        List<DlcDto> dlcDtos = new ArrayList<>();
         for (Dlc dlc : dlcs) {
-            DlcDTO dlcDTO = DlcDTO.fromEntity(dlc);
-            dlcDTOs.add(dlcDTO);
+            DlcDto dlcDto = DlcDto.fromEntity(dlc);
+            dlcDtos.add(dlcDto);
         }
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", dlcDTOs)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", dlcDtos)).build();
     }
 }

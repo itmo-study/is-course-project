@@ -8,7 +8,7 @@ import lombok.Setter;
 @MappedSuperclass
 @Getter
 @Setter
-public class BaseEntity {
+public class TimestampedEntity {
     @Column(name = "created_at", nullable = false)
     private String createdAt;
 

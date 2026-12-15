@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext } from 'react';
-import {UserDTO} from "../../../utils/user.model.js";
+import {AuthRequest} from "../../../utils/user.model.js";
 import {useData} from "./DataProvider.jsx";
 import {useNotification} from "../../_Common/Notification/NotificationProvider.jsx";
 
@@ -37,13 +37,13 @@ export const AuthProvider = ({ children }) => {
         console.log("Sign in...");
 
         // было так:
-        // crudCreate(`${BASE_URL}/sign-in`, new UserDTO(name, password));
+        // crudCreate(`${BASE_URL}/sign-in`, new AuthRequest(name, password));
         return fetch(`${AUTH_BASE_URL}/sign-in`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(new UserDTO(name, password)),
+            body: JSON.stringify(new AuthRequest(name, password)),
         })
             .then(response => {
                 return response.json();
@@ -85,13 +85,13 @@ export const AuthProvider = ({ children }) => {
         console.log("Sign in via code...");
 
         // было так:
-        // crudCreate(`${BASE_URL}/sign-in`, new UserDTO(name, password));
+        // crudCreate(`${BASE_URL}/sign-in`, new AuthRequest(name, password));
         return fetch(`${AUTH_BASE_URL}/sign-in-via-code`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(new UserDTO(name)),
+            body: JSON.stringify(new AuthRequest(name)),
         })
             .then(response => {
                 return response.json();
@@ -106,13 +106,13 @@ export const AuthProvider = ({ children }) => {
         console.log("Stop sign in via code...");
 
         // было так:
-        // crudCreate(`${BASE_URL}/sign-in`, new UserDTO(name, password));
+        // crudCreate(`${BASE_URL}/sign-in`, new AuthRequest(name, password));
         return fetch(`${AUTH_BASE_URL}/sign-in-via-code/stop`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(new UserDTO(name)),
+            body: JSON.stringify(new AuthRequest(name)),
         })
             .then(response => {
                 return response.json();
@@ -128,13 +128,13 @@ export const AuthProvider = ({ children }) => {
         console.log("Sign in...");
 
         // было так:
-        // crudCreate(`${BASE_URL}/sign-in`, new UserDTO(name, password));
+        // crudCreate(`${BASE_URL}/sign-in`, new AuthRequest(name, password));
         return fetch(`${AUTH_BASE_URL}/sign-in-via-code`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(new UserDTO(name, password)),
+            body: JSON.stringify(new AuthRequest(name, password)),
         })
             .then(response => {
                 return response.json();
@@ -175,13 +175,13 @@ export const AuthProvider = ({ children }) => {
     const signUp = (name, password, isAdmin) => {
         console.log("Sign up...");
 
-        // crudCreate(`${BASE_URL}/sign-up`, new UserDTO(name, password));
+        // crudCreate(`${BASE_URL}/sign-up`, new AuthRequest(name, password));
         return fetch(`${AUTH_BASE_URL}/sign-up`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(new UserDTO(name, password, isAdmin)),
+            body: JSON.stringify(new AuthRequest(name, password, isAdmin)),
         })
             .then(response => {
                 return response.json();

@@ -12,7 +12,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "addon")
-public class Addon {
+public class KillerAddon {
     @Id
     //@GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;

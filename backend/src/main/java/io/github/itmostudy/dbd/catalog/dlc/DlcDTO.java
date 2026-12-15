@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.catalog.dlc;
 
-import io.github.itmostudy.dbd.catalog.character.KillerDTO;
-import io.github.itmostudy.dbd.catalog.character.SurvivorDTO;
+import io.github.itmostudy.dbd.catalog.character.KillerDto;
+import io.github.itmostudy.dbd.catalog.character.SurvivorDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,29 +16,29 @@ import java.util.stream.Collectors;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class DlcDTO {
+public class DlcDto {
     private Long id;
     private String name;
     private String description;
     private LocalDate releaseDate;
-    private List<SurvivorDTO> survivors; // Полные объекты SurvivorDTO
-    private List<KillerDTO> killers;     // Полные объекты KillerDTO
+    private List<SurvivorDto> survivors; // Полные объекты SurvivorDto
+    private List<KillerDto> killers;     // Полные объекты KillerDto
 
-    public static DlcDTO fromEntity(Dlc dlc) {
-        List<SurvivorDTO> survivorDTOs = dlc.getSurvivors().stream()
-                .map(SurvivorDTO::fromEntity)
+    public static DlcDto fromEntity(Dlc dlc) {
+        List<SurvivorDto> survivorDtos = dlc.getSurvivors().stream()
+                .map(SurvivorDto::fromEntity)
                 .collect(Collectors.toList());
-        List<KillerDTO> killerDTOs = dlc.getKillers().stream()
-                .map(KillerDTO::fromEntity)
+        List<KillerDto> killerDtos = dlc.getKillers().stream()
+                .map(KillerDto::fromEntity)
                 .collect(Collectors.toList());
 
-        return new DlcDTO(
+        return new DlcDto(
                 dlc.getId(),
                 dlc.getName(),
                 dlc.getDescription(),
                 dlc.getReleaseDate(),
-                survivorDTOs,
-                killerDTOs
+                survivorDtos,
+                killerDtos
         );
     }
 
@@ -49,10 +49,10 @@ public class DlcDTO {
         dlc.setDescription(this.description);
         dlc.setReleaseDate(this.releaseDate);
         if (this.survivors != null) {
-            dlc.setSurvivors(this.survivors.stream().map(SurvivorDTO::toEntity).collect(Collectors.toList()));
+            dlc.setSurvivors(this.survivors.stream().map(SurvivorDto::toEntity).collect(Collectors.toList()));
         }
         if (this.killers != null) {
-            dlc.setKillers(this.killers.stream().map(KillerDTO::toEntity).collect(Collectors.toList()));
+            dlc.setKillers(this.killers.stream().map(KillerDto::toEntity).collect(Collectors.toList()));
         }
         return dlc;
     }

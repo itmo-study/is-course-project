@@ -11,7 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Stateless
-public class Utility {
+public class RandomBuildGenerator {
 
     // TODO: уж либо перки не передавать, либо совсем общий метод делать
     public KillerBuild generateRandomKillerBuild(List<KillerPerk> perks) {

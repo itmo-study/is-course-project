@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class AdminRequest {
+public class AdminRegistrationRequest {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -24,7 +24,7 @@ public class AdminRequest {
     @Column(name = "password")
     private String password;
 
-    public AdminRequest(String name, String password) {
+    public AdminRegistrationRequest(String name, String password) {
         this.name = name;
         this.password = password;
     }

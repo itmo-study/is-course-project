@@ -1,8 +1,8 @@
 package io.github.itmostudy.dbd.match;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.github.itmostudy.dbd.build.dto.SurvivorBuildDTO;
-import io.github.itmostudy.dbd.user.UserDTO;
+import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
+import io.github.itmostudy.dbd.user.UserDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,27 +12,27 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class SurvivorMatchDTO {
+public class SurvivorMatchDto {
     private Long id;
-    private SurvivorBuildDTO build;
+    private SurvivorBuildDto build;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private UserDTO user;
+    private UserDto user;
     private boolean won;
     private String createdAt;
     private String updatedAt;
 
-    public static SurvivorMatchDTO fromEntity(SurvivorMatch match) {
+    public static SurvivorMatchDto fromEntity(SurvivorMatch match) {
         if (match == null) {
             return null;
         }
 
-        SurvivorBuildDTO buildDTO = match.getBuild() != null ? SurvivorBuildDTO.fromEntity(match.getBuild()) : null;
-        UserDTO userDTO = match.getUser() != null ? UserDTO.fromEntity(match.getUser()) : null;
+        SurvivorBuildDto buildDto = match.getBuild() != null ? SurvivorBuildDto.fromEntity(match.getBuild()) : null;
+        UserDto userDto = match.getUser() != null ? UserDto.fromEntity(match.getUser()) : null;
 
-        return new SurvivorMatchDTO(
+        return new SurvivorMatchDto(
                 match.getId(),
-                buildDTO,
-                userDTO,
+                buildDto,
+                userDto,
                 match.isWon(),
                 match.getCreatedAt(),
                 match.getUpdatedAt()

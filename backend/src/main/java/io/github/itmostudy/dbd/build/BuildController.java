@@ -1,20 +1,20 @@
 package io.github.itmostudy.dbd.build;
 
 import io.github.itmostudy.dbd.auth.UserPrincipal;
-import io.github.itmostudy.dbd.build.dto.KillerBuildDTO;
-import io.github.itmostudy.dbd.build.dto.SurvivorBuildDTO;
+import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
+import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.build.rating.UserKillerBuildRating;
-import io.github.itmostudy.dbd.build.rating.UserKillerBuildRatingDTO;
+import io.github.itmostudy.dbd.build.rating.UserKillerBuildRatingDto;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRating;
-import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRatingDTO;
+import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRatingDto;
 import io.github.itmostudy.dbd.catalog.perk.KillerPerk;
-import io.github.itmostudy.dbd.catalog.perk.KillerPerkDTO;
+import io.github.itmostudy.dbd.catalog.perk.KillerPerkDto;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerk;
-import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkDTO;
-import io.github.itmostudy.dbd.common.response.ResponseEntity;
-import io.github.itmostudy.dbd.common.response.ResponseStatus;
+import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkDto;
+import io.github.itmostudy.dbd.common.response.ApiResponse;
+import io.github.itmostudy.dbd.common.response.ApiResponseStatus;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -45,16 +45,16 @@ public class BuildController {
     @Path("/survivor/random")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getRandomSurvivorBuild() {
-        SurvivorBuildDTO dto = SurvivorBuildDTO.fromEntity(survivorBuildService.generateRandomSurvivorBuild());
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", dto)).build();
+        SurvivorBuildDto dto = SurvivorBuildDto.fromEntity(survivorBuildService.generateRandomSurvivorBuild());
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", dto)).build();
     }
 
     @GET
     @Path("/killer/random")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getRandomKillerBuild() {
-        KillerBuildDTO dto = KillerBuildDTO.fromEntity(killerBuildService.generateRandomKillerBuild());
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", dto)).build();
+        KillerBuildDto dto = KillerBuildDto.fromEntity(killerBuildService.generateRandomKillerBuild());
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", dto)).build();
     }
 
     @GET
@@ -65,12 +65,12 @@ public class BuildController {
         if (builds == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        List<SurvivorBuildDTO> buildDTOs = new ArrayList<>();
+        List<SurvivorBuildDto> buildDtos = new ArrayList<>();
         for (SurvivorBuild build : builds) {
-            SurvivorBuildDTO buildDTO = SurvivorBuildDTO.fromEntity(build);
-            buildDTOs.add(buildDTO);
+            SurvivorBuildDto buildDto = SurvivorBuildDto.fromEntity(build);
+            buildDtos.add(buildDto);
         }
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", buildDTOs)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", buildDtos)).build();
     }
 
     @GET
@@ -81,26 +81,26 @@ public class BuildController {
         if (builds == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        List<KillerBuildDTO> buildDTOs = new ArrayList<>();
+        List<KillerBuildDto> buildDtos = new ArrayList<>();
         for (KillerBuild build : builds) {
-            KillerBuildDTO buildDTO = KillerBuildDTO.fromEntity(build);
-            buildDTOs.add(buildDTO);
+            KillerBuildDto buildDto = KillerBuildDto.fromEntity(build);
+            buildDtos.add(buildDto);
         }
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", buildDTOs)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", buildDtos)).build();
     }
 
     @POST
     @Path("/survivor")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addSurvivorBuild(SurvivorBuildDTO dto) {
+    public Response addSurvivorBuild(SurvivorBuildDto dto) {
         SurvivorBuild build = new SurvivorBuild();
         build.setPerks(dto.getPerks().stream()
-                .map(SurvivorPerkDTO::toEntity)
+                .map(SurvivorPerkDto::toEntity)
                 .collect(Collectors.toList()));
         build.getPerks().sort(Comparator.comparing(SurvivorPerk::getId));
         survivorBuildService.create(build);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 
     @PUT
@@ -112,24 +112,24 @@ public class BuildController {
             survivorBuildService.approveSurvivorBuild(buildId, isApproved);
         } catch (Exception e) {
             return Response.status(Response.Status.NOT_FOUND).entity(
-                    new ResponseEntity(ResponseStatus.SUCCESS, "", null)
+                    new ApiResponse(ApiResponseStatus.SUCCESS, "", null)
             ).build();
         }
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 
     @POST
     @Path("/killer")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addKillerBuild(KillerBuildDTO dto) {
+    public Response addKillerBuild(KillerBuildDto dto) {
         KillerBuild build = new KillerBuild();
         build.setPerks(dto.getPerks().stream()
-                        .map(KillerPerkDTO::toEntity)
+                        .map(KillerPerkDto::toEntity)
                         .collect(Collectors.toList()));
         build.getPerks().sort(Comparator.comparing(KillerPerk::getId));
         killerBuildService.create(build);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 
     @PUT
@@ -141,10 +141,10 @@ public class BuildController {
             killerBuildService.approveKillerBuild(buildId, isApproved);
         } catch (Exception e) {
             return Response.status(Response.Status.NOT_FOUND).entity(
-                    new ResponseEntity(ResponseStatus.SUCCESS, "", null)
+                    new ApiResponse(ApiResponseStatus.SUCCESS, "", null)
             ).build();
         }
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 
     @GET
@@ -159,8 +159,8 @@ public class BuildController {
         build.setId(id);
 
         UserSurvivorBuildRating ratedBuild = survivorBuildService.getRatedBuild(user, build);
-        UserSurvivorBuildRatingDTO ratedBuildDTO = UserSurvivorBuildRatingDTO.fromEntity(ratedBuild);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", ratedBuildDTO)).build();
+        UserSurvivorBuildRatingDto ratedBuildDto = UserSurvivorBuildRatingDto.fromEntity(ratedBuild);
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", ratedBuildDto)).build();
     }
 
     @GET
@@ -172,7 +172,7 @@ public class BuildController {
         user.setId(userPrincipal.getUserId());
 
         List<UserSurvivorBuildRating> ratedBuilds = survivorBuildService.getRatedBuilds(user);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", ratedBuilds)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", ratedBuilds)).build();
     }
 
     @PATCH
@@ -192,7 +192,7 @@ public class BuildController {
         user.setId(userPrincipal.getUserId());
 
         survivorBuildService.updateSurvivorBuildRating(user, build, rating);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 
     @GET
@@ -207,8 +207,8 @@ public class BuildController {
         build.setId(id);
 
         UserKillerBuildRating ratedBuild = killerBuildService.getRatedBuild(user, build);
-        UserKillerBuildRatingDTO ratedBuildDTO = UserKillerBuildRatingDTO.fromEntity(ratedBuild);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", ratedBuildDTO)).build();
+        UserKillerBuildRatingDto ratedBuildDto = UserKillerBuildRatingDto.fromEntity(ratedBuild);
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", ratedBuildDto)).build();
     }
 
     @GET
@@ -220,7 +220,7 @@ public class BuildController {
         user.setId(userPrincipal.getUserId());
 
         List<UserKillerBuildRating> ratedBuilds = killerBuildService.getRatedBuilds(user);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", ratedBuilds)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", ratedBuilds)).build();
     }
 
     @PATCH
@@ -240,7 +240,7 @@ public class BuildController {
         user.setId(userPrincipal.getUserId());
 
         killerBuildService.updateKillerBuildRating(user, build, rating);
-        return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", null)).build();
+        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
     }
 
     // ------
@@ -252,11 +252,11 @@ public class BuildController {
     public Response findRandomTopRatedKillerBuild() {
         try {
             KillerBuild build = killerBuildService.findRandomTopRatedBuild();
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", KillerBuildDTO.fromEntity(build))).build();
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", KillerBuildDto.fromEntity(build))).build();
         } catch (Exception e) {
             return Response
                     .status(Response.Status.BAD_REQUEST)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }
@@ -268,11 +268,11 @@ public class BuildController {
     public Response findRandomMostPopularKillerBuild() {
         try {
             KillerBuild build = killerBuildService.findRandomMostPopularBuild();
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", KillerBuildDTO.fromEntity(build))).build();
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", KillerBuildDto.fromEntity(build))).build();
         } catch (Exception e) {
             return Response
                     .status(Response.Status.BAD_REQUEST)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }    
     }
@@ -284,11 +284,11 @@ public class BuildController {
     public Response findRandomApprovedKillerBuild() {
         try {
             KillerBuild build = killerBuildService.findRandomApprovedBuild();
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", KillerBuildDTO.fromEntity(build))).build();
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", KillerBuildDto.fromEntity(build))).build();
         } catch (Exception e) {
             return Response
                     .status(Response.Status.BAD_REQUEST)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }    
     }
@@ -300,11 +300,11 @@ public class BuildController {
     public Response findRandomTopRatedSurvivorBuild() {
         try {
             SurvivorBuild build = survivorBuildService.findRandomTopRatedBuild();
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", SurvivorBuildDTO.fromEntity(build))).build();
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", SurvivorBuildDto.fromEntity(build))).build();
         } catch (Exception e) {
             return Response
                     .status(Response.Status.BAD_REQUEST)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }
@@ -316,11 +316,11 @@ public class BuildController {
     public Response findRandomMostPopularSurvivorBuild() {
         try {
             SurvivorBuild build = survivorBuildService.findRandomMostPopularBuild();
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", SurvivorBuildDTO.fromEntity(build))).build();
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", SurvivorBuildDto.fromEntity(build))).build();
         } catch (Exception e) {
             return Response
                     .status(Response.Status.BAD_REQUEST)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }
@@ -332,11 +332,11 @@ public class BuildController {
     public Response findRandomApprovedSurvivorBuild() {
         try {
             SurvivorBuild build = survivorBuildService.findRandomApprovedBuild();
-            return Response.ok(new ResponseEntity(ResponseStatus.SUCCESS, "", SurvivorBuildDTO.fromEntity(build))).build();
+            return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", SurvivorBuildDto.fromEntity(build))).build();
         } catch (Exception e) {
             return Response
                     .status(Response.Status.BAD_REQUEST)
-                    .entity(new ResponseEntity(ResponseStatus.ERROR, e.getMessage(), null))
+                    .entity(new ApiResponse(ApiResponseStatus.ERROR, e.getMessage(), null))
                     .build();
         }
     }

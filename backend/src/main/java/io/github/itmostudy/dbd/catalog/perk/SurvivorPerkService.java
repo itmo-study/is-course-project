@@ -1,6 +1,6 @@
 package io.github.itmostudy.dbd.catalog.perk;
 
-import io.github.itmostudy.dbd.build.Utility;
+import io.github.itmostudy.dbd.build.RandomBuildGenerator;
 import io.github.itmostudy.dbd.common.persistence.BaseService;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -11,7 +11,7 @@ public class SurvivorPerkService extends BaseService<SurvivorPerk, Long> {
     private SurvivorPerkRepository repository;
 
     @EJB
-    private Utility utility;
+    private RandomBuildGenerator randomBuildGenerator;
 
     @Override
     protected SurvivorPerkRepository getRepository() {

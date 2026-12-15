@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.match;
 
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
-import io.github.itmostudy.dbd.common.persistence.BaseEntity;
+import io.github.itmostudy.dbd.common.persistence.TimestampedEntity;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -17,7 +17,7 @@ import java.util.Date;
 @Setter
 @Entity
 @Table(name = "survivor_match")
-public class SurvivorMatch extends BaseEntity {
+public class SurvivorMatch extends TimestampedEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;

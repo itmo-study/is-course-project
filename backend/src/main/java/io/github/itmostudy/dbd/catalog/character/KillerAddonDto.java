@@ -9,23 +9,23 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class AddonDTO {
+public class KillerAddonDto {
     private Long id;
     private String name;
     private String description;
-    private KillerDTO killer; // Полный объект KillerDTO
+    private KillerDto killer; // Полный объект KillerDto
 
-    public static AddonDTO fromEntity(Addon addon) {
-        return new AddonDTO(
+    public static KillerAddonDto fromEntity(KillerAddon addon) {
+        return new KillerAddonDto(
                 addon.getId(),
                 addon.getName(),
                 addon.getDescription(),
-                addon.getKiller() != null ? KillerDTO.fromEntity(addon.getKiller()) : null
+                addon.getKiller() != null ? KillerDto.fromEntity(addon.getKiller()) : null
         );
     }
 
-    public Addon toEntity() {
-        Addon addon = new Addon();
+    public KillerAddon toEntity() {
+        KillerAddon addon = new KillerAddon();
         addon.setId(this.id);
         addon.setName(this.name);
         addon.setDescription(this.description);

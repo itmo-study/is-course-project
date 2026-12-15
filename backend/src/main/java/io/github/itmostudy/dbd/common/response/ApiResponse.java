@@ -10,8 +10,8 @@ import lombok.Setter;
 @Getter @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class ResponseEntity {
-    private ResponseStatus status;
+public class ApiResponse {
+    private ApiResponseStatus status;
     private String details;
     private Object data;
 

@@ -2,7 +2,7 @@ package io.github.itmostudy.dbd.startup.demo;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.github.itmostudy.dbd.user.Role;
+import io.github.itmostudy.dbd.user.UserRole;
 
 import java.io.IOException;
 import java.util.List;
@@ -15,7 +15,7 @@ record DemoData(List<DemoData.Account> users, List<DemoData.Loadout> builds,
 
     enum Side { KILLER, SURVIVOR }
 
-    record Account(String username, String email, String password, Set<Role> roles) {}
+    record Account(String username, String email, String password, Set<UserRole> roles) {}
     record Loadout(String key, Side side, List<Long> perks, int usageCount, boolean approved) {}
     record Favorites(String user, List<String> builds) {}
     record Tag(String user, String build, String tag) {}

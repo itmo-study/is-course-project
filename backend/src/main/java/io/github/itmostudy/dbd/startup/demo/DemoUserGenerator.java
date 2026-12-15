@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.startup.demo;
 
-import io.github.itmostudy.dbd.user.Role;
 import io.github.itmostudy.dbd.user.User;
+import io.github.itmostudy.dbd.user.UserRole;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.security.SecureRandom;
@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 
-public class UserGenerator {
+public class DemoUserGenerator {
     private static final String[] NAMES = {"Alex", "John", "Emily", "Michael", "Sarah", "David", "Emma", "Daniel", "Olivia", "James"};
     private static final String[] DOMAINS = {"gmail.com", "yahoo.com", "outlook.com", "mail.ru", "yandex.ru"};
 
@@ -26,7 +26,7 @@ public class UserGenerator {
         user.setUsername(username);
         user.setEmail(email);
         user.setPassword(hashedPassword);
-        user.setRoles(new HashSet<>(RANDOM.nextBoolean() ? List.of(Role.ROLE_ADMIN, Role.ROLE_USER) : List.of(Role.ROLE_USER)));
+        user.setRoles(new HashSet<>(RANDOM.nextBoolean() ? List.of(UserRole.ROLE_ADMIN, UserRole.ROLE_USER) : List.of(UserRole.ROLE_USER)));
 
         return user;
     }
