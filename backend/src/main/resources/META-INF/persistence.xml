@@ -25,7 +25,7 @@
             <property name="hibernate.jpa.compliance.query" value="false"/>
             <property name="hibernate.show_sql" value="false"/>
             <property name="hibernate.format_sql" value="true"/>
-            <property name="hibernate.hbm2ddl.auto" value="update"/> <!-- update -->
+            <property name="hibernate.hbm2ddl.auto" value="validate"/> <!-- update -->
             <!-- нужно ставить update или create-drop, чтобы выполнялся файл resources/functions.sql -->
             <!-- drop-and-create -->
             <property name="hibernate.dialect" value="org.hibernate.dialect.PostgreSQLDialect"/>

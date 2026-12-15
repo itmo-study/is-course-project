@@ -13,11 +13,26 @@ services:
       timeout: 3s
       retries: 20
 
-  wildfly:
-    build: ./backend
+  flyway:
+    image: redgate/flyway:11.20.3
     depends_on:
       db:
         condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:postgresql://db:5432/course
+      FLYWAY_USER: course
+      FLYWAY_PASSWORD: ${DB_PASSWORD:-course-local}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_GROUP: "true"
+    volumes:
+      - ./backend/db/migration:/flyway/sql:ro
+    command: ["migrate"]
+
+  wildfly:
+    build: ./backend
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
     environment:
       DB_URL: jdbc:postgresql://db:5432/course
       DB_USER: course
