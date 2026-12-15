@@ -24,6 +24,14 @@ public abstract class BaseRepository<T, ID> {
         return em.find(entityClass, id);
     }
 
+    public boolean hasAny() {
+        var builder = em.getCriteriaBuilder();
+        var query = builder.createQuery(Integer.class);
+        query.from(entityClass);
+        query.select(builder.literal(1));
+        return !em.createQuery(query).setMaxResults(1).getResultList().isEmpty();
+    }
+
     public List<T> findAll() {
         CriteriaQuery<T> cq = em.getCriteriaBuilder().createQuery(entityClass);
         cq.select(cq.from(entityClass));

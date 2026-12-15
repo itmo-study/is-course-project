@@ -37,6 +37,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/course
       DB_USER: course
       DB_PASSWORD: ${DB_PASSWORD:-course-local}
+      DEMO_DATA_ENABLED: "${DEMO_DATA_ENABLED:-true}"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/app/api/dlc/0"]
       interval: 5s
