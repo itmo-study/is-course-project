@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import Modal from "../../../components/_Common/Modal/Modal.jsx";
 import PerkSelector from "../../../components/_DBD/PerkSelector/PerkSelector.jsx";
 import styles from "./MatchCreator.module.css";
+import perkImage from "../../../assets/stub_perk.png";
 import { useData } from "../../../components/_DBD/utils/DataProvider.jsx";
 import Navbar from "../../../components/_DBD/Navbar/Navbar.jsx";
 import ToggleSwitch from "../../../components/_Common/ToggleSwitch/ToggleSwitch.jsx";
@@ -20,7 +21,6 @@ const MatchCreator = () => {
         setSelectedPerks(selectedPerks);
     };
 
-    const stub = "src/assets/stub_perk.png";
     const { killerPerks, survivorPerks } = useData();
 
     const [characterState, setCharacterState] = useState("killer");
@@ -51,7 +51,7 @@ const MatchCreator = () => {
                     <div className={styles.selectedPerks}>
                         {selectedPerks.map(perk => (
                             <div key={perk.id} className={styles.perkItem}>
-                                <img src={stub} alt={perk.name}/>
+                                <img src={perkImage} alt={perk.name}/>
                                 <p>{perk.name}</p>
                             </div>
                         ))}

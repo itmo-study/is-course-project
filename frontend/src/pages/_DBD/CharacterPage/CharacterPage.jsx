@@ -4,6 +4,8 @@ import Navbar from "../../../components/_DBD/Navbar/Navbar.jsx";
 import styles from "./CharacterPage.module.css";
 import {useLocation} from "react-router-dom";
 import CharacterCard from "../../../components/_DBD/CharacterCard/CharacterCard.jsx";
+import killerImage from "../../../assets/stub_character_2.png";
+import survivorImage from "../../../assets/stub_character.png";
 
 function CharacterPage({ pageTitle }) {
 
@@ -13,7 +15,7 @@ function CharacterPage({ pageTitle }) {
 
     let { state } = useLocation();
 
-    let characterImageStubUrl = state.who === "killer" ? "src/assets/stub_character_2.png" : "src/assets/stub_character.png"
+    const characterImageStubUrl = state.who === "killer" ? killerImage : survivorImage;
 
     return (
         <>

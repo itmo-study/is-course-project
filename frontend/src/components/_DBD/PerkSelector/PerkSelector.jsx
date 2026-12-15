@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import styles from './PerkSelector.module.css';
+import perkImage from '../../../assets/stub_perk.png';
 
 const PerkSelector = ({ onSelect, closeModal, allPerks }) => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -32,8 +33,6 @@ const PerkSelector = ({ onSelect, closeModal, allPerks }) => {
         }
     };
 
-    const stub = "src/assets/stub_perk.png";
-
     return (
         <div className={styles.perkSelector}>
             <input
@@ -52,7 +51,7 @@ const PerkSelector = ({ onSelect, closeModal, allPerks }) => {
                         }`}
                     >
                         <div className={styles.perkWrapper}>
-                            <img src={stub} alt={perk.name} />
+                            <img src={perkImage} alt={perk.name} />
                             {selectedPerks.includes(perk) && (
                                 <span
                                     className={styles.removeIcon}

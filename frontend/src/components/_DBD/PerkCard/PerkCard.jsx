@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './PerkCard.module.css';
+import perkImage from '../../../assets/stub_perk.png';
 
 const PerkCard = ({ perk }) => {
     const { id, name, description } = perk;
@@ -7,12 +8,11 @@ const PerkCard = ({ perk }) => {
 
     // формируем URL для изображения на основе id перка
     // const imageUrl = `/images/perks/${id}.png`;
-    const stub = "src/assets/stub_perk.png"
 
     return (
         <div className={styles.card}>
 
-            <img src={stub} alt={name} className={styles.image} />
+            <img src={perkImage} alt={name} className={styles.image} />
 
             <div className={styles.content}>
                 <h2 className={styles.title}>{name}</h2>
