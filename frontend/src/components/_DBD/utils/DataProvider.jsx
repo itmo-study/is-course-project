@@ -4,7 +4,7 @@ const DataContext = createContext();
 
 export const DataProvider = ({ children }) => {
     // TODO: dev
-    const bu = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";
+    const bu = import.meta.env.DEV ? "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api" : "/api";
 
     // TODO: prod
     // const bu = "/api";

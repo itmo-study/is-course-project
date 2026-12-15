@@ -192,13 +192,8 @@ public class Initializer {
             }
 
             dlcRepository.createAll(dlcs);
-
-            // инициализация GlobalState
-            globalState.setKillerPerks(killerPerkRepository.findAll());
-            globalState.setSurvivorPerks(survivorPerkRepository.findAll());
-
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Не удалось загрузить " + filePath, e);
         }
     }
 
@@ -363,8 +358,7 @@ public class Initializer {
 
             System.out.println("Триггеры успешно созданы");
         } catch (Exception e) {
-            System.err.println("Ошибка при создании триггеров: " + e.getMessage());
-            e.printStackTrace();
+            throw new IllegalStateException("Ошибка при создании триггеров", e);
         }
     }
 
@@ -375,10 +369,20 @@ public class Initializer {
     @PostConstruct
     public void init() {
         System.out.println("Initializing...");
-        generateUsers(10);
-        parseJson(PATH);
-        generateBuilds(25);
-        generateTriggers();
+        boolean firstStart = em.createQuery("select count(d) from Dlc d", Long.class).getSingleResult() == 0;
+        if (firstStart) {
+            generateUsers(10);
+            parseJson(PATH);
+        }
+
+        // инициализация GlobalState
+        globalState.setKillerPerks(killerPerkRepository.findAll());
+        globalState.setSurvivorPerks(survivorPerkRepository.findAll());
+
+        if (firstStart) {
+            generateBuilds(25);
+            generateTriggers();
+        }
     }
 
 }

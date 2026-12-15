@@ -31,6 +31,9 @@ public class AuthFilter implements ContainerRequestFilter {
     public void filter(ContainerRequestContext requestContext) throws IOException {
         // не учитывается начало эндпоинта api (одинаков для всего приложения)
         String path = requestContext.getUriInfo().getPath();
+        if (!path.startsWith("/")) {
+            path = "/" + path;
+        }
         System.out.println(path);
 
         if (!(path.startsWith("/auth") || path.startsWith("/dlc"))) {

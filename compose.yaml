@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16.11-alpine
+    environment:
+      POSTGRES_DB: course
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-course-local}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "course", "-d", "course"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  wildfly:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/course
+      DB_USER: course
+      DB_PASSWORD: ${DB_PASSWORD:-course-local}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/app/api/dlc/0"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 18
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      wildfly:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  pgdata:
