@@ -2,9 +2,9 @@ import React, {useEffect, useState} from 'react';
 import Modal from "../../shared/ui/Modal/Modal.jsx";
 import PerkSelector from "../../features/perks/components/PerkSelector/PerkSelector.jsx";
 import styles from "./CreateMatchPage.module.css";
-import perkImage from "../../assets/images/stub_perk.png";
+import perkImage from "../../assets/images/perk-placeholder.png";
 import { useData } from "../../features/catalog/context/DataProvider.jsx";
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 
@@ -28,7 +28,7 @@ const CreateMatchPage = () => {
 
     return (
         <>
-            <Navbar />
+            <NavigationBar />
             <div className={styles.wrapper}>
                 <div className={styles.container + " " + styles.centerer}>
                     <h1 className={styles.title}>Добавление матча</h1>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import styles from './TagList.module.css'; // Подключим стили
+import styles from './BuildTagList.module.css'; // Подключим стили
 
-const TagList = ({ tagsData, onTagClick }) => {
+const BuildTagList = ({ tagsData, onTagClick }) => {
     const [tagCounts, setTagCounts] = useState({});
 
     useEffect(() => {
@@ -31,4 +31,4 @@ const TagList = ({ tagsData, onTagClick }) => {
     );
 };
 
-export default TagList;
+export default BuildTagList;

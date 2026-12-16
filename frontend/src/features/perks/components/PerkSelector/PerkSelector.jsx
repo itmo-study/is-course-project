@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import styles from './PerkSelector.module.css';
-import perkImage from '../../../../assets/images/stub_perk.png';
+import perkImage from '../../../../assets/images/perk-placeholder.png';
 
 const PerkSelector = ({ onSelect, closeModal, allPerks }) => {
     const [searchTerm, setSearchTerm] = useState('');

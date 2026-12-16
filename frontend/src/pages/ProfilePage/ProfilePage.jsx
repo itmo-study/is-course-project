@@ -1,13 +1,13 @@
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./ProfilePage.module.css";
 import React, {useEffect, useState} from "react";
-import DynamicDataTable from "../../shared/ui/Table/DynamicDataTable.jsx";
+import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {crudReadMany} from "../../shared/api/crud.js";
 import {useData} from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useAuth} from "../../shared/session/AuthContext.js";
-import CollapseToggleSwitch from "../../shared/ui/CollapseToggleSwitch/CollapseToggleSwitch.jsx";
-import TagList from "../../features/builds/components/TagList/TagList.jsx";
+import CollapseToggle from "../../shared/ui/CollapseToggle/CollapseToggle.jsx";
+import BuildTagList from "../../features/builds/components/BuildTagList/BuildTagList.jsx";
 import Modal from "../../shared/ui/Modal/Modal.jsx";
 import ProfileCard from "../../features/profile/components/ProfileCard/ProfileCard.jsx";
 import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
@@ -131,7 +131,7 @@ function ProfilePage({ pageTitle }) {
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={styles.wrapper}>
                 <div className={styles.container + " " + styles.centerer}>
                     {/*<ProfileCard />*/}
@@ -164,7 +164,7 @@ function ProfilePage({ pageTitle }) {
                 </div>
                 <div className={styles.container + " " + styles.centerer}>
                     <div className={styles.switch_container}>
-                        <CollapseToggleSwitch
+                        <CollapseToggle
                             isOpen={foldFavorites}
                             onToggle={() => setFoldFavorites(!foldFavorites)}
                         />
@@ -185,7 +185,7 @@ function ProfilePage({ pageTitle }) {
                 */}
                 {!foldFavorites && (
                     <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
-                        <DynamicDataTable
+                        <DataTable
                             header="Избранные сборки"
                             fetchData={crudReadMany}
                             baseUrl={`${BASE_URL}/favorites/build/${favoriteCharacterState}`}
@@ -314,13 +314,13 @@ function ProfilePage({ pageTitle }) {
                                     </tr>
                                 )
                             }}
-                        ></DynamicDataTable>
+                        ></DataTable>
                     </div>
                 )}
 
                 <div className={styles.container + " " + styles.centerer}>
                     <div className={styles.switch_container}>
-                        <CollapseToggleSwitch
+                        <CollapseToggle
                             isOpen={foldMatches}
                             onToggle={() => setFoldMatches(!foldMatches)}
                         />
@@ -337,7 +337,7 @@ function ProfilePage({ pageTitle }) {
 
                 {!foldMatches && (
                     <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
-                        <DynamicDataTable
+                        <DataTable
                             header="Добавленные матчи"
                             fetchData={crudReadMany}
                             baseUrl={`${BASE_URL}/match/${matchCharacterState}`}
@@ -364,7 +364,7 @@ function ProfilePage({ pageTitle }) {
                                     </tr>
                                 )
                             }}
-                        ></DynamicDataTable>
+                        ></DataTable>
                     </div>
                 )}
 
@@ -386,7 +386,7 @@ function ProfilePage({ pageTitle }) {
                     {
                         // TODO: оптимистичное обновление для тегов можно сделать
                         currentBuildData && (
-                            <TagList
+                            <BuildTagList
                                 tagsData={currentBuildData}
                                 onTagClick={(tag) => {
                                     fetch(`${BASE_URL}/tag/build/${favoriteCharacterState}`, {

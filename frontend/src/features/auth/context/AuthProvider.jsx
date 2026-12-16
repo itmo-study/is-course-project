@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {AuthContext} from "../../../shared/session/AuthContext.js";
-import {AuthRequest} from "../api/user.model.js";
+import {AuthRequest} from "../api/authRequest.js";
 import {useData} from "../../catalog/context/DataProvider.jsx";
 import {useNotification} from "../../../shared/notifications/NotificationProvider.jsx";
 

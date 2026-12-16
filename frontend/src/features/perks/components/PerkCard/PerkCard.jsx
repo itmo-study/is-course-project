@@ -1,6 +1,6 @@
 import React from 'react';
 import styles from './PerkCard.module.css';
-import perkImage from '../../../../assets/images/stub_perk.png';
+import perkImage from '../../../../assets/images/perk-placeholder.png';
 
 const PerkCard = ({ perk }) => {
     const { id, name, description } = perk;

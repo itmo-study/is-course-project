@@ -1,13 +1,13 @@
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./CatalogPage.module.css";
 import React, {useEffect, useState} from "react";
 import {useData} from "../../features/catalog/context/DataProvider.jsx";
-import DynamicDataTable from "../../shared/ui/Table/DynamicDataTable.jsx";
+import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {crudCreate, crudDelete, crudReadMany} from "../../shared/api/crud.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useAuth} from "../../shared/session/AuthContext.js";
 import Modal from "../../shared/ui/Modal/Modal.jsx";
-import TagList from "../../features/builds/components/TagList/TagList.jsx";
+import BuildTagList from "../../features/builds/components/BuildTagList/BuildTagList.jsx";
 import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
 import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 
@@ -86,7 +86,7 @@ function CatalogPage({ pageTitle }) {
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={styles.wrapper}>
 
                 <div className={styles.container + " " + styles.centerer}>
@@ -112,33 +112,33 @@ function CatalogPage({ pageTitle }) {
                 {characterState === "killer" && typeState === "perk" && (
                     <>
                         {/* killer perk table */}
-                        <DynamicDataTable
+                        <DataTable
                             fetchData={crudReadMany}
                             baseUrl={`${BASE_URL}/perk/killer`}
                             tableReloadParentState={reloadKillerPerksTable}
                             setTableReloadParentState={setReloadKillerPerksTable}
                             columns={["id", "name", "description", "killerId"]}
-                        ></DynamicDataTable>
+                        ></DataTable>
                     </>
                 )}
 
                 {characterState === "survivor" && typeState === "perk" && (
                     <>
                         {/* survivor perk table */}
-                        <DynamicDataTable
+                        <DataTable
                             fetchData={crudReadMany}
                             baseUrl={`${BASE_URL}/perk/survivor`}
                             tableReloadParentState={reloadSurvivorPerksTable}
                             setTableReloadParentState={setReloadSurvivorPerksTable}
                             columns={["id", "name", "description", "survivorId"]}
-                        ></DynamicDataTable>
+                        ></DataTable>
                     </>
                 )}
 
                 {characterState === "killer" && typeState === "build" && (
                     <>
                         {/* killer build table */}
-                        <DynamicDataTable
+                        <DataTable
                             fetchData={crudReadMany}
                             baseUrl={`${BASE_URL}/build/killer`}
                             tableReloadParentState={reloadKillerBuildTable}
@@ -266,14 +266,14 @@ function CatalogPage({ pageTitle }) {
                                     </tr>
                                 )
                             }}
-                        ></DynamicDataTable>
+                        ></DataTable>
                     </>
                 )}
 
                 {characterState === "survivor" && typeState === "build" && (
                     <>
                         {/* survivor build table */}
-                        <DynamicDataTable
+                        <DataTable
                             fetchData={crudReadMany}
                             baseUrl={`${BASE_URL}/build/survivor`}
                             tableReloadParentState={reloadSurvivorBuildTable}
@@ -401,7 +401,7 @@ function CatalogPage({ pageTitle }) {
                                     </tr>
                                 )
                             }}
-                        ></DynamicDataTable>
+                        ></DataTable>
                     </>
                 )}
 
@@ -424,7 +424,7 @@ function CatalogPage({ pageTitle }) {
                     {
                         // TODO: оптимистичное обновление для тегов можно сделать
                         currentBuildData && (
-                            <TagList
+                            <BuildTagList
                                 tagsData={currentBuildData}
                                 onTagClick={(tag) => {
                                     fetch(`${BASE_URL}/tag/build/${characterState}`, {

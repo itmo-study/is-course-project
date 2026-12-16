@@ -1,8 +1,8 @@
 import React from 'react';
-import DlcList from "../DlcCard/DlcCard.jsx";
+import DlcList from "../DlcList/DlcList.jsx";
 
 
-const DynamicDataTextModule = ({ data }) => {
+const DlcCatalogContent = ({ data }) => {
     return (
         <>
             <div>
@@ -12,4 +12,4 @@ const DynamicDataTextModule = ({ data }) => {
     )
 };
 
-export default DynamicDataTextModule;
+export default DlcCatalogContent;

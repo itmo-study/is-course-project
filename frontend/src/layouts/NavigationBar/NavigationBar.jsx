@@ -1,10 +1,10 @@
-// Navbar.jsx
-import './Navbar.module.css'
-import styles from './Navbar.module.css'
+// NavigationBar.jsx
+import './NavigationBar.module.css'
+import styles from './NavigationBar.module.css'
 import {NavLink, useLocation, useNavigate} from "react-router-dom";
 import {useAuth} from "../../shared/session/AuthContext.js";
 
-function Navbar() {
+function NavigationBar() {
     const { isAuthenticated, username, logout, hasRole } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
@@ -20,7 +20,7 @@ function Navbar() {
 
     return (
         <>
-            <nav className={styles.navbar}>
+            <nav className={styles.navigationBar}>
                 <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/">home</NavLink>
                 {
                     hasRole("ROLE_USER") && (
@@ -80,4 +80,4 @@ function Navbar() {
     )
 }
 
-export default Navbar
+export default NavigationBar

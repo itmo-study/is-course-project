@@ -3,7 +3,7 @@ import {useNavigate} from "react-router-dom";
 import {useEffect, useState} from "react";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 
-function SignInViaCodeForm({ from, setIsSignedUpParentState }) {
+function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
     const { signInViaCodeName, signInViaCodeNameStop, signInViaCodeCode } = useAuth();
 
     const navigate = useNavigate();
@@ -155,4 +155,4 @@ function SignInViaCodeForm({ from, setIsSignedUpParentState }) {
     )
 }
 
-export default SignInViaCodeForm;
+export default SignInWithCodeForm;

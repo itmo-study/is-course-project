@@ -1,6 +1,6 @@
-import styles from "./CollapseToggleSwitch.module.css";
+import styles from "./CollapseToggle.module.css";
 
-const CollapseToggleSwitch = ({ isOpen, onToggle }) => {
+const CollapseToggle = ({ isOpen, onToggle }) => {
     return (
         <button
             className={`${styles.toggleButton} ${isOpen ? styles.open : ""}`}
@@ -11,4 +11,4 @@ const CollapseToggleSwitch = ({ isOpen, onToggle }) => {
     );
 };
 
-export default CollapseToggleSwitch;
+export default CollapseToggle;

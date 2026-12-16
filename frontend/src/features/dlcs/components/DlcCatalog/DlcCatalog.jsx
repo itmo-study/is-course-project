@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 // import styles from './Text.module.css';
 import {useAuth} from "../../../../shared/session/AuthContext.js";
-import DynamicDataTextModule from "./DynamicDataTextModule.jsx";
+import DlcCatalogContent from "./DlcCatalogContent.jsx";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 
-const DynamicDataText = ({
+const DlcCatalog = ({
                               dynamicData=null,
 
                               baseUrl,
@@ -84,9 +84,9 @@ const DynamicDataText = ({
                     {errorMessage && <p>{errorMessage}</p>}
                 </>
             )}
-            {!isLoading && <DynamicDataTextModule data={data}/>}
+            {!isLoading && <DlcCatalogContent data={data}/>}
         </>
     );
 };
 
-export default DynamicDataText;
+export default DlcCatalog;

@@ -2,7 +2,7 @@ import React from 'react';
 import styles from './BuildCard.module.css';
 
 // Заглушка для изображения перка
-import placeholderImage from '../../../../assets/images/stub_perk.png';
+import placeholderImage from '../../../../assets/images/perk-placeholder.png';
 
 const BuildCard = ({ data, characterState, isNew=true }) => {
     const { perks, usageCount, rating, approvedByAdmin } = data;

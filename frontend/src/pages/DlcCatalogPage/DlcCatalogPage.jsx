@@ -1,8 +1,8 @@
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./DlcCatalogPage.module.css";
 import {useEffect, useState} from "react";
 import {crudReadMany} from "../../shared/api/crud.js";
-import DynamicDataText from "../../features/dlcs/components/DynamicDataText/DynamicDataText.jsx";
+import DlcCatalog from "../../features/dlcs/components/DlcCatalog/DlcCatalog.jsx";
 import {useData} from "../../features/catalog/context/DataProvider.jsx";
 
 function DlcCatalogPage({ pageTitle }) {
@@ -17,15 +17,15 @@ function DlcCatalogPage({ pageTitle }) {
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={styles.wrapper}>
                 {/* dlc content */}
-                <DynamicDataText
+                <DlcCatalog
                     fetchData={crudReadMany}
                     baseUrl={`${BASE_URL}/dlc`}
                     contentReloadParentState={reloadDlcContent}
                     setContentReloadParentState={setReloadDlcContent}
-                ></DynamicDataText>
+                ></DlcCatalog>
             </div>
         </>
     )

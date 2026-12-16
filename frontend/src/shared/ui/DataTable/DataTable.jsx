@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import styles from './Table.module.css';
+import styles from './DataTable.module.css';
 import {useAuth} from "../../session/AuthContext.js";
 import {useNotification} from "../../notifications/NotificationProvider.jsx"; // Предполагаемый импорт стилей
 
-const DynamicDataTable = ({
+const DataTable = ({
                          header=null,
                          dynamicData=null,
 
@@ -251,4 +251,4 @@ const DynamicDataTable = ({
     );
 };
 
-export default DynamicDataTable;
+export default DataTable;

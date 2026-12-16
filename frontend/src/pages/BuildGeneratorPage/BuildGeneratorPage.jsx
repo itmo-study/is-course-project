@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 
 import style from "./BuildGeneratorPage.module.css";
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import SelectButton from "../../shared/ui/SelectButton/SelectButton.jsx";
@@ -31,7 +31,7 @@ const BuildGeneratorPage = () => {
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={style.wrapper}>
                 {
                     data && <BuildCard data={data} characterState={lastCharacterState} />

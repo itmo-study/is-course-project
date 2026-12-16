@@ -1,7 +1,7 @@
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./AdminPage.module.css";
 import React, {useEffect, useState} from "react";
-import DynamicDataTable from "../../shared/ui/Table/DynamicDataTable.jsx";
+import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {crudReadMany} from "../../shared/api/crud.js";
 import {useData} from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
@@ -21,7 +21,7 @@ function AdminPage({ pageTitle }) {
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={styles.wrapper}>
 
                 <ToggleSwitch
@@ -34,7 +34,7 @@ function AdminPage({ pageTitle }) {
                 />
 
                 <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
-                    <DynamicDataTable
+                    <DataTable
                         header="Журнал изменений подтверждений"
                         fetchData={crudReadMany}
                         baseUrl={`${BASE_URL}/approve-build/${characterState}`}
@@ -71,7 +71,7 @@ function AdminPage({ pageTitle }) {
                                 </tr>
                             )
                         }}
-                    ></DynamicDataTable>
+                    ></DataTable>
                 </div>
             </div>
         </>
