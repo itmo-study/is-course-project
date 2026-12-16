@@ -10,7 +10,7 @@ function AdminPage({ pageTitle }) {
 
     const { BASE_URL } = useData();
 
-    const [characterState, setCharacterState] = useState("killer");
+    const [characterRole, setCharacterRole] = useState("killer");
 
     const [reloadKillerLogTable, setReloadKillerLogTable] = useState(false);
     const [reloadSurvivorLogTable, setReloadSurvivorLogTable] = useState(false);
@@ -29,17 +29,17 @@ function AdminPage({ pageTitle }) {
                         {label: "Killer", value: "killer"},
                         {label: "Survivor", value: "survivor"}
                     ]}
-                    selected={characterState}
-                    onChange={setCharacterState}
+                    selected={characterRole}
+                    onChange={setCharacterRole}
                 />
 
                 <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
                     <DataTable
                         header="Журнал изменений подтверждений"
                         fetchData={crudReadMany}
-                        baseUrl={`${BASE_URL}/approve-build/${characterState}`}
-                        tableReloadParentState={characterState === "survivor" ? reloadSurvivorLogTable : reloadKillerLogTable}
-                        setTableReloadParentState={characterState === "survivor" ? setReloadSurvivorLogTable : setReloadKillerLogTable}
+                        baseUrl={`${BASE_URL}/approve-build/${characterRole}`}
+                        tableReloadParentState={characterRole === "survivor" ? reloadSurvivorLogTable : reloadKillerLogTable}
+                        setTableReloadParentState={characterRole === "survivor" ? setReloadSurvivorLogTable : setReloadKillerLogTable}
                         columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"]}
 
                         renderRow={(item, rowIndex) => {

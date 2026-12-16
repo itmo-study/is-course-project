@@ -4,7 +4,7 @@ import styles from './BuildCard.module.css';
 // Заглушка для изображения перка
 import placeholderImage from '../../../../assets/images/perk-placeholder.png';
 
-const BuildCard = ({ data, characterState, isNew=true }) => {
+const BuildCard = ({ data, characterRole, isNew=true }) => {
     const { perks, usageCount, rating, approvedByAdmin } = data;
 
     // надо унести куда-нибудь выше
@@ -17,7 +17,7 @@ const BuildCard = ({ data, characterState, isNew=true }) => {
         <div className={styles.build_card}>
             {/* Заголовок карточки */}
             <div className={styles.card_header}>
-                <h3>{transformToCapitalized(characterState)} Build</h3>
+                <h3>{transformToCapitalized(characterRole)} Build</h3>
                 {!isNew && (
                     <div className={styles.build_meta}>
                         <span className={styles.usage_count}>Usage: {usageCount}</span>

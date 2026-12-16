@@ -22,8 +22,8 @@ function CatalogPage({ pageTitle }) {
     const { hasRole } = useAuth();
     const { addNotification } = useNotification();
 
-    const [characterState, setCharacterState] = useState("killer");
-    const [typeState, setTypeState] = useState("build");
+    const [characterRole, setCharacterRole] = useState("killer");
+    const [catalogType, setCatalogType] = useState("build");
 
     const {killerPerks, survivorPerks} = useData();
     const { favoriteKillerBuildIds, favoriteSurvivorBuildIds, setFavoriteKillerBuildIds, setFavoriteSurvivorBuildIds, setIsFavoriteLoaded } = useData();
@@ -35,22 +35,22 @@ function CatalogPage({ pageTitle }) {
     const [reloadSurvivorBuildTable, setReloadSurvivorBuildTable] = useState(false);
 
     const [isBuildTagModalOpen, setIsBuildTagModalOpen] = useState(false);
-    const [currentBuild, setCurrentBuild] = useState(null);
-    const [currentBuildData, setCurrentBuildData] = useState(null);
-    const [currentBuildTagInput, setCurrentBuildTagInput] = useState("");
+    const [selectedBuild, setSelectedBuild] = useState(null);
+    const [buildTags, setBuildTags] = useState(null);
+    const [tagInput, setTagInput] = useState("");
     const [isTagListReloaded, setIsTagListReloaded] = useState(true);
 
-    const [currentBuildRatingData, setCurrentBuildRatingData] = useState(null);
+    const [userBuildRating, setUserBuildRating] = useState(null);
 
     const rowOnClick = (item) => {
-        setCurrentBuild(item);
+        setSelectedBuild(item);
         setIsBuildTagModalOpen(true);
     }
 
     useEffect(() => {
-        if (currentBuild === null) return;
+        if (selectedBuild === null) return;
         const fetchData = async () => {
-            await fetch(`${BASE_URL}/tag/build/${characterState}?build=${currentBuild.id}`, {
+            await fetch(`${BASE_URL}/tag/build/${characterRole}?build=${selectedBuild.id}`, {
                 method: "GET",
                 headers: {
                     'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
@@ -58,7 +58,7 @@ function CatalogPage({ pageTitle }) {
             })
                 .then((res) => res.json())
                 .then((result) => {
-                    setCurrentBuildData(result.data);
+                    setBuildTags(result.data);
                 })
                 .catch((err) => {
                     console.error(err)
@@ -67,7 +67,7 @@ function CatalogPage({ pageTitle }) {
         fetchData();
 
         const fetchRating = async () => {
-            await fetch(`${BASE_URL}/build/${characterState}/rating?build=${currentBuild.id}`, {
+            await fetch(`${BASE_URL}/build/${characterRole}/rating?build=${selectedBuild.id}`, {
                 method: "GET",
                 headers: {
                     'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
@@ -75,14 +75,14 @@ function CatalogPage({ pageTitle }) {
             })
                 .then((res) => res.json())
                 .then((result) => {
-                    setCurrentBuildRatingData(result.data);
+                    setUserBuildRating(result.data);
                 })
                 .catch((err) => {
                     console.error(err)
                 })
         }
         fetchRating();
-    }, [currentBuild, isTagListReloaded]);
+    }, [selectedBuild, isTagListReloaded]);
 
     return (
         <>
@@ -95,8 +95,8 @@ function CatalogPage({ pageTitle }) {
                             {label: "Killer", value: "killer"},
                             {label: "Survivor", value: "survivor"}
                         ]}
-                        selected={characterState}
-                        onChange={setCharacterState}
+                        selected={characterRole}
+                        onChange={setCharacterRole}
                     />
 
                     <ToggleSwitch
@@ -104,12 +104,12 @@ function CatalogPage({ pageTitle }) {
                             {label: "Build", value: "build"},
                             {label: "Perk", value: "perk"}
                         ]}
-                        selected={typeState}
-                        onChange={setTypeState}
+                        selected={catalogType}
+                        onChange={setCatalogType}
                     />
                 </div>
 
-                {characterState === "killer" && typeState === "perk" && (
+                {characterRole === "killer" && catalogType === "perk" && (
                     <>
                         {/* killer perk table */}
                         <DataTable
@@ -122,7 +122,7 @@ function CatalogPage({ pageTitle }) {
                     </>
                 )}
 
-                {characterState === "survivor" && typeState === "perk" && (
+                {characterRole === "survivor" && catalogType === "perk" && (
                     <>
                         {/* survivor perk table */}
                         <DataTable
@@ -135,7 +135,7 @@ function CatalogPage({ pageTitle }) {
                     </>
                 )}
 
-                {characterState === "killer" && typeState === "build" && (
+                {characterRole === "killer" && catalogType === "build" && (
                     <>
                         {/* killer build table */}
                         <DataTable
@@ -270,7 +270,7 @@ function CatalogPage({ pageTitle }) {
                     </>
                 )}
 
-                {characterState === "survivor" && typeState === "build" && (
+                {characterRole === "survivor" && catalogType === "build" && (
                     <>
                         {/* survivor build table */}
                         <DataTable
@@ -411,10 +411,10 @@ function CatalogPage({ pageTitle }) {
                     setActive={setIsBuildTagModalOpen}
                 >
                     {
-                        currentBuild && (
+                        selectedBuild && (
                             <BuildCard
-                                data={currentBuild}
-                                characterState={characterState}
+                                data={selectedBuild}
+                                characterRole={characterRole}
                             />
                         )
                     }
@@ -423,17 +423,17 @@ function CatalogPage({ pageTitle }) {
 
                     {
                         // TODO: оптимистичное обновление для тегов можно сделать
-                        currentBuildData && (
+                        buildTags && (
                             <BuildTagList
-                                tagsData={currentBuildData}
+                                tagsData={buildTags}
                                 onTagClick={(tag) => {
-                                    fetch(`${BASE_URL}/tag/build/${characterState}`, {
+                                    fetch(`${BASE_URL}/tag/build/${characterRole}`, {
                                         method: "POST",
                                         headers: {
                                             "Content-Type": "application/json",
                                             'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
                                         },
-                                        body: JSON.stringify({build: {id: currentBuild.id}, tag: tag}),
+                                        body: JSON.stringify({build: {id: selectedBuild.id}, tag: tag}),
                                     })
                                         .then((res) => res.json())
                                         .then((result) => {
@@ -452,16 +452,16 @@ function CatalogPage({ pageTitle }) {
                     }
                     {/* глюк с этой строчкой ниже при повторном клике */}
                     {
-                        !currentBuildData && <p>Данные отсутствуют!</p>
+                        !buildTags && <p>Данные отсутствуют!</p>
                     }
                     {
-                        currentBuildData !== null && currentBuildData.length === 0 && <p>Комментарии отсутствуют!</p>
+                        buildTags !== null && buildTags.length === 0 && <p>Комментарии отсутствуют!</p>
                     }
                     {
-                        currentBuildData && (
+                        buildTags && (
                             <>
                                 <select
-                                    value={currentBuildRatingData?.rating || 0}
+                                    value={userBuildRating?.rating || 0}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                     }}
@@ -469,7 +469,7 @@ function CatalogPage({ pageTitle }) {
                                         const newRating = e.target.value;
                                         try {
                                             const response = await fetch(
-                                                `${BASE_URL}/build/${characterState}/${currentBuild.id}/rating?rating=${newRating}`,
+                                                `${BASE_URL}/build/${characterRole}/${selectedBuild.id}/rating?rating=${newRating}`,
                                                 {
                                                     method: "PATCH",
                                                     // headers: { "Content-Type": "application/json" },
@@ -481,7 +481,7 @@ function CatalogPage({ pageTitle }) {
                                             );
                                             const result = await response.json();
                                             if (result.status === "SUCCESS") {
-                                                (characterState === "survivor" ? setReloadSurvivorBuildTable : setReloadKillerBuildTable)(prev => !prev);
+                                                (characterRole === "survivor" ? setReloadSurvivorBuildTable : setReloadKillerBuildTable)(prev => !prev);
                                             }
                                         } catch (error) {
                                             console.error("Ошибка при обновлении рейтинга:", error);
@@ -496,16 +496,16 @@ function CatalogPage({ pageTitle }) {
                                     ))}
                                 </select>
                                 <input type="text" placeholder="от 3 до 10 символов" onChange={(e) => {
-                                    setCurrentBuildTagInput(e.target.value);
+                                    setTagInput(e.target.value);
                                 }}/>
                                 <button onClick={() => {
-                                    fetch(`${BASE_URL}/tag/build/${characterState}`, {
+                                    fetch(`${BASE_URL}/tag/build/${characterRole}`, {
                                         method: "POST",
                                         headers: {
                                             "Content-Type": "application/json",
                                             'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
                                         },
-                                        body: JSON.stringify({build: {id: currentBuild.id}, tag: currentBuildTagInput}),
+                                        body: JSON.stringify({build: {id: selectedBuild.id}, tag: tagInput}),
                                     })
                                         .then((res) => res.json())
                                         .then((result) => {

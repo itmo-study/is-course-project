@@ -11,7 +11,7 @@ export const DataProvider = ({ children }) => {
 
     const [BASE_URL, setBASE_URL] = useState(bu);
     // ------
-    const [dlc, setDlc] = useState(null);
+    const [dlcs, setDlcs] = useState(null);
 
     const [isDlcLoaded, setDlcLoaded] = useState(false);
 
@@ -58,7 +58,7 @@ export const DataProvider = ({ children }) => {
                 })
                     .then((res) => res.json())
                     .then((result) => {
-                        setDlc(result.data);
+                        setDlcs(result.data);
                         setDlcLoaded(true);
                         return result.data;
                     })
@@ -161,7 +161,7 @@ export const DataProvider = ({ children }) => {
     return (
         <DataContext.Provider value={{
             BASE_URL,
-            dlc,
+            dlcs,
             survivorPerks, killerPerks,
             favoriteSurvivorBuildIds, setFavoriteSurvivorBuildIds, favoriteKillerBuildIds, setFavoriteKillerBuildIds, setIsFavoriteLoaded,
             ratedSurvivorBuilds, ratedKillerBuilds, isRatedLoaded, setIsRatedLoaded
