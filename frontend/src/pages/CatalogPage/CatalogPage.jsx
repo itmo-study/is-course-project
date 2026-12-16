@@ -42,7 +42,7 @@ function CatalogPage({ pageTitle }) {
 
     const [userBuildRating, setUserBuildRating] = useState(null);
 
-    const rowOnClick = (item) => {
+    const handleBuildRowClick = (item) => {
         setSelectedBuild(item);
         setIsBuildDetailsOpen(true);
     }
@@ -66,7 +66,7 @@ function CatalogPage({ pageTitle }) {
         }
         fetchData();
 
-        const fetchRating = async () => {
+        const fetchUserBuildRating = async () => {
             await fetch(`${BASE_URL}/build/${characterRole}/rating?build=${selectedBuild.id}`, {
                 method: "GET",
                 headers: {
@@ -81,7 +81,7 @@ function CatalogPage({ pageTitle }) {
                     console.error(err)
                 })
         }
-        fetchRating();
+        fetchUserBuildRating();
     }, [selectedBuild, buildDetailsRefreshToggle]);
 
     return (
@@ -151,7 +151,7 @@ function CatalogPage({ pageTitle }) {
                                 return (
                                     <tr
                                         onClick={() => {
-                                            rowOnClick(item);
+                                            handleBuildRowClick(item);
                                         }}
                                         key={item.id || rowIndex}
                                     >
@@ -286,7 +286,7 @@ function CatalogPage({ pageTitle }) {
                                 return (
                                     <tr
                                         onClick={() => {
-                                            rowOnClick(item);
+                                            handleBuildRowClick(item);
                                         }}
                                         key={item.id || rowIndex}
                                     >

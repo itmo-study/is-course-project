@@ -64,7 +64,7 @@ function SignUpForm({ from, setIsSignedUpParentState }) {
         return password1 && password2 && password1 === password2
     };
 
-    const handleIsAdminPropertyChange = (e) => {
+    const handleAdminChange = (e) => {
         setIsAdmin(!isAdmin);
     };
 
@@ -88,7 +88,7 @@ function SignUpForm({ from, setIsSignedUpParentState }) {
                 <label>
                     <input
                         value={isAdmin}
-                        onChange={handleIsAdminPropertyChange}
+                        onChange={handleAdminChange}
                         type="checkbox"
                     />
                     Администратор?<br/>

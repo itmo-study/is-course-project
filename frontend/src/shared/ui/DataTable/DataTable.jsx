@@ -47,18 +47,18 @@ const DataTable = ({
         setFunction(event.target.value);
     };
 
-    const handleFindEvent = () => {
+    const handleSearch = () => {
         setTableReloadParentState((prev) => !prev);
     };
 
-    const handleResetEvent = () => {
+    const handleResetFilters = () => {
         setPage(0);
         setSize(10);
         setFilterValue("");
         setFilterCol("");
         setSortBy("id");
         setSortDir("ASC");
-        handleFindEvent();
+        handleSearch();
     };
 
     useEffect(() => {
@@ -154,8 +154,8 @@ const DataTable = ({
                         </button>
                     </label>
                 </div>
-                <button onClick={handleFindEvent}>Find</button>
-                <button onClick={handleResetEvent}>Reset</button>
+                <button onClick={handleSearch}>Find</button>
+                <button onClick={handleResetFilters}>Reset</button>
             </div>*/}
 
             <div className={styles.table_wrapper}>

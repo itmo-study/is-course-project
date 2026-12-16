@@ -47,7 +47,7 @@ function ProfilePage({ pageTitle }) {
 
     const [userBuildRating, setUserBuildRating] = useState(null);
 
-    const rowOnClick = (item) => {
+    const handleBuildRowClick = (item) => {
         setSelectedBuild(item);
         setIsBuildDetailsOpen(true);
     }
@@ -74,7 +74,7 @@ function ProfilePage({ pageTitle }) {
         }
         fetchData();
 
-        const fetchRating = async () => {
+        const fetchUserBuildRating = async () => {
             await fetch(`${BASE_URL}/build/${favoriteCharacterRole}/rating?build=${selectedBuild.id}`, {
                 method: "GET",
                 headers: {
@@ -89,7 +89,7 @@ function ProfilePage({ pageTitle }) {
                     console.error(err)
                 })
         }
-        fetchRating();
+        fetchUserBuildRating();
     }, [selectedBuild, buildDetailsRefreshToggle]);
 
     useEffect(() => {
@@ -198,7 +198,7 @@ function ProfilePage({ pageTitle }) {
                                 return (
                                     <tr
                                         onClick={() => {
-                                            rowOnClick(item);
+                                            handleBuildRowClick(item);
                                         }}
                                         key={item.id || rowIndex}
                                     >

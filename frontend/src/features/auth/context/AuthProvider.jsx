@@ -80,7 +80,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     // метод для входа в систему
-    const signInViaCodeName = (name) => {
+    const requestSignInCode = (name) => {
         console.log("Sign in via code...");
 
         // было так:
@@ -101,7 +101,7 @@ export const AuthProvider = ({ children }) => {
             });
     };
 
-    const signInViaCodeNameStop = (name) => {
+    const cancelSignInCodeRequest = (name) => {
         console.log("Stop sign in via code...");
 
         // было так:
@@ -123,7 +123,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     // метод для входа в систему
-    const signInViaCodeCode = (name, signInCode) => {
+    const signInWithCode = (name, signInCode) => {
         console.log("Sign in...");
 
         // было так:
@@ -232,7 +232,7 @@ export const AuthProvider = ({ children }) => {
     return (
         <AuthContext.Provider value={{
             isAuthenticated, username, roles, hasRole, signIn, signUp, logout, checkAuthStatus, user, // TODO: new!!!
-            signInViaCodeName, signInViaCodeNameStop, signInViaCodeCode
+            requestSignInCode, cancelSignInCodeRequest, signInWithCode
         }}>
             {children}
         </AuthContext.Provider>

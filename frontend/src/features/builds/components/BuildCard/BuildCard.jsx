@@ -8,7 +8,7 @@ const BuildCard = ({ data, characterRole, isNew=true }) => {
     const { perks, usageCount, rating, approvedByAdmin } = data;
 
     // надо унести куда-нибудь выше
-    const transformToCapitalized = (str) => {
+    const capitalize = (str) => {
         if (!str) return str;
         return str.charAt(0).toUpperCase() + str.slice(1);
     };
@@ -17,7 +17,7 @@ const BuildCard = ({ data, characterRole, isNew=true }) => {
         <div className={styles.build_card}>
             {/* Заголовок карточки */}
             <div className={styles.card_header}>
-                <h3>{transformToCapitalized(characterRole)} Build</h3>
+                <h3>{capitalize(characterRole)} Build</h3>
                 {!isNew && (
                     <div className={styles.build_meta}>
                         <span className={styles.usage_count}>Usage: {usageCount}</span>

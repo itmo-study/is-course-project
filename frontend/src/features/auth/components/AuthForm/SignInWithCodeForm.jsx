@@ -4,7 +4,7 @@ import {useEffect, useState} from "react";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 
 function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
-    const { signInViaCodeName, signInViaCodeNameStop, signInViaCodeCode } = useAuth();
+    const { requestSignInCode, cancelSignInCodeRequest, signInWithCode } = useAuth();
 
     const navigate = useNavigate();
 
@@ -92,7 +92,7 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
 
                     // TODO: можно слушать когда пользователь закрывает страницу и закрывать сессию
                     if (!isCodeRequested) {
-                        signInViaCodeName(
+                        requestSignInCode(
                             username
                         )
                             .then(responseData => {
@@ -106,7 +106,7 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
                                 console.error(error);
                             })
                     } else {
-                        signInViaCodeCode(
+                        signInWithCode(
                             username,
                             signInCode
                         )
@@ -129,7 +129,7 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
             {isCodeRequested && (
                 <>
                     <button onClick={() => {
-                        signInViaCodeNameStop(
+                        cancelSignInCodeRequest(
                             username
                         )
                             .then(responseData => {
