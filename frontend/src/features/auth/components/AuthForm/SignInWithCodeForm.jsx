@@ -8,15 +8,15 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
 
     const navigate = useNavigate();
 
-    const [isDisabled, setIsDisabled] = useState(false);
+    const [isCodeRequested, setIsCodeRequested] = useState(false);
 
     const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
+    const [signInCode, setSignInCode] = useState("");
 
-    const [submitButtonState, setSubmitButtonState] = useState(false);
+    const [canSubmit, setCanSubmit] = useState(false);
 
     // ошибки клиентской валидации
-    const [invalidUsernameError, setInvalidUsernameError] = useState(false);
+    const [isUsernameInvalid, setIsUsernameInvalid] = useState(false);
 
     // ошибки, пришедшие в ответе с сервера
     const [responseError, setResponseError] = useState("");
@@ -27,13 +27,13 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
     useEffect(() => {
         const isUsernameValid = checkIsValidUsername(username);
 
-        if (username !== "" && !isUsernameValid) setInvalidUsernameError(true);
-        else setInvalidUsernameError(false);
+        if (username !== "" && !isUsernameValid) setIsUsernameInvalid(true);
+        else setIsUsernameInvalid(false);
 
         if (isUsernameValid) {
-            setSubmitButtonState(true);
+            setCanSubmit(true);
         } else {
-            setSubmitButtonState(false);
+            setCanSubmit(false);
         }
     },[username])
 
@@ -45,8 +45,8 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
         setUsername(e.target.value);
     }
 
-    const handlePasswordChange = (e) => {
-        setPassword(e.target.value);
+    const handleSignInCodeChange = (e) => {
+        setSignInCode(e.target.value);
     };
 
     return (
@@ -64,22 +64,22 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
                         }}
                         className="login-input"
                         type="text"
-                        disabled={isDisabled}
+                        disabled={isCodeRequested}
                     />
                 </label><br/>
                 <label>
                     Введите код:<br/>
                     <input
-                        value={password}
-                        onChange={handlePasswordChange}
+                        value={signInCode}
+                        onChange={handleSignInCodeChange}
                         className="password-input"
                         type="text"
-                        disabled={!isDisabled}
+                        disabled={!isCodeRequested}
                     />
                 </label><br/>
 
                 {
-                    (isUsernameTouched && invalidUsernameError) &&
+                    (isUsernameTouched && isUsernameInvalid) &&
                     <p style={{color: "red"}}>Неверное имя пользователя.</p>
                 }
 
@@ -87,17 +87,17 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
                     responseError !== "" && <p style={{color: "red"}}>{responseError}</p>
                 }
 
-                <button disabled={(!submitButtonState)} onClick={() => {
+                <button disabled={(!canSubmit)} onClick={() => {
                     event.preventDefault();
 
                     // TODO: можно слушать когда пользователь закрывает страницу и закрывать сессию
-                    if (!isDisabled) {
+                    if (!isCodeRequested) {
                         signInViaCodeName(
                             username
                         )
                             .then(responseData => {
                                 if (responseData.status === "SUCCESS") {
-                                    setIsDisabled(true);
+                                    setIsCodeRequested(true);
                                 } else {
                                     setResponseError(responseData.details);
                                 }
@@ -108,7 +108,7 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
                     } else {
                         signInViaCodeCode(
                             username,
-                            password
+                            signInCode
                         )
                             .then(responseData => {
                                 if (responseData.status === "SUCCESS") {
@@ -126,7 +126,7 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
                 </button>
             </form>
             <br/>
-            {isDisabled && (
+            {isCodeRequested && (
                 <>
                     <button onClick={() => {
                         signInViaCodeNameStop(
@@ -134,7 +134,7 @@ function SignInWithCodeForm({ from, setIsSignedUpParentState }) {
                         )
                             .then(responseData => {
                                 if (responseData.status === "SUCCESS") {
-                                    setIsDisabled(false);
+                                    setIsCodeRequested(false);
                                 } else {
                                     setResponseError(responseData.details);
                                 }

@@ -26,7 +26,7 @@ function CatalogPage({ pageTitle }) {
     const [catalogType, setCatalogType] = useState("build");
 
     const {killerPerks, survivorPerks} = useData();
-    const { favoriteKillerBuildIds, favoriteSurvivorBuildIds, setFavoriteKillerBuildIds, setFavoriteSurvivorBuildIds, setIsFavoriteLoaded } = useData();
+    const { favoriteKillerBuildIds, favoriteSurvivorBuildIds, setFavoriteKillerBuildIds, setFavoriteSurvivorBuildIds, setAreFavoriteBuildsLoaded } = useData();
 
     const [reloadKillerPerksTable, setReloadKillerPerksTable] = useState(false);
     const [reloadSurvivorPerksTable, setReloadSurvivorPerksTable] = useState(false);
@@ -34,17 +34,17 @@ function CatalogPage({ pageTitle }) {
     const [reloadKillerBuildTable, setReloadKillerBuildTable] = useState(false);
     const [reloadSurvivorBuildTable, setReloadSurvivorBuildTable] = useState(false);
 
-    const [isBuildTagModalOpen, setIsBuildTagModalOpen] = useState(false);
+    const [isBuildDetailsOpen, setIsBuildDetailsOpen] = useState(false);
     const [selectedBuild, setSelectedBuild] = useState(null);
     const [buildTags, setBuildTags] = useState(null);
     const [tagInput, setTagInput] = useState("");
-    const [isTagListReloaded, setIsTagListReloaded] = useState(true);
+    const [buildDetailsRefreshToggle, setBuildDetailsRefreshToggle] = useState(true);
 
     const [userBuildRating, setUserBuildRating] = useState(null);
 
     const rowOnClick = (item) => {
         setSelectedBuild(item);
-        setIsBuildTagModalOpen(true);
+        setIsBuildDetailsOpen(true);
     }
 
     useEffect(() => {
@@ -82,7 +82,7 @@ function CatalogPage({ pageTitle }) {
                 })
         }
         fetchRating();
-    }, [selectedBuild, isTagListReloaded]);
+    }, [selectedBuild, buildDetailsRefreshToggle]);
 
     return (
         <>
@@ -252,7 +252,7 @@ function CatalogPage({ pageTitle }) {
                                                                         }
                                                                     } catch (error) {
                                                                         console.error("Ошибка:", error);
-                                                                        setIsFavoriteLoaded(false); // рефетч в глобальном компоненте при ошибке
+                                                                        setAreFavoriteBuildsLoaded(false); // рефетч в глобальном компоненте при ошибке
                                                                     }
                                                                 }}
                                                             >{favoriteKillerBuildIds?.includes(item.id) ? <i className="fas fa-heart"></i> : <i className="far fa-heart"></i>}
@@ -387,7 +387,7 @@ function CatalogPage({ pageTitle }) {
                                                                     }
                                                                 } catch (error) {
                                                                     console.error("Ошибка:", error);
-                                                                    setIsFavoriteLoaded(false); // рефетч при ошибке
+                                                                    setAreFavoriteBuildsLoaded(false); // рефетч при ошибке
                                                                 }
                                                             }}
                                                         >{favoriteSurvivorBuildIds?.includes(item.id) ? <i className="fas fa-heart"></i> : <i className="far fa-heart"></i>}
@@ -407,8 +407,8 @@ function CatalogPage({ pageTitle }) {
 
 
                 <Modal
-                    active={isBuildTagModalOpen}
-                    setActive={setIsBuildTagModalOpen}
+                    active={isBuildDetailsOpen}
+                    setActive={setIsBuildDetailsOpen}
                 >
                     {
                         selectedBuild && (
@@ -440,7 +440,7 @@ function CatalogPage({ pageTitle }) {
                                             if (result.status !== "SUCCESS") {
                                                 throw new Error(result.details);
                                             }
-                                            setIsTagListReloaded(prev => !prev);
+                                            setBuildDetailsRefreshToggle(prev => !prev);
                                         })
                                         .catch((error) => {
                                             addNotification(error.message, "error");
@@ -486,7 +486,7 @@ function CatalogPage({ pageTitle }) {
                                         } catch (error) {
                                             console.error("Ошибка при обновлении рейтинга:", error);
                                         } finally {
-                                            setIsTagListReloaded(prev => !prev);
+                                            setBuildDetailsRefreshToggle(prev => !prev);
                                         }
                                     }}
                                 >
@@ -512,7 +512,7 @@ function CatalogPage({ pageTitle }) {
                                             if (result.status !== "SUCCESS") {
                                                 throw new Error(result.details);
                                             }
-                                            setIsTagListReloaded(prev => !prev);
+                                            setBuildDetailsRefreshToggle(prev => !prev);
                                         })
                                         .catch((error) => {
                                             addNotification(error.message, "error");
@@ -525,7 +525,7 @@ function CatalogPage({ pageTitle }) {
                         )
                     }
 
-                    <button onClick={() => setIsBuildTagModalOpen(false)}>Закрыть</button>
+                    <button onClick={() => setIsBuildDetailsOpen(false)}>Закрыть</button>
                 </Modal>
 
             </div>

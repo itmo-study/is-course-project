@@ -11,10 +11,10 @@ function SignInForm({ from, setIsSignedUpParentState }) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
-    const [submitButtonState, setSubmitButtonState] = useState(false);
+    const [canSubmit, setCanSubmit] = useState(false);
 
     // ошибки клиентской валидации
-    const [invalidUsernameError, setInvalidUsernameError] = useState(false);
+    const [isUsernameInvalid, setIsUsernameInvalid] = useState(false);
 
     // ошибки, пришедшие в ответе с сервера
     const [responseError, setResponseError] = useState("");
@@ -25,13 +25,13 @@ function SignInForm({ from, setIsSignedUpParentState }) {
     useEffect(() => {
         const isUsernameValid = checkIsValidUsername(username);
 
-        if (username !== "" && !isUsernameValid) setInvalidUsernameError(true);
-        else setInvalidUsernameError(false);
+        if (username !== "" && !isUsernameValid) setIsUsernameInvalid(true);
+        else setIsUsernameInvalid(false);
 
         if (isUsernameValid) {
-            setSubmitButtonState(true);
+            setCanSubmit(true);
         } else {
-            setSubmitButtonState(false);
+            setCanSubmit(false);
         }
     },[username])
 
@@ -75,14 +75,14 @@ function SignInForm({ from, setIsSignedUpParentState }) {
                 </label><br/>
 
                 {
-                    (isUsernameTouched && invalidUsernameError) && <p style={{color: "red"}}>Неверное имя пользователя.</p>
+                    (isUsernameTouched && isUsernameInvalid) && <p style={{color: "red"}}>Неверное имя пользователя.</p>
                 }
 
                 {
                     responseError !== "" && <p style={{color: "red"}}>{responseError}</p>
                 }
 
-                <button disabled={(!submitButtonState)} onClick={() => {
+                <button disabled={(!canSubmit)} onClick={() => {
                     event.preventDefault();
 
                     signIn(

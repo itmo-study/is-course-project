@@ -123,17 +123,17 @@ export const AuthProvider = ({ children }) => {
     };
 
     // метод для входа в систему
-    const signInViaCodeCode = (name, password) => {
+    const signInViaCodeCode = (name, signInCode) => {
         console.log("Sign in...");
 
         // было так:
-        // crudCreate(`${BASE_URL}/sign-in`, new AuthRequest(name, password));
+        // crudCreate(`${BASE_URL}/sign-in`, new AuthRequest(name, signInCode));
         return fetch(`${AUTH_BASE_URL}/sign-in-via-code`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(new AuthRequest(name, password)),
+            body: JSON.stringify(new AuthRequest(name, signInCode)),
         })
             .then(response => {
                 return response.json();

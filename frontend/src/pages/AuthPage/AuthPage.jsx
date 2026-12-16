@@ -8,19 +8,19 @@ import Alert from "../../shared/ui/Alert/Alert.jsx";
 import SignInWithCodeForm from "../../features/auth/components/AuthForm/SignInWithCodeForm.jsx";
 
 function AuthPage({ pageTitle, isSignedUp }) {
-    const [isSignedUpHook, setIsSignedUpHook] = useState(isSignedUp);
+    const [isSignInMode, setIsSignInMode] = useState(isSignedUp);
     const location = useLocation();
 
-    const [alertActive, setAlertActive] = useState(false);
+    const [isAlertVisible, setIsAlertVisible] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
     const [alertStatus, setAlertStatus] = useState(false);
 
     const [from, setFrom] = useState(location.state?.from?.pathname || "/");
 
-    const [isViaCode, setIsViaCode] = useState(false);
+    const [isCodeSignIn, setIsCodeSignIn] = useState(false);
 
     const showAlert = () => {
-        setAlertActive(true);
+        setIsAlertVisible(true);
     };
 
     useEffect(() => {
@@ -37,42 +37,42 @@ function AuthPage({ pageTitle, isSignedUp }) {
         <div className={styles.wrapper}>
             <NavigationBar/>
             {
-                isSignedUpHook && (
+                isSignInMode && (
                     <>
                         <a onClick={() => {
-                            setIsViaCode(prev => !prev);
-                        }}>{isViaCode ? "Войти с помощью пароля" : "Войти с помощью кода"}</a>
+                            setIsCodeSignIn(prev => !prev);
+                        }}>{isCodeSignIn ? "Войти с помощью пароля" : "Войти с помощью кода"}</a>
                         <br/>
                     </>
                 )
             }
 
-            {isViaCode && isSignedUpHook && (
+            {isCodeSignIn && isSignInMode && (
                 <SignInWithCodeForm
                     from={from}
-                    setIsSignedUpParentState={setIsSignedUpHook}
+                    setIsSignedUpParentState={setIsSignInMode}
                 />
             )}
 
-            {!isViaCode && isSignedUpHook && (
+            {!isCodeSignIn && isSignInMode && (
                 <SignInForm
                     from={from}
-                    setIsSignedUpParentState={setIsSignedUpHook}
+                    setIsSignedUpParentState={setIsSignInMode}
                 />
             )}
 
-            {!isSignedUpHook && (
+            {!isSignInMode && (
                 <SignUpForm
                     from={from}
-                    setIsSignedUpParentState={setIsSignedUpHook}
+                    setIsSignedUpParentState={setIsSignInMode}
                 />
             )}
 
             {/* можно убрать думаю */}
             <Alert
                 message={alertMessage}
-                isActive={alertActive}
-                onClose={() => setAlertActive(false)}
+                isActive={isAlertVisible}
+                onClose={() => setIsAlertVisible(false)}
             />
         </div>
     )

@@ -10,10 +10,10 @@ function SignUpForm({ from, setIsSignedUpParentState }) {
     const [responseError, setResponseError] = useState("");
 
     // ошибки клиентской валидации
-    const [invalidUsernameError, setInvalidUsernameError] = useState(false);
-    const [incorrectPasswordsError, setIncorrectPasswordsError] = useState(false);
+    const [isUsernameInvalid, setIsUsernameInvalid] = useState(false);
+    const [hasPasswordMismatch, setHasPasswordMismatch] = useState(false);
 
-    const [submitButtonState, setSubmitButtonState] = useState(false);
+    const [canSubmit, setCanSubmit] = useState(false);
 
     // считается хорошей практикой использовать хуки для обработки (иначе нарушается реактивность приложения)
     const [username, setUsername] = useState("");
@@ -31,16 +31,16 @@ function SignUpForm({ from, setIsSignedUpParentState }) {
         const isUsernameValid = checkIsValidUsername(username);
         const isPasswordValid = comparePasswords(password, confirmPassword);
 
-        if (username !== "" && !isUsernameValid) setInvalidUsernameError(true);
-        else setInvalidUsernameError(false);
+        if (username !== "" && !isUsernameValid) setIsUsernameInvalid(true);
+        else setIsUsernameInvalid(false);
 
-        if (password !== "" && confirmPassword !== "" && !isPasswordValid) setIncorrectPasswordsError(true);
-        else setIncorrectPasswordsError(false);
+        if (password !== "" && confirmPassword !== "" && !isPasswordValid) setHasPasswordMismatch(true);
+        else setHasPasswordMismatch(false);
 
         if (isUsernameValid && isPasswordValid) {
-            setSubmitButtonState(true);
+            setCanSubmit(true);
         } else {
-            setSubmitButtonState(false);
+            setCanSubmit(false);
         }
     },[username, password, confirmPassword])
 
@@ -127,7 +127,7 @@ function SignUpForm({ from, setIsSignedUpParentState }) {
                 }
 
                 {
-                    (isUsernameTouched && invalidUsernameError) &&
+                    (isUsernameTouched && isUsernameInvalid) &&
                     <p style={{color: "red"}}>
                         Имя пользователя должно содержать минимум 4 символа!<br/>
                         Имя пользователя может содержать строчные и заглавные символы латинского алфавита и цифры.
@@ -135,11 +135,11 @@ function SignUpForm({ from, setIsSignedUpParentState }) {
                 }
 
                 {
-                    (isPasswordTouched && isConfirmPasswordTouched && incorrectPasswordsError)
+                    (isPasswordTouched && isConfirmPasswordTouched && hasPasswordMismatch)
                         && <p style={{color: "red"}}>Пароли не совпадают!</p>
                 }
 
-                <button disabled={(!submitButtonState)} onClick={() => {
+                <button disabled={(!canSubmit)} onClick={() => {
                     event.preventDefault();
 
                     signUp(

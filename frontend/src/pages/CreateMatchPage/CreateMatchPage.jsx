@@ -15,7 +15,7 @@ const CreateMatchPage = () => {
     const { addNotification } = useNotification();
 
     const [selectedPerks, setSelectedPerks] = useState([]);
-    const [modalIsOpen, setModalIsOpen] = useState(false);
+    const [isPerkSelectorOpen, setIsPerkSelectorOpen] = useState(false);
 
     const handleSelect = (selectedPerks) => {
         setSelectedPerks(selectedPerks);
@@ -58,7 +58,7 @@ const CreateMatchPage = () => {
                     </div>
                     <button
                         className={styles.selectButton}
-                        onClick={() => setModalIsOpen(true)}
+                        onClick={() => setIsPerkSelectorOpen(true)}
                     >
                         Выбрать перк
                     </button>
@@ -95,16 +95,16 @@ const CreateMatchPage = () => {
                     </button>
                 </div>
                 <Modal
-                    active={modalIsOpen}
-                    setActive={setModalIsOpen}
+                    active={isPerkSelectorOpen}
+                    setActive={setIsPerkSelectorOpen}
                 >
                     <h2>Выберите перки</h2>
                     <PerkSelector
                         onSelect={handleSelect}
-                        closeModal={() => setModalIsOpen(false)}
+                        closeModal={() => setIsPerkSelectorOpen(false)}
                         allPerks={characterRole === "killer" ? killerPerks : survivorPerks}
                     />
-                    <button onClick={() => setModalIsOpen(false)}>Закрыть</button>
+                    <button onClick={() => setIsPerkSelectorOpen(false)}>Закрыть</button>
                 </Modal>
             </div>
         </>

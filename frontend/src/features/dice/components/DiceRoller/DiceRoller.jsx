@@ -10,12 +10,12 @@ const DiceRoller = () => {
 
     const { addNotification } = useNotification();
 
-    const [rolling, setRolling] = useState(false);
+    const [isRolling, setIsRolling] = useState(false);
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
 
     const rollDice = async () => {
-        setRolling(true);
+        setIsRolling(true);
         setResult(null);
         setError(null);
 
@@ -31,14 +31,14 @@ const DiceRoller = () => {
 
             if (data.status === 'SUCCESS') {
                 setTimeout(() => {
-                    setRolling(false);
+                    setIsRolling(false);
                     setResult(data.data.result);
                 }, 1000);
             } else {
                 throw new Error(data.message || 'Unknown error');
             }
         } catch (err) {
-            setRolling(false);
+            setIsRolling(false);
             setError(err.message);
             addNotification(err.message, "error");
         }
@@ -47,17 +47,17 @@ const DiceRoller = () => {
     return (
         <div className={styles.diceRoller}>
             <h1>Roll the Dice!</h1>
-            <button className={styles.button} onClick={rollDice} disabled={rolling}>
-                {rolling ? 'Rolling...' : 'Roll'}
+            <button className={styles.button} onClick={rollDice} disabled={isRolling}>
+                {isRolling ? 'Rolling...' : 'Roll'}
             </button>
             <div className={styles.diceContainer}>
-                <div className={`${styles.dice} ${rolling ? styles.rolling : ""}`}>
-                    {rolling ? '?' : result || '?'}
+                <div className={`${styles.dice} ${isRolling ? styles.rolling : ""}`}>
+                    {isRolling ? '?' : result || '?'}
                 </div>
 
             </div>
             {error && <p className={styles.error}>Error: {error}</p>}
-            {result && !rolling && <p className={styles.result}>Result: {result}</p>}
+            {result && !isRolling && <p className={styles.result}>Result: {result}</p>}
         </div>
     );
 };

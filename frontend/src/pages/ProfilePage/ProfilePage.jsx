@@ -23,33 +23,33 @@ function ProfilePage({ pageTitle }) {
         document.title = pageTitle;
     })
 
-    const [foldFavorites, setFoldFavorites] = useState(true);
+    const [isFavoritesCollapsed, setIsFavoritesCollapsed] = useState(true);
     const [favoriteCharacterRole, setFavoriteCharacterRole] = useState("killer");
     // ------
-    const { favoriteKillerBuildIds, favoriteSurvivorBuildIds, setFavoriteKillerBuildIds, setFavoriteSurvivorBuildIds, setIsFavoriteLoaded } = useData();
+    const { favoriteKillerBuildIds, favoriteSurvivorBuildIds, setFavoriteKillerBuildIds, setFavoriteSurvivorBuildIds, setAreFavoriteBuildsLoaded } = useData();
 
     const [reloadKillerBuildTable, setReloadKillerBuildTable] = useState(false);
     const [reloadSurvivorBuildTable, setReloadSurvivorBuildTable] = useState(false);
 
     const { hasRole, username } = useAuth();
     // ------
-    const [foldMatches, setFoldMatches] = useState(true);
+    const [isMatchHistoryCollapsed, setIsMatchHistoryCollapsed] = useState(true);
     const [matchCharacterRole, setMatchCharacterRole] = useState("killer");
     // ------
     const [reloadKillerMatchTable, setReloadKillerMatchTable] = useState(false);
     const [reloadSurvivorMatchTable, setReloadSurvivorMatchTable] = useState(false);
     // ------
-    const [isBuildTagModalOpen, setIsBuildTagModalOpen] = useState(false);
+    const [isBuildDetailsOpen, setIsBuildDetailsOpen] = useState(false);
     const [selectedBuild, setSelectedBuild] = useState(null);
     const [buildTags, setBuildTags] = useState(null);
     const [tagInput, setTagInput] = useState("");
-    const [isTagListReloaded, setIsTagListReloaded] = useState(true);
+    const [buildDetailsRefreshToggle, setBuildDetailsRefreshToggle] = useState(true);
 
     const [userBuildRating, setUserBuildRating] = useState(null);
 
     const rowOnClick = (item) => {
         setSelectedBuild(item);
-        setIsBuildTagModalOpen(true);
+        setIsBuildDetailsOpen(true);
     }
     // ------
     const [userSurvivorMatchStats, setUserSurvivorMatchStats] = useState(null);
@@ -90,7 +90,7 @@ function ProfilePage({ pageTitle }) {
                 })
         }
         fetchRating();
-    }, [selectedBuild, isTagListReloaded]);
+    }, [selectedBuild, buildDetailsRefreshToggle]);
 
     useEffect(() => {
         const fetchUserKillerMatchStats = async () => {
@@ -165,8 +165,8 @@ function ProfilePage({ pageTitle }) {
                 <div className={styles.container + " " + styles.centerer}>
                     <div className={styles.switch_container}>
                         <CollapseToggle
-                            isOpen={foldFavorites}
-                            onToggle={() => setFoldFavorites(!foldFavorites)}
+                            isOpen={isFavoritesCollapsed}
+                            onToggle={() => setIsFavoritesCollapsed(!isFavoritesCollapsed)}
                         />
                         <ToggleSwitch
                             options={[
@@ -183,7 +183,7 @@ function ProfilePage({ pageTitle }) {
                     TODO: удалять из таблицы после удаления из избранного, сделать стили.
                     TODO: таблица отличается только урлами от родительской
                 */}
-                {!foldFavorites && (
+                {!isFavoritesCollapsed && (
                     <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
                         <DataTable
                             header="Избранные сборки"
@@ -298,7 +298,7 @@ function ProfilePage({ pageTitle }) {
                                                                     }
                                                                 } catch (error) {
                                                                     console.error("Ошибка:", error);
-                                                                    setIsFavoriteLoaded(false); // рефетч при ошибке
+                                                                    setAreFavoriteBuildsLoaded(false); // рефетч при ошибке
                                                                 }
                                                             }}
                                                         >{(favoriteCharacterRole === "survivor" ? favoriteSurvivorBuildIds : favoriteKillerBuildIds)?.includes(item.id) ?
@@ -321,8 +321,8 @@ function ProfilePage({ pageTitle }) {
                 <div className={styles.container + " " + styles.centerer}>
                     <div className={styles.switch_container}>
                         <CollapseToggle
-                            isOpen={foldMatches}
-                            onToggle={() => setFoldMatches(!foldMatches)}
+                            isOpen={isMatchHistoryCollapsed}
+                            onToggle={() => setIsMatchHistoryCollapsed(!isMatchHistoryCollapsed)}
                         />
                         <ToggleSwitch
                             options={[
@@ -335,7 +335,7 @@ function ProfilePage({ pageTitle }) {
                     </div>
                 </div>
 
-                {!foldMatches && (
+                {!isMatchHistoryCollapsed && (
                     <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
                         <DataTable
                             header="Добавленные матчи"
@@ -369,8 +369,8 @@ function ProfilePage({ pageTitle }) {
                 )}
 
                 <Modal
-                    active={isBuildTagModalOpen}
-                    setActive={setIsBuildTagModalOpen}
+                    active={isBuildDetailsOpen}
+                    setActive={setIsBuildDetailsOpen}
                 >
                     {
                         selectedBuild && (
@@ -402,7 +402,7 @@ function ProfilePage({ pageTitle }) {
                                             if (result.status !== "SUCCESS") {
                                                 throw new Error(result.details);
                                             }
-                                            setIsTagListReloaded(prev => !prev);
+                                            setBuildDetailsRefreshToggle(prev => !prev);
                                         })
                                         .catch((error) => {
                                             addNotification(error.message, "error");
@@ -448,7 +448,7 @@ function ProfilePage({ pageTitle }) {
                                         } catch (error) {
                                             console.error("Ошибка при обновлении рейтинга:", error);
                                         } finally {
-                                            setIsTagListReloaded(prev => !prev);
+                                            setBuildDetailsRefreshToggle(prev => !prev);
                                         }
                                     }}
                                 >
@@ -474,7 +474,7 @@ function ProfilePage({ pageTitle }) {
                                             if (result.status !== "SUCCESS") {
                                                 throw new Error(result.details);
                                             }
-                                            setIsTagListReloaded(prev => !prev);
+                                            setBuildDetailsRefreshToggle(prev => !prev);
                                         })
                                         .catch((error) => {
                                             addNotification(error.message, "error");
@@ -487,7 +487,7 @@ function ProfilePage({ pageTitle }) {
                         )
                     }
 
-                    <button onClick={() => setIsBuildTagModalOpen(false)}>Закрыть</button>
+                    <button onClick={() => setIsBuildDetailsOpen(false)}>Закрыть</button>
                 </Modal>
 
             </div>

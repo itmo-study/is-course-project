@@ -13,7 +13,7 @@ export const DataProvider = ({ children }) => {
     // ------
     const [dlcs, setDlcs] = useState(null);
 
-    const [isDlcLoaded, setDlcLoaded] = useState(false);
+    const [areDlcsLoaded, setAreDlcsLoaded] = useState(false);
 
     const DLC_URL = `${BASE_URL}/dlc`;
 
@@ -23,7 +23,7 @@ export const DataProvider = ({ children }) => {
     const [favoriteSurvivorBuilds, setFavoriteSurvivorBuilds] = useState([]);
     const [favoriteKillerBuilds, setFavoriteKillerBuilds] = useState([]);
 
-    const [isFavoriteLoaded, setIsFavoriteLoaded] = useState(false);
+    const [areFavoriteBuildsLoaded, setAreFavoriteBuildsLoaded] = useState(false);
 
     const FAVORITE_SURVIVOR_BUILDS_URL = `${BASE_URL}/favorites/build/survivor`;
     const FAVORITE_KILLER_BUILDS_URL = `${BASE_URL}/favorites/build/killer`;
@@ -34,7 +34,7 @@ export const DataProvider = ({ children }) => {
     const [ratedSurvivorBuilds, setRatedSurvivorBuilds] = useState([]);
     const [ratedKillerBuilds, setRatedKillerBuilds] = useState([]);
 
-    const [isRatedLoaded, setIsRatedLoaded] = useState(false);
+    const [areRatedBuildsLoaded, setAreRatedBuildsLoaded] = useState(false);
 
     // TODO: rating -> ratings
     const RATED_SURVIVOR_BUILDS_URL = `${BASE_URL}/build/survivor/ratings`;
@@ -50,7 +50,7 @@ export const DataProvider = ({ children }) => {
         console.log("Перки Выживших: ", survivorPerks)
         console.log("Перки Убийц: ", killerPerks)
         const fetchData  = async () => {
-            if (!isDlcLoaded) {
+            if (!areDlcsLoaded) {
                 await fetch(DLC_URL, {
                     headers: {
                         'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
@@ -59,7 +59,7 @@ export const DataProvider = ({ children }) => {
                     .then((res) => res.json())
                     .then((result) => {
                         setDlcs(result.data);
-                        setDlcLoaded(true);
+                        setAreDlcsLoaded(true);
                         return result.data;
                     })
                     .then((result) => {
@@ -80,7 +80,7 @@ export const DataProvider = ({ children }) => {
             }
         }
         fetchData();
-    }, [isDlcLoaded]);
+    }, [areDlcsLoaded]);
 
     useEffect(() => {
         const fetchFavoriteBuilds = async () => {
@@ -115,12 +115,12 @@ export const DataProvider = ({ children }) => {
                 setFavoriteKillerBuilds([]);
                 setFavoriteKillerBuildIds([]);
             } finally {
-                setIsFavoriteLoaded(true);
+                setAreFavoriteBuildsLoaded(true);
             }
         };
 
-        if (!isFavoriteLoaded) fetchFavoriteBuilds();
-    }, [isFavoriteLoaded]);
+        if (!areFavoriteBuildsLoaded) fetchFavoriteBuilds();
+    }, [areFavoriteBuildsLoaded]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -151,20 +151,20 @@ export const DataProvider = ({ children }) => {
                 setRatedKillerBuilds([]);
                 setRatedSurvivorBuilds([]);
             } finally {
-                setIsRatedLoaded(true);
+                setAreRatedBuildsLoaded(true);
             }
         }
 
-        if(!isRatedLoaded) fetchData();
-    }, [isRatedLoaded]);
+        if(!areRatedBuildsLoaded) fetchData();
+    }, [areRatedBuildsLoaded]);
 
     return (
         <DataContext.Provider value={{
             BASE_URL,
             dlcs,
             survivorPerks, killerPerks,
-            favoriteSurvivorBuildIds, setFavoriteSurvivorBuildIds, favoriteKillerBuildIds, setFavoriteKillerBuildIds, setIsFavoriteLoaded,
-            ratedSurvivorBuilds, ratedKillerBuilds, isRatedLoaded, setIsRatedLoaded
+            favoriteSurvivorBuildIds, setFavoriteSurvivorBuildIds, favoriteKillerBuildIds, setFavoriteKillerBuildIds, setAreFavoriteBuildsLoaded,
+            ratedSurvivorBuilds, ratedKillerBuilds, areRatedBuildsLoaded, setAreRatedBuildsLoaded
         }}>
             {children}
         </DataContext.Provider>
