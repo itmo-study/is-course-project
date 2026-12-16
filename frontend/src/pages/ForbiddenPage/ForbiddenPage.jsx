@@ -1,5 +1,5 @@
 import {useEffect} from "react";
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./ForbiddenPage.module.css";
 
 function ForbiddenPage({ pageTitle }) {
@@ -9,7 +9,7 @@ function ForbiddenPage({ pageTitle }) {
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={styles.wrapper}>
                 <h3>403: Упс, доступ запрещён!</h3>
                 <p>

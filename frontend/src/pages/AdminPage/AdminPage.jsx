@@ -1,7 +1,7 @@
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./AdminPage.module.css";
 import React, {useEffect, useState} from "react";
-import DynamicDataTable from "../../shared/ui/Table/DynamicDataTable.jsx";
+import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {crudReadMany} from "../../shared/api/crud.js";
 import {useData} from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
@@ -10,7 +10,7 @@ function AdminPage({ pageTitle }) {
 
     const { BASE_URL } = useData();
 
-    const [characterState, setCharacterState] = useState("killer");
+    const [characterRole, setCharacterRole] = useState("killer");
 
     const [reloadKillerLogTable, setReloadKillerLogTable] = useState(false);
     const [reloadSurvivorLogTable, setReloadSurvivorLogTable] = useState(false);
@@ -21,7 +21,7 @@ function AdminPage({ pageTitle }) {
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={styles.wrapper}>
 
                 <ToggleSwitch
@@ -29,17 +29,17 @@ function AdminPage({ pageTitle }) {
                         {label: "Killer", value: "killer"},
                         {label: "Survivor", value: "survivor"}
                     ]}
-                    selected={characterState}
-                    onChange={setCharacterState}
+                    selected={characterRole}
+                    onChange={setCharacterRole}
                 />
 
-                <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
-                    <DynamicDataTable
+                <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
+                    <DataTable
                         header="Журнал изменений подтверждений"
                         fetchData={crudReadMany}
-                        baseUrl={`${BASE_URL}/approve-build/${characterState}`}
-                        tableReloadParentState={characterState === "survivor" ? reloadSurvivorLogTable : reloadKillerLogTable}
-                        setTableReloadParentState={characterState === "survivor" ? setReloadSurvivorLogTable : setReloadKillerLogTable}
+                        baseUrl={`${BASE_URL}/approve-build/${characterRole}`}
+                        tableReloadParentState={characterRole === "survivor" ? reloadSurvivorLogTable : reloadKillerLogTable}
+                        setTableReloadParentState={characterRole === "survivor" ? setReloadSurvivorLogTable : setReloadKillerLogTable}
                         columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"]}
 
                         renderRow={(item, rowIndex) => {
@@ -71,7 +71,7 @@ function AdminPage({ pageTitle }) {
                                 </tr>
                             )
                         }}
-                    ></DynamicDataTable>
+                    ></DataTable>
                 </div>
             </div>
         </>

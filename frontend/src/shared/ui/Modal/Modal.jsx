@@ -1,29 +1,29 @@
 import styles from './Modal.module.css'
 import {useEffect} from "react";
 
-function Modal({ active, setActive, children }) {
+function Modal({ isOpen, setIsOpen, children }) {
 
     const handleEscape = (event) => {
         if (event.key === 'Escape') {
-            setActive(false); // закрываем модальное окно
+            setIsOpen(false); // закрываем модальное окно
         }
     }
 
     useEffect(() => {
         // добавляем обработчик события при монтировании
-        if (active) {
+        if (isOpen) {
             window.addEventListener('keydown', handleEscape)
         }
         // удаляем обработчик события при размонтировании или закрытии модального окна
         return () => {
             window.removeEventListener('keydown', handleEscape);
         };
-    }, [active]);
+    }, [isOpen]);
 
     useEffect(() => {
         const topOffset = window.scrollY
         const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-        if (active) {
+        if (isOpen) {
             document.body.style.position = 'fixed';
             document.body.style.top = `-${topOffset}px`;
             document.body.style.width = '100%';
@@ -37,16 +37,16 @@ function Modal({ active, setActive, children }) {
             document.body.removeAttribute('style');
             window.scrollTo(0, topOffset);
         };
-    }, [active]);
+    }, [isOpen]);
 
     return (
         // чтобы окно не висел в DOM
-        // active && (
+        // isOpen && (
         //     ...
         // )
 
-        <div className={active ? `${styles.modal} ${styles.active}` : styles.modal} onClick={() => setActive(false)}>
-            <div className={active ? `${styles.modal_content} ${styles.active}` : styles.modal_content}
+        <div className={isOpen ? `${styles.modal} ${styles.active}` : styles.modal} onClick={() => setIsOpen(false)}>
+            <div className={isOpen ? `${styles.modalContent} ${styles.active}` : styles.modalContent}
                  onClick={e => e.stopPropagation()}>
                 {children}
             </div>

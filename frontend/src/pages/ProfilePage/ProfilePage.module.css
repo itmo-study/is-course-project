@@ -13,10 +13,10 @@
 
     color: #686C5E;
     height: auto;
-    margin-top: 10vh;           /* для фиксированного navbar */
+    margin-top: 10vh;           /* для фиксированной панели NavigationBar */
 }
 
-.switch_container {
+.switchContainer {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -80,7 +80,7 @@
     align-items: center;
 }
 
-.table_special {
+.tableSpecial {
     width: 100%;
     box-sizing: border-box;
     max-width: 100%;

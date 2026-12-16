@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 
 import style from "./BuildGeneratorPage.module.css";
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import SelectButton from "../../shared/ui/SelectButton/SelectButton.jsx";
@@ -17,24 +17,24 @@ const BuildGeneratorPage = () => {
 
     const { addNotification } = useNotification();
 
-    const [data, setData] = useState(null);
+    const [generatedBuild, setGeneratedBuild] = useState(null);
 
-    const [characterState, setCharacterState] = useState("killer");
-    const [lastCharacterState, setLastCharacterState] = useState(characterState);
+    const [characterRole, setCharacterRole] = useState("killer");
+    const [generatedBuildRole, setGeneratedBuildRole] = useState(characterRole);
 
-    const buildLookUpOptions = [
+    const buildSelectionOptions = [
         {label: "top-rated", value: "top-rated"},
         {label: "approved", value: "approved"},
         {label: "most-popular", value: "most-popular"}
     ]
-    const [buildLookUpOption, setBuildLookUpOption] = useState(buildLookUpOptions[0]);
+    const [selectedBuildOption, setSelectedBuildOption] = useState(buildSelectionOptions[0]);
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={style.wrapper}>
                 {
-                    data && <BuildCard data={data} characterState={lastCharacterState} />
+                    generatedBuild && <BuildCard build={generatedBuild} characterRole={generatedBuildRole} />
                 }
                 <div className={styles.container + " " + styles.centerer}>
                     <ToggleSwitch
@@ -42,14 +42,14 @@ const BuildGeneratorPage = () => {
                             {label: "Killer", value: "killer"},
                             {label: "Survivor", value: "survivor"}
                         ]}
-                        selected={characterState}
-                        onChange={setCharacterState}
+                        selected={characterRole}
+                        onChange={setCharacterRole}
                     />
                     <button
                         className={style.selectButton}
                         onClick={() => {
                             fetch(
-                                `${BASE_URL}/build/${characterState}/random`,
+                                `${BASE_URL}/build/${characterRole}/random`,
                                 {
                                     method: "GET",
                                     headers: {
@@ -62,8 +62,8 @@ const BuildGeneratorPage = () => {
 
                                     if(result.status !== "SUCCESS") throw new Error(result.details);
 
-                                    setData(result.data);
-                                    setLastCharacterState(characterState);
+                                    setGeneratedBuild(result.data);
+                                    setGeneratedBuildRole(characterRole);
                                 })
                                 .catch((error) => {
                                     console.error(error);
@@ -71,12 +71,12 @@ const BuildGeneratorPage = () => {
                                 })
                         }}>Сгенерировать</button>
                     <SelectButton
-                        selected={buildLookUpOption}
-                        onChange={setBuildLookUpOption}
-                        options={buildLookUpOptions}
+                        selected={selectedBuildOption}
+                        onChange={setSelectedBuildOption}
+                        options={buildSelectionOptions}
                         onButtonClick={(selected) => {
                             fetch(
-                                `${BASE_URL}/build/${characterState}/random/${selected.value}`,
+                                `${BASE_URL}/build/${characterRole}/random/${selected.value}`,
                                 {
                                     method: "GET",
                                     headers: {
@@ -89,8 +89,8 @@ const BuildGeneratorPage = () => {
 
                                     if(result.status !== "SUCCESS") throw new Error(result.details);
 
-                                    setData(result.data);
-                                    setLastCharacterState(characterState);
+                                    setGeneratedBuild(result.data);
+                                    setGeneratedBuildRole(characterRole);
                                 })
                                 .catch((error) => {
                                     console.error(error);

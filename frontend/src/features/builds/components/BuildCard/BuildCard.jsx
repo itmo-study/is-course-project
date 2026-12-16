@@ -2,28 +2,28 @@ import React from 'react';
 import styles from './BuildCard.module.css';
 
 // Заглушка для изображения перка
-import placeholderImage from '../../../../assets/images/stub_perk.png';
+import placeholderImage from '../../../../assets/images/perk-placeholder.png';
 
-const BuildCard = ({ data, characterState, isNew=true }) => {
-    const { perks, usageCount, rating, approvedByAdmin } = data;
+const BuildCard = ({ build, characterRole, isNew=true }) => {
+    const { perks, usageCount, rating, approvedByAdmin } = build;
 
     // надо унести куда-нибудь выше
-    const transformToCapitalized = (str) => {
+    const capitalize = (str) => {
         if (!str) return str;
         return str.charAt(0).toUpperCase() + str.slice(1);
     };
 
     return (
-        <div className={styles.build_card}>
+        <div className={styles.buildCard}>
             {/* Заголовок карточки */}
-            <div className={styles.card_header}>
-                <h3>{transformToCapitalized(characterState)} Build</h3>
+            <div className={styles.cardHeader}>
+                <h3>{capitalize(characterRole)} Build</h3>
                 {!isNew && (
-                    <div className={styles.build_meta}>
-                        <span className={styles.usage_count}>Usage: {usageCount}</span>
+                    <div className={styles.buildMeta}>
+                        <span className={styles.usageCount}>Usage: {usageCount}</span>
                         <span className={styles.rating}>Rating: {rating.toFixed(1)}</span>
                         <span
-                            className={`${styles.approval_status} ${
+                            className={`${styles.approvalStatus} ${
                                 approvedByAdmin ? styles.approved : styles.notApproved
                             }`}
                         >
@@ -34,15 +34,15 @@ const BuildCard = ({ data, characterState, isNew=true }) => {
             </div>
 
             {/* Список перков */}
-            <div className={styles.perks_container}>
+            <div className={styles.perksContainer}>
                 {perks.map((perk) => (
-                    <div key={perk.id} className={styles.perk_item}>
+                    <div key={perk.id} className={styles.perkItem}>
                         <img
                             src={placeholderImage}
                             alt={perk.name}
-                            className={styles.perk_image}
+                            className={styles.perkImage}
                         />
-                        <span className={styles.perk_name}>{perk.name}</span>
+                        <span className={styles.perkName}>{perk.name}</span>
                     </div>
                 ))}
             </div>

@@ -1,26 +1,26 @@
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import {useEffect, useState} from "react";
 import SignInForm from "../../features/auth/components/AuthForm/SignInForm.jsx";
 import SignUpForm from "../../features/auth/components/AuthForm/SignUpForm.jsx";
 import styles from "./AuthPage.module.css";
 import {useLocation} from "react-router-dom";
 import Alert from "../../shared/ui/Alert/Alert.jsx";
-import SignInViaCodeForm from "../../features/auth/components/AuthForm/SignInViaCodeForm.jsx";
+import SignInWithCodeForm from "../../features/auth/components/AuthForm/SignInWithCodeForm.jsx";
 
 function AuthPage({ pageTitle, isSignedUp }) {
-    const [isSignedUpHook, setIsSignedUpHook] = useState(isSignedUp);
+    const [isSignInMode, setIsSignInMode] = useState(isSignedUp);
     const location = useLocation();
 
-    const [alertActive, setAlertActive] = useState(false);
+    const [isAlertVisible, setIsAlertVisible] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
     const [alertStatus, setAlertStatus] = useState(false);
 
-    const [from, setFrom] = useState(location.state?.from?.pathname || "/");
+    const [redirectPath, setRedirectPath] = useState(location.state?.from?.pathname || "/");
 
-    const [isViaCode, setIsViaCode] = useState(false);
+    const [isCodeSignIn, setIsCodeSignIn] = useState(false);
 
     const showAlert = () => {
-        setAlertActive(true);
+        setIsAlertVisible(true);
     };
 
     useEffect(() => {
@@ -35,44 +35,44 @@ function AuthPage({ pageTitle, isSignedUp }) {
 
     return (
         <div className={styles.wrapper}>
-            <Navbar/>
+            <NavigationBar/>
             {
-                isSignedUpHook && (
+                isSignInMode && (
                     <>
                         <a onClick={() => {
-                            setIsViaCode(prev => !prev);
-                        }}>{isViaCode ? "Войти с помощью пароля" : "Войти с помощью кода"}</a>
+                            setIsCodeSignIn(prev => !prev);
+                        }}>{isCodeSignIn ? "Войти с помощью пароля" : "Войти с помощью кода"}</a>
                         <br/>
                     </>
                 )
             }
 
-            {isViaCode && isSignedUpHook && (
-                <SignInViaCodeForm
-                    from={from}
-                    setIsSignedUpParentState={setIsSignedUpHook}
+            {isCodeSignIn && isSignInMode && (
+                <SignInWithCodeForm
+                    redirectPath={redirectPath}
+                    setIsSignedUpParentState={setIsSignInMode}
                 />
             )}
 
-            {!isViaCode && isSignedUpHook && (
+            {!isCodeSignIn && isSignInMode && (
                 <SignInForm
-                    from={from}
-                    setIsSignedUpParentState={setIsSignedUpHook}
+                    redirectPath={redirectPath}
+                    setIsSignedUpParentState={setIsSignInMode}
                 />
             )}
 
-            {!isSignedUpHook && (
+            {!isSignInMode && (
                 <SignUpForm
-                    from={from}
-                    setIsSignedUpParentState={setIsSignedUpHook}
+                    redirectPath={redirectPath}
+                    setIsSignedUpParentState={setIsSignInMode}
                 />
             )}
 
             {/* можно убрать думаю */}
             <Alert
                 message={alertMessage}
-                isActive={alertActive}
-                onClose={() => setAlertActive(false)}
+                isActive={isAlertVisible}
+                onClose={() => setIsAlertVisible(false)}
             />
         </div>
     )

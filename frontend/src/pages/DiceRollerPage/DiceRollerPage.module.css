@@ -13,7 +13,7 @@
 
     color: #686C5E;
     height: auto;
-    margin-top: 10vh;           /* для фиксированного navbar */
+    margin-top: 10vh;           /* для фиксированной панели NavigationBar */
 }
 
 .container {

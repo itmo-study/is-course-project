@@ -2,9 +2,9 @@ import React, {useEffect, useState} from 'react';
 import Modal from "../../shared/ui/Modal/Modal.jsx";
 import PerkSelector from "../../features/perks/components/PerkSelector/PerkSelector.jsx";
 import styles from "./CreateMatchPage.module.css";
-import perkImage from "../../assets/images/stub_perk.png";
+import perkImage from "../../assets/images/perk-placeholder.png";
 import { useData } from "../../features/catalog/context/DataProvider.jsx";
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 
@@ -15,7 +15,7 @@ const CreateMatchPage = () => {
     const { addNotification } = useNotification();
 
     const [selectedPerks, setSelectedPerks] = useState([]);
-    const [modalIsOpen, setModalIsOpen] = useState(false);
+    const [isPerkSelectorOpen, setIsPerkSelectorOpen] = useState(false);
 
     const handleSelect = (selectedPerks) => {
         setSelectedPerks(selectedPerks);
@@ -23,12 +23,12 @@ const CreateMatchPage = () => {
 
     const { killerPerks, survivorPerks } = useData();
 
-    const [characterState, setCharacterState] = useState("killer");
-    const [resultState, setResultState] = useState("win");
+    const [characterRole, setCharacterRole] = useState("killer");
+    const [matchResult, setMatchResult] = useState("win");
 
     return (
         <>
-            <Navbar />
+            <NavigationBar />
             <div className={styles.wrapper}>
                 <div className={styles.container + " " + styles.centerer}>
                     <h1 className={styles.title}>Добавление матча</h1>
@@ -37,16 +37,16 @@ const CreateMatchPage = () => {
                             {label: "Killer", value: "killer"},
                             {label: "Survivor", value: "survivor"}
                         ]}
-                        selected={characterState}
-                        onChange={setCharacterState}
+                        selected={characterRole}
+                        onChange={setCharacterRole}
                     />
                     <ToggleSwitch
                         options={[
                             {label: "Win", value: "win"},
                             {label: "Loss", value: "loss"}
                         ]}
-                        selected={resultState}
-                        onChange={setResultState}
+                        selected={matchResult}
+                        onChange={setMatchResult}
                     />
                     <div className={styles.selectedPerks}>
                         {selectedPerks.map(perk => (
@@ -58,14 +58,14 @@ const CreateMatchPage = () => {
                     </div>
                     <button
                         className={styles.selectButton}
-                        onClick={() => setModalIsOpen(true)}
+                        onClick={() => setIsPerkSelectorOpen(true)}
                     >
                         Выбрать перк
                     </button>
                     <button
                         className={styles.selectButton}
                         onClick={() => {
-                            fetch(`${BASE_URL}/match/${characterState}`, {
+                            fetch(`${BASE_URL}/match/${characterRole}`, {
                                 method: "POST",
                                 headers: {
                                     "Content-Type": "application/json",
@@ -73,7 +73,7 @@ const CreateMatchPage = () => {
                                 },
                                 body: JSON.stringify({
                                     build: {perks: selectedPerks, id: -1},
-                                    won: resultState === "win"
+                                    won: matchResult === "win"
                                 }) // TODO: id -- костыль (long -> Long)
                             })
                                 .then((res) => res.json())
@@ -95,16 +95,16 @@ const CreateMatchPage = () => {
                     </button>
                 </div>
                 <Modal
-                    active={modalIsOpen}
-                    setActive={setModalIsOpen}
+                    isOpen={isPerkSelectorOpen}
+                    setIsOpen={setIsPerkSelectorOpen}
                 >
                     <h2>Выберите перки</h2>
                     <PerkSelector
                         onSelect={handleSelect}
-                        closeModal={() => setModalIsOpen(false)}
-                        allPerks={characterState === "killer" ? killerPerks : survivorPerks}
+                        closeModal={() => setIsPerkSelectorOpen(false)}
+                        allPerks={characterRole === "killer" ? killerPerks : survivorPerks}
                     />
-                    <button onClick={() => setModalIsOpen(false)}>Закрыть</button>
+                    <button onClick={() => setIsPerkSelectorOpen(false)}>Закрыть</button>
                 </Modal>
             </div>
         </>

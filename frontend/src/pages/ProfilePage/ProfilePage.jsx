@@ -1,13 +1,13 @@
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./ProfilePage.module.css";
 import React, {useEffect, useState} from "react";
-import DynamicDataTable from "../../shared/ui/Table/DynamicDataTable.jsx";
+import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {crudReadMany} from "../../shared/api/crud.js";
 import {useData} from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useAuth} from "../../shared/session/AuthContext.js";
-import CollapseToggleSwitch from "../../shared/ui/CollapseToggleSwitch/CollapseToggleSwitch.jsx";
-import TagList from "../../features/builds/components/TagList/TagList.jsx";
+import CollapseToggle from "../../shared/ui/CollapseToggle/CollapseToggle.jsx";
+import BuildTagList from "../../features/builds/components/BuildTagList/BuildTagList.jsx";
 import Modal from "../../shared/ui/Modal/Modal.jsx";
 import ProfileCard from "../../features/profile/components/ProfileCard/ProfileCard.jsx";
 import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
@@ -23,42 +23,42 @@ function ProfilePage({ pageTitle }) {
         document.title = pageTitle;
     })
 
-    const [foldFavorites, setFoldFavorites] = useState(true);
-    const [favoriteCharacterState, setFavoriteCharacterState] = useState("killer");
+    const [isFavoritesCollapsed, setIsFavoritesCollapsed] = useState(true);
+    const [favoriteCharacterRole, setFavoriteCharacterRole] = useState("killer");
     // ------
-    const { favoriteKillerBuildIds, favoriteSurvivorBuildIds, setFavoriteKillerBuildIds, setFavoriteSurvivorBuildIds, setIsFavoriteLoaded } = useData();
+    const { favoriteKillerBuildIds, favoriteSurvivorBuildIds, setFavoriteKillerBuildIds, setFavoriteSurvivorBuildIds, setAreFavoriteBuildsLoaded } = useData();
 
     const [reloadKillerBuildTable, setReloadKillerBuildTable] = useState(false);
     const [reloadSurvivorBuildTable, setReloadSurvivorBuildTable] = useState(false);
 
     const { hasRole, username } = useAuth();
     // ------
-    const [foldMatches, setFoldMatches] = useState(true);
-    const [matchCharacterState, setMatchCharacterState] = useState("killer");
+    const [isMatchHistoryCollapsed, setIsMatchHistoryCollapsed] = useState(true);
+    const [matchCharacterRole, setMatchCharacterRole] = useState("killer");
     // ------
     const [reloadKillerMatchTable, setReloadKillerMatchTable] = useState(false);
     const [reloadSurvivorMatchTable, setReloadSurvivorMatchTable] = useState(false);
     // ------
-    const [isBuildTagModalOpen, setIsBuildTagModalOpen] = useState(false);
-    const [currentBuild, setCurrentBuild] = useState(null);
-    const [currentBuildData, setCurrentBuildData] = useState(null);
-    const [currentBuildTagInput, setCurrentBuildTagInput] = useState("");
-    const [isTagListReloaded, setIsTagListReloaded] = useState(true);
+    const [isBuildDetailsOpen, setIsBuildDetailsOpen] = useState(false);
+    const [selectedBuild, setSelectedBuild] = useState(null);
+    const [buildTags, setBuildTags] = useState(null);
+    const [tagInput, setTagInput] = useState("");
+    const [buildDetailsRefreshToggle, setBuildDetailsRefreshToggle] = useState(true);
 
-    const [currentBuildRatingData, setCurrentBuildRatingData] = useState(null);
+    const [userBuildRating, setUserBuildRating] = useState(null);
 
-    const rowOnClick = (item) => {
-        setCurrentBuild(item);
-        setIsBuildTagModalOpen(true);
+    const handleBuildRowClick = (item) => {
+        setSelectedBuild(item);
+        setIsBuildDetailsOpen(true);
     }
     // ------
-    const [userSurvivorBuildStats, setUserSurvivorBuildStats] = useState(null);
-    const [userKillerBuildStats, setUserKillerBuildStats] = useState(null);
+    const [userSurvivorMatchStats, setUserSurvivorMatchStats] = useState(null);
+    const [userKillerMatchStats, setUserKillerMatchStats] = useState(null);
 
     useEffect(() => {
-        if (currentBuild === null) return;
+        if (selectedBuild === null) return;
         const fetchData = async () => {
-            await fetch(`${BASE_URL}/tag/build/${favoriteCharacterState}?build=${currentBuild.id}`, {
+            await fetch(`${BASE_URL}/tag/build/${favoriteCharacterRole}?build=${selectedBuild.id}`, {
                 method: "GET",
                 headers: {
                     'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
@@ -66,7 +66,7 @@ function ProfilePage({ pageTitle }) {
             })
                 .then((res) => res.json())
                 .then((result) => {
-                    setCurrentBuildData(result.data);
+                    setBuildTags(result.data);
                 })
                 .catch((err) => {
                     console.error(err)
@@ -74,8 +74,8 @@ function ProfilePage({ pageTitle }) {
         }
         fetchData();
 
-        const fetchRating = async () => {
-            await fetch(`${BASE_URL}/build/${favoriteCharacterState}/rating?build=${currentBuild.id}`, {
+        const fetchUserBuildRating = async () => {
+            await fetch(`${BASE_URL}/build/${favoriteCharacterRole}/rating?build=${selectedBuild.id}`, {
                 method: "GET",
                 headers: {
                     'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
@@ -83,14 +83,14 @@ function ProfilePage({ pageTitle }) {
             })
                 .then((res) => res.json())
                 .then((result) => {
-                    setCurrentBuildRatingData(result.data);
+                    setUserBuildRating(result.data);
                 })
                 .catch((err) => {
                     console.error(err)
                 })
         }
-        fetchRating();
-    }, [currentBuild, isTagListReloaded]);
+        fetchUserBuildRating();
+    }, [selectedBuild, buildDetailsRefreshToggle]);
 
     useEffect(() => {
         const fetchUserKillerMatchStats = async () => {
@@ -102,7 +102,7 @@ function ProfilePage({ pageTitle }) {
             })
                 .then((res) => res.json())
                 .then((result) => {
-                    setUserKillerBuildStats(result.data);
+                    setUserKillerMatchStats(result.data);
                 })
                 .catch((err) => {
                     console.error(err)
@@ -118,7 +118,7 @@ function ProfilePage({ pageTitle }) {
             })
                 .then((res) => res.json())
                 .then((result) => {
-                    setUserSurvivorBuildStats(result.data);
+                    setUserSurvivorMatchStats(result.data);
                 })
                 .catch((err) => {
                     console.error(err)
@@ -131,7 +131,7 @@ function ProfilePage({ pageTitle }) {
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={styles.wrapper}>
                 <div className={styles.container + " " + styles.centerer}>
                     {/*<ProfileCard />*/}
@@ -143,38 +143,38 @@ function ProfilePage({ pageTitle }) {
                             </p>
                         </>
                     )}
-                    {userKillerBuildStats && (
+                    {userKillerMatchStats && (
                         <>
                             <p>
-                                Сыграно матчей за убийц: <b>{userKillerBuildStats.totalMatches}</b><br/>
-                                Выиграно: <b>{userKillerBuildStats.wins}</b><br/>
-                                Проиграно: <b>{userKillerBuildStats.losses}</b><br/>
+                                Сыграно матчей за убийц: <b>{userKillerMatchStats.totalMatches}</b><br/>
+                                Выиграно: <b>{userKillerMatchStats.wins}</b><br/>
+                                Проиграно: <b>{userKillerMatchStats.losses}</b><br/>
                             </p>
                         </>
                     )}
-                    {userSurvivorBuildStats && (
+                    {userSurvivorMatchStats && (
                         <>
                             <p>
-                                Сыграно матчей за выживших: <b>{userSurvivorBuildStats.totalMatches}</b><br/>
-                                Выиграно: <b>{userSurvivorBuildStats.wins}</b><br/>
-                                Проиграно: <b>{userSurvivorBuildStats.losses}</b><br/>
+                                Сыграно матчей за выживших: <b>{userSurvivorMatchStats.totalMatches}</b><br/>
+                                Выиграно: <b>{userSurvivorMatchStats.wins}</b><br/>
+                                Проиграно: <b>{userSurvivorMatchStats.losses}</b><br/>
                             </p>
                         </>
                     )}
                 </div>
                 <div className={styles.container + " " + styles.centerer}>
-                    <div className={styles.switch_container}>
-                        <CollapseToggleSwitch
-                            isOpen={foldFavorites}
-                            onToggle={() => setFoldFavorites(!foldFavorites)}
+                    <div className={styles.switchContainer}>
+                        <CollapseToggle
+                            isOpen={isFavoritesCollapsed}
+                            onToggle={() => setIsFavoritesCollapsed(!isFavoritesCollapsed)}
                         />
                         <ToggleSwitch
                             options={[
                                 {label: "Killer", value: "killer"},
                                 {label: "Survivor", value: "survivor"}
                             ]}
-                            selected={favoriteCharacterState}
-                            onChange={setFavoriteCharacterState}
+                            selected={favoriteCharacterRole}
+                            onChange={setFavoriteCharacterRole}
                         />
                     </div>
                 </div>
@@ -183,14 +183,14 @@ function ProfilePage({ pageTitle }) {
                     TODO: удалять из таблицы после удаления из избранного, сделать стили.
                     TODO: таблица отличается только урлами от родительской
                 */}
-                {!foldFavorites && (
-                    <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
-                        <DynamicDataTable
+                {!isFavoritesCollapsed && (
+                    <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
+                        <DataTable
                             header="Избранные сборки"
                             fetchData={crudReadMany}
-                            baseUrl={`${BASE_URL}/favorites/build/${favoriteCharacterState}`}
-                            tableReloadParentState={favoriteCharacterState === "survivor" ? reloadSurvivorBuildTable : reloadKillerBuildTable}
-                            setTableReloadParentState={favoriteCharacterState === "survivor" ? setReloadSurvivorBuildTable : setReloadKillerBuildTable}
+                            baseUrl={`${BASE_URL}/favorites/build/${favoriteCharacterRole}`}
+                            tableReloadParentState={favoriteCharacterRole === "survivor" ? reloadSurvivorBuildTable : reloadKillerBuildTable}
+                            setTableReloadParentState={favoriteCharacterRole === "survivor" ? setReloadSurvivorBuildTable : setReloadKillerBuildTable}
                             columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "rating", "usageCount", "approvedByAdmin", "favorite"]}
                             renderRow={(item, rowIndex) => {
                                 let columns = ["id", "perk 1", "perk 2", "perk 3", "perk 4", "rating", "usageCount", "approvedByAdmin", "favorite"];
@@ -198,7 +198,7 @@ function ProfilePage({ pageTitle }) {
                                 return (
                                     <tr
                                         onClick={() => {
-                                            rowOnClick(item);
+                                            handleBuildRowClick(item);
                                         }}
                                         key={item.id || rowIndex}
                                     >
@@ -226,7 +226,7 @@ function ProfilePage({ pageTitle }) {
                                                                 <input type="checkbox" checked={item.approvedByAdmin}
                                                                        onChange={async () => {
                                                                            const response = await fetch(
-                                                                               `${BASE_URL}/build/${favoriteCharacterState}/${item.id}/approve?approved=${!item.approvedByAdmin}`,
+                                                                               `${BASE_URL}/build/${favoriteCharacterRole}/${item.id}/approve?approved=${!item.approvedByAdmin}`,
                                                                                {
                                                                                    method: "PUT",
                                                                                    headers: {
@@ -263,13 +263,13 @@ function ProfilePage({ pageTitle }) {
                                                         key={colIndex}
                                                     >
                                                         <button
-                                                            className={(favoriteCharacterState === "survivor" ? favoriteSurvivorBuildIds : favoriteKillerBuildIds)?.includes(Number(item.id)) ? styles.inFavorite : styles.notInFavorite}
+                                                            className={(favoriteCharacterRole === "survivor" ? favoriteSurvivorBuildIds : favoriteKillerBuildIds)?.includes(Number(item.id)) ? styles.inFavorite : styles.notInFavorite}
                                                             onClick={async () => {
-                                                                const isAboutToAdd = !(favoriteCharacterState === "survivor" ? favoriteSurvivorBuildIds : favoriteKillerBuildIds)?.includes(Number(item.id));
+                                                                const isAboutToAdd = !(favoriteCharacterRole === "survivor" ? favoriteSurvivorBuildIds : favoriteKillerBuildIds)?.includes(Number(item.id));
                                                                 try {
                                                                     if (isAboutToAdd) {
                                                                         const response = await fetch(
-                                                                            `${BASE_URL}/favorites/build/${favoriteCharacterState}/${item.id}`,
+                                                                            `${BASE_URL}/favorites/build/${favoriteCharacterRole}/${item.id}`,
                                                                             {
                                                                                 method: "POST",
                                                                                 headers: {
@@ -279,11 +279,11 @@ function ProfilePage({ pageTitle }) {
                                                                         );
                                                                         const result = await response.json();
                                                                         if (result.status === "SUCCESS") {
-                                                                            (favoriteCharacterState === "survivor" ? setFavoriteSurvivorBuildIds : setFavoriteKillerBuildIds)(prev => [...prev, Number(item.id)]);
+                                                                            (favoriteCharacterRole === "survivor" ? setFavoriteSurvivorBuildIds : setFavoriteKillerBuildIds)(prev => [...prev, Number(item.id)]);
                                                                         }
                                                                     } else {
                                                                         const response = await fetch(
-                                                                            `${BASE_URL}/favorites/build/${favoriteCharacterState}/${item.id}`,
+                                                                            `${BASE_URL}/favorites/build/${favoriteCharacterRole}/${item.id}`,
                                                                             {
                                                                                 method: "DELETE",
                                                                                 headers: {
@@ -293,15 +293,15 @@ function ProfilePage({ pageTitle }) {
                                                                         );
                                                                         const result = await response.json();
                                                                         if (result.status === "SUCCESS") {
-                                                                            (favoriteCharacterState === "survivor" ? setFavoriteSurvivorBuildIds : setFavoriteKillerBuildIds)(prev => prev.filter(id => id !== Number(item.id)));
+                                                                            (favoriteCharacterRole === "survivor" ? setFavoriteSurvivorBuildIds : setFavoriteKillerBuildIds)(prev => prev.filter(id => id !== Number(item.id)));
                                                                         }
                                                                     }
                                                                 } catch (error) {
                                                                     console.error("Ошибка:", error);
-                                                                    setIsFavoriteLoaded(false); // рефетч при ошибке
+                                                                    setAreFavoriteBuildsLoaded(false); // рефетч при ошибке
                                                                 }
                                                             }}
-                                                        >{(favoriteCharacterState === "survivor" ? favoriteSurvivorBuildIds : favoriteKillerBuildIds)?.includes(item.id) ?
+                                                        >{(favoriteCharacterRole === "survivor" ? favoriteSurvivorBuildIds : favoriteKillerBuildIds)?.includes(item.id) ?
                                                             <i className="fas fa-heart"></i> :
                                                             <i className="far fa-heart"></i>}
                                                         </button>
@@ -314,35 +314,35 @@ function ProfilePage({ pageTitle }) {
                                     </tr>
                                 )
                             }}
-                        ></DynamicDataTable>
+                        ></DataTable>
                     </div>
                 )}
 
                 <div className={styles.container + " " + styles.centerer}>
-                    <div className={styles.switch_container}>
-                        <CollapseToggleSwitch
-                            isOpen={foldMatches}
-                            onToggle={() => setFoldMatches(!foldMatches)}
+                    <div className={styles.switchContainer}>
+                        <CollapseToggle
+                            isOpen={isMatchHistoryCollapsed}
+                            onToggle={() => setIsMatchHistoryCollapsed(!isMatchHistoryCollapsed)}
                         />
                         <ToggleSwitch
                             options={[
                                 {label: "Killer", value: "killer"},
                                 {label: "Survivor", value: "survivor"}
                             ]}
-                            selected={matchCharacterState}
-                            onChange={setMatchCharacterState}
+                            selected={matchCharacterRole}
+                            onChange={setMatchCharacterRole}
                         />
                     </div>
                 </div>
 
-                {!foldMatches && (
-                    <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
-                        <DynamicDataTable
+                {!isMatchHistoryCollapsed && (
+                    <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
+                        <DataTable
                             header="Добавленные матчи"
                             fetchData={crudReadMany}
-                            baseUrl={`${BASE_URL}/match/${matchCharacterState}`}
-                            tableReloadParentState={matchCharacterState === "survivor" ? reloadSurvivorMatchTable : reloadKillerMatchTable}
-                            setTableReloadParentState={matchCharacterState === "survivor" ? setReloadSurvivorMatchTable : setReloadKillerMatchTable}
+                            baseUrl={`${BASE_URL}/match/${matchCharacterRole}`}
+                            tableReloadParentState={matchCharacterRole === "survivor" ? reloadSurvivorMatchTable : reloadKillerMatchTable}
+                            setTableReloadParentState={matchCharacterRole === "survivor" ? setReloadSurvivorMatchTable : setReloadKillerMatchTable}
                             columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "won", "createdAt"]}
 
                             renderRow={(item, rowIndex) => {
@@ -364,19 +364,19 @@ function ProfilePage({ pageTitle }) {
                                     </tr>
                                 )
                             }}
-                        ></DynamicDataTable>
+                        ></DataTable>
                     </div>
                 )}
 
                 <Modal
-                    active={isBuildTagModalOpen}
-                    setActive={setIsBuildTagModalOpen}
+                    isOpen={isBuildDetailsOpen}
+                    setIsOpen={setIsBuildDetailsOpen}
                 >
                     {
-                        currentBuild && (
+                        selectedBuild && (
                             <BuildCard
-                                data={currentBuild}
-                                characterState={favoriteCharacterState}
+                                build={selectedBuild}
+                                characterRole={favoriteCharacterRole}
                             />
                         )
                     }
@@ -385,24 +385,24 @@ function ProfilePage({ pageTitle }) {
 
                     {
                         // TODO: оптимистичное обновление для тегов можно сделать
-                        currentBuildData && (
-                            <TagList
-                                tagsData={currentBuildData}
+                        buildTags && (
+                            <BuildTagList
+                                buildTags={buildTags}
                                 onTagClick={(tag) => {
-                                    fetch(`${BASE_URL}/tag/build/${favoriteCharacterState}`, {
+                                    fetch(`${BASE_URL}/tag/build/${favoriteCharacterRole}`, {
                                         method: "POST",
                                         headers: {
                                             "Content-Type": "application/json",
                                             'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
                                         },
-                                        body: JSON.stringify({build: {id: currentBuild.id}, tag: tag}),
+                                        body: JSON.stringify({build: {id: selectedBuild.id}, tag: tag}),
                                     })
                                         .then((res) => res.json())
                                         .then((result) => {
                                             if (result.status !== "SUCCESS") {
                                                 throw new Error(result.details);
                                             }
-                                            setIsTagListReloaded(prev => !prev);
+                                            setBuildDetailsRefreshToggle(prev => !prev);
                                         })
                                         .catch((error) => {
                                             addNotification(error.message, "error");
@@ -414,16 +414,16 @@ function ProfilePage({ pageTitle }) {
                     }
                     {/* глюк с этой строчкой ниже при повторном клике */}
                     {
-                        !currentBuildData && <p>Данные отсутствуют!</p>
+                        !buildTags && <p>Данные отсутствуют!</p>
                     }
                     {
-                        currentBuildData !== null && currentBuildData.length === 0 && <p>Комментарии отсутствуют!</p>
+                        buildTags !== null && buildTags.length === 0 && <p>Комментарии отсутствуют!</p>
                     }
                     {
-                        currentBuildData && (
+                        buildTags && (
                             <>
                                 <select
-                                    value={currentBuildRatingData?.rating || 0}
+                                    value={userBuildRating?.rating || 0}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                     }}
@@ -431,7 +431,7 @@ function ProfilePage({ pageTitle }) {
                                         const newRating = e.target.value;
                                         try {
                                             const response = await fetch(
-                                                `${BASE_URL}/build/${favoriteCharacterState}/${currentBuild.id}/rating?rating=${newRating}`,
+                                                `${BASE_URL}/build/${favoriteCharacterRole}/${selectedBuild.id}/rating?rating=${newRating}`,
                                                 {
                                                     method: "PATCH",
                                                     // headers: { "Content-Type": "application/json" },
@@ -443,12 +443,12 @@ function ProfilePage({ pageTitle }) {
                                             );
                                             const result = await response.json();
                                             if (result.status === "SUCCESS") {
-                                                (favoriteCharacterState === "survivor" ? setReloadSurvivorBuildTable : setReloadKillerBuildTable)(prev => !prev);
+                                                (favoriteCharacterRole === "survivor" ? setReloadSurvivorBuildTable : setReloadKillerBuildTable)(prev => !prev);
                                             }
                                         } catch (error) {
                                             console.error("Ошибка при обновлении рейтинга:", error);
                                         } finally {
-                                            setIsTagListReloaded(prev => !prev);
+                                            setBuildDetailsRefreshToggle(prev => !prev);
                                         }
                                     }}
                                 >
@@ -458,23 +458,23 @@ function ProfilePage({ pageTitle }) {
                                     ))}
                                 </select>
                                 <input type="text" placeholder="от 3 до 10 символов" onChange={(e) => {
-                                    setCurrentBuildTagInput(e.target.value);
+                                    setTagInput(e.target.value);
                                 }}/>
                                 <button onClick={() => {
-                                    fetch(`${BASE_URL}/tag/build/${favoriteCharacterState}`, {
+                                    fetch(`${BASE_URL}/tag/build/${favoriteCharacterRole}`, {
                                         method: "POST",
                                         headers: {
                                             "Content-Type": "application/json",
                                             'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
                                         },
-                                        body: JSON.stringify({build: {id: currentBuild.id}, tag: currentBuildTagInput}),
+                                        body: JSON.stringify({build: {id: selectedBuild.id}, tag: tagInput}),
                                     })
                                         .then((res) => res.json())
                                         .then((result) => {
                                             if (result.status !== "SUCCESS") {
                                                 throw new Error(result.details);
                                             }
-                                            setIsTagListReloaded(prev => !prev);
+                                            setBuildDetailsRefreshToggle(prev => !prev);
                                         })
                                         .catch((error) => {
                                             addNotification(error.message, "error");
@@ -487,7 +487,7 @@ function ProfilePage({ pageTitle }) {
                         )
                     }
 
-                    <button onClick={() => setIsBuildTagModalOpen(false)}>Закрыть</button>
+                    <button onClick={() => setIsBuildDetailsOpen(false)}>Закрыть</button>
                 </Modal>
 
             </div>

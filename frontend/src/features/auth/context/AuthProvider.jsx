@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {AuthContext} from "../../../shared/session/AuthContext.js";
-import {AuthRequest} from "../api/user.model.js";
+import {AuthRequest} from "../api/authRequest.js";
 import {useData} from "../../catalog/context/DataProvider.jsx";
 import {useNotification} from "../../../shared/notifications/NotificationProvider.jsx";
 
@@ -80,7 +80,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     // метод для входа в систему
-    const signInViaCodeName = (name) => {
+    const requestSignInCode = (name) => {
         console.log("Sign in via code...");
 
         // было так:
@@ -101,7 +101,7 @@ export const AuthProvider = ({ children }) => {
             });
     };
 
-    const signInViaCodeNameStop = (name) => {
+    const cancelSignInCodeRequest = (name) => {
         console.log("Stop sign in via code...");
 
         // было так:
@@ -123,17 +123,17 @@ export const AuthProvider = ({ children }) => {
     };
 
     // метод для входа в систему
-    const signInViaCodeCode = (name, password) => {
+    const signInWithCode = (name, signInCode) => {
         console.log("Sign in...");
 
         // было так:
-        // crudCreate(`${BASE_URL}/sign-in`, new AuthRequest(name, password));
+        // crudCreate(`${BASE_URL}/sign-in`, new AuthRequest(name, signInCode));
         return fetch(`${AUTH_BASE_URL}/sign-in-via-code`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(new AuthRequest(name, password)),
+            body: JSON.stringify(new AuthRequest(name, signInCode)),
         })
             .then(response => {
                 return response.json();
@@ -232,7 +232,7 @@ export const AuthProvider = ({ children }) => {
     return (
         <AuthContext.Provider value={{
             isAuthenticated, username, roles, hasRole, signIn, signUp, logout, checkAuthStatus, user, // TODO: new!!!
-            signInViaCodeName, signInViaCodeNameStop, signInViaCodeCode
+            requestSignInCode, cancelSignInCodeRequest, signInWithCode
         }}>
             {children}
         </AuthContext.Provider>

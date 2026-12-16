@@ -1,20 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import styles from './TagList.module.css'; // Подключим стили
+import styles from './BuildTagList.module.css'; // Подключим стили
 
-const TagList = ({ tagsData, onTagClick }) => {
+const BuildTagList = ({ buildTags, onTagClick }) => {
     const [tagCounts, setTagCounts] = useState({});
 
     useEffect(() => {
-        const counts = tagsData.reduce((acc, item) => {
+        const counts = buildTags.reduce((acc, item) => {
             const tag = item.tag;
             acc[tag] = (acc[tag] || 0) + 1;
             return acc;
         }, {});
         setTagCounts(counts);
-    }, [tagsData]);
+    }, [buildTags]);
 
     return (
-        <div className={styles.tag_list}>
+        <div className={styles.tagList}>
             {
                 Object.entries(tagCounts).map(([tag, count]) => (
                     <span
@@ -22,8 +22,8 @@ const TagList = ({ tagsData, onTagClick }) => {
                         className={styles.tag}
                         onClick={() => onTagClick(tag)}
                     >
-                        <span className={styles.tag_count}>{count}</span>
-                        <span className={styles.tag_text}>{tag}</span>
+                        <span className={styles.tagCount}>{count}</span>
+                        <span className={styles.tagText}>{tag}</span>
                     </span>
                 ))
             }
@@ -31,4 +31,4 @@ const TagList = ({ tagsData, onTagClick }) => {
     );
 };
 
-export default TagList;
+export default BuildTagList;

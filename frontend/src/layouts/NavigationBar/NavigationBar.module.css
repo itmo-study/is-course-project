@@ -1,4 +1,4 @@
-.navbar {
+.navigationBar {
     top: 0;
     left: 0;
     position: fixed;
@@ -18,25 +18,25 @@
     z-index: 10000;
 }
 
-.navbar a {
+.navigationBar a {
     color: #676b5d;
     text-decoration: none;
     text-transform: uppercase;
 }
 
-.navbar a:visited {
+.navigationBar a:visited {
     color: #676b5d;
 }
 
-.navbar a.active {
+.navigationBar a.active {
     text-decoration: underline;
 }
 
-.navbar button {
+.navigationBar button {
     height: 50%;
 }
 
-.navbar :is(h1, h2, h3, h4, h5, h6) {
+.navigationBar :is(h1, h2, h3, h4, h5, h6) {
     color: #686C5E;
     margin: 0;
 }

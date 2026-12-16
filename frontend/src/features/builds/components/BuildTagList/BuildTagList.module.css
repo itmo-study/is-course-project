@@ -1,4 +1,4 @@
-.tag_list {
+.tagList {
     display: flex;
     flex-wrap: wrap; /* Перенос тегов на следующую строку, если не помещаются */
     gap: 8px; /* Расстояние между тегами */
@@ -13,7 +13,7 @@
     font-size: 14px;
 }
 
-.tag_count {
+.tagCount {
     background-color: #4caf50; /* Зеленый фон для числа */
     color: white;
     border-radius: 50%; /* Круглый фон для числа */
@@ -25,6 +25,6 @@
     margin-right: 6px; /* Отступ справа от числа */
 }
 
-.tag_text {
+.tagText {
     color: #333; /* Цвет текста тега */
 }

@@ -46,13 +46,13 @@ export function crudDelete(url, id) {
 export function crudReadMany(
         url,
         page = 0,
-        size = 10,
+        pageSize = 10,
         filterValue="",
-        filterCol="",
+        filterColumn="",
         sortBy="",
-        sortDir=""
+        sortDirection=""
     ) {
-    return fetch(`${url}?page=${page}&size=${size}&filterValue=${filterValue}&filterCol=${filterCol}&sortBy=${sortBy}&sortDir=${sortDir}`, {
+    return fetch(`${url}?page=${page}&size=${pageSize}&filterValue=${filterValue}&filterCol=${filterColumn}&sortBy=${sortBy}&sortDir=${sortDirection}`, {
         method: 'GET',
         headers: {
             'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`,

@@ -1,11 +1,11 @@
 import React, {useEffect} from "react";
 
-import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./CharacterPage.module.css";
 import {useLocation} from "react-router-dom";
 import CharacterCard from "../../features/characters/components/CharacterCard/CharacterCard.jsx";
-import killerImage from "../../assets/images/stub_character_2.png";
-import survivorImage from "../../assets/images/stub_character.png";
+import killerImage from "../../assets/images/killer-placeholder.png";
+import survivorImage from "../../assets/images/survivor-placeholder.png";
 
 function CharacterPage({ pageTitle }) {
 
@@ -19,7 +19,7 @@ function CharacterPage({ pageTitle }) {
 
     return (
         <>
-            <Navbar/>
+            <NavigationBar/>
             <div className={styles.wrapper}>
                 <CharacterCard character={state.character} imageUrl={characterImageStubUrl} />
             </div>
