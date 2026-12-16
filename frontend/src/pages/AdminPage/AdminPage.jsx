@@ -1,10 +1,10 @@
-import Navbar from "../../components/_DBD/Navbar/Navbar.jsx";
+import Navbar from "../../layouts/Navbar/Navbar.jsx";
 import styles from "./AdminPage.module.css";
 import React, {useEffect, useState} from "react";
-import DynamicDataTable from "../../components/_DBD/Table/DynamicDataTable.jsx";
-import {crudReadMany} from "../../utils/crud.js";
-import {useData} from "../../components/_DBD/utils/DataProvider.jsx";
-import ToggleSwitch from "../../components/_Common/ToggleSwitch/ToggleSwitch.jsx";
+import DynamicDataTable from "../../shared/ui/Table/DynamicDataTable.jsx";
+import {crudReadMany} from "../../shared/api/crud.js";
+import {useData} from "../../features/catalog/context/DataProvider.jsx";
+import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 
 function AdminPage({ pageTitle }) {
 

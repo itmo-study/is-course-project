@@ -1,15 +1,15 @@
-import Navbar from "../../components/_DBD/Navbar/Navbar.jsx";
+import Navbar from "../../layouts/Navbar/Navbar.jsx";
 import styles from "./CatalogPage.module.css";
 import React, {useEffect, useState} from "react";
-import {useData} from "../../components/_DBD/utils/DataProvider.jsx";
-import DynamicDataTable from "../../components/_DBD/Table/DynamicDataTable.jsx";
-import {crudCreate, crudDelete, crudReadMany} from "../../utils/crud.js";
-import ToggleSwitch from "../../components/_Common/ToggleSwitch/ToggleSwitch.jsx";
-import {useAuth} from "../../components/_DBD/utils/AuthProvider.jsx";
-import Modal from "../../components/_Common/Modal/Modal.jsx";
-import TagList from "../../components/_DBD/TagList/TagList.jsx";
-import BuildCard from "../../components/_DBD/BuildCard/BuildCard.jsx";
-import {useNotification} from "../../components/_Common/Notification/NotificationProvider.jsx";
+import {useData} from "../../features/catalog/context/DataProvider.jsx";
+import DynamicDataTable from "../../shared/ui/Table/DynamicDataTable.jsx";
+import {crudCreate, crudDelete, crudReadMany} from "../../shared/api/crud.js";
+import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import {useAuth} from "../../shared/session/AuthContext.js";
+import Modal from "../../shared/ui/Modal/Modal.jsx";
+import TagList from "../../features/builds/components/TagList/TagList.jsx";
+import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
+import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 
 function CatalogPage({ pageTitle }) {
     // const BASE_URL = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";

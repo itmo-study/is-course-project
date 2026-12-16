@@ -1,11 +1,11 @@
-import Navbar from "../../components/_DBD/Navbar/Navbar.jsx";
+import Navbar from "../../layouts/Navbar/Navbar.jsx";
 import {useEffect, useState} from "react";
-import SignInForm from "../../components/_Common/AuthForm/SignInForm.jsx";
-import SignUpForm from "../../components/_Common/AuthForm/SignUpForm.jsx";
+import SignInForm from "../../features/auth/components/AuthForm/SignInForm.jsx";
+import SignUpForm from "../../features/auth/components/AuthForm/SignUpForm.jsx";
 import styles from "./AuthPage.module.css";
 import {useLocation} from "react-router-dom";
-import Alert from "../../components/_Common/Alert/Alert.jsx";
-import SignInViaCodeForm from "../../components/_Common/AuthForm/SignInViaCodeForm.jsx";
+import Alert from "../../shared/ui/Alert/Alert.jsx";
+import SignInViaCodeForm from "../../features/auth/components/AuthForm/SignInViaCodeForm.jsx";
 
 function AuthPage({ pageTitle, isSignedUp }) {
     const [isSignedUpHook, setIsSignedUpHook] = useState(isSignedUp);

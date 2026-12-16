@@ -1,12 +1,12 @@
 import React, {useEffect, useState} from 'react';
-import Modal from "../../components/_Common/Modal/Modal.jsx";
-import PerkSelector from "../../components/_DBD/PerkSelector/PerkSelector.jsx";
+import Modal from "../../shared/ui/Modal/Modal.jsx";
+import PerkSelector from "../../features/perks/components/PerkSelector/PerkSelector.jsx";
 import styles from "./CreateMatchPage.module.css";
-import perkImage from "../../assets/stub_perk.png";
-import { useData } from "../../components/_DBD/utils/DataProvider.jsx";
-import Navbar from "../../components/_DBD/Navbar/Navbar.jsx";
-import ToggleSwitch from "../../components/_Common/ToggleSwitch/ToggleSwitch.jsx";
-import {useNotification} from "../../components/_Common/Notification/NotificationProvider.jsx";
+import perkImage from "../../assets/images/stub_perk.png";
+import { useData } from "../../features/catalog/context/DataProvider.jsx";
+import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 
 const CreateMatchPage = () => {
     // const BASE_URL = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";

@@ -1,14 +1,14 @@
 import React, {useEffect, useState} from 'react';
 
 import style from "./BuildGeneratorPage.module.css";
-import Navbar from "../../components/_DBD/Navbar/Navbar.jsx";
-import BuildCard from "../../components/_DBD/BuildCard/BuildCard.jsx";
-import ToggleSwitch from "../../components/_Common/ToggleSwitch/ToggleSwitch.jsx";
-import SelectButton from "../../components/_Common/SelectButton/SelectButton.jsx";
-import Alert from "../../components/_Common/Alert/Alert.jsx";
-import {useNotification} from "../../components/_Common/Notification/NotificationProvider.jsx";
+import Navbar from "../../layouts/Navbar/Navbar.jsx";
+import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
+import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import SelectButton from "../../shared/ui/SelectButton/SelectButton.jsx";
+import Alert from "../../shared/ui/Alert/Alert.jsx";
+import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 import {useLocation} from "react-router-dom";
-import {useData} from "../../components/_DBD/utils/DataProvider.jsx";
+import {useData} from "../../features/catalog/context/DataProvider.jsx";
 import styles from "../CreateMatchPage/CreateMatchPage.module.css";
 
 const BuildGeneratorPage = () => {
