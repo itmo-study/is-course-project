@@ -14,16 +14,16 @@ const BuildCard = ({ build, characterRole, isNew=true }) => {
     };
 
     return (
-        <div className={styles.build_card}>
+        <div className={styles.buildCard}>
             {/* Заголовок карточки */}
-            <div className={styles.card_header}>
+            <div className={styles.cardHeader}>
                 <h3>{capitalize(characterRole)} Build</h3>
                 {!isNew && (
-                    <div className={styles.build_meta}>
-                        <span className={styles.usage_count}>Usage: {usageCount}</span>
+                    <div className={styles.buildMeta}>
+                        <span className={styles.usageCount}>Usage: {usageCount}</span>
                         <span className={styles.rating}>Rating: {rating.toFixed(1)}</span>
                         <span
-                            className={`${styles.approval_status} ${
+                            className={`${styles.approvalStatus} ${
                                 approvedByAdmin ? styles.approved : styles.notApproved
                             }`}
                         >
@@ -34,15 +34,15 @@ const BuildCard = ({ build, characterRole, isNew=true }) => {
             </div>
 
             {/* Список перков */}
-            <div className={styles.perks_container}>
+            <div className={styles.perksContainer}>
                 {perks.map((perk) => (
-                    <div key={perk.id} className={styles.perk_item}>
+                    <div key={perk.id} className={styles.perkItem}>
                         <img
                             src={placeholderImage}
                             alt={perk.name}
-                            className={styles.perk_image}
+                            className={styles.perkImage}
                         />
-                        <span className={styles.perk_name}>{perk.name}</span>
+                        <span className={styles.perkName}>{perk.name}</span>
                     </div>
                 ))}
             </div>

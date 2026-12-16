@@ -33,7 +33,7 @@ function AdminPage({ pageTitle }) {
                     onChange={setCharacterRole}
                 />
 
-                <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
+                <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
                     <DataTable
                         header="Журнал изменений подтверждений"
                         fetchData={crudReadMany}

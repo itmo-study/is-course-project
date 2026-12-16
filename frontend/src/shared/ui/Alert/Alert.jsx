@@ -14,7 +14,7 @@ const Alert = ({ message, isActive, onClose, duration = 3000 }) => {
     return (
         isActive && (
             <div className={styles.alert}>
-                <div className={styles.alert_content}>
+                <div className={styles.alertContent}>
                     {message}
                 </div>
             </div>

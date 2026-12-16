@@ -163,7 +163,7 @@ function ProfilePage({ pageTitle }) {
                     )}
                 </div>
                 <div className={styles.container + " " + styles.centerer}>
-                    <div className={styles.switch_container}>
+                    <div className={styles.switchContainer}>
                         <CollapseToggle
                             isOpen={isFavoritesCollapsed}
                             onToggle={() => setIsFavoritesCollapsed(!isFavoritesCollapsed)}
@@ -184,7 +184,7 @@ function ProfilePage({ pageTitle }) {
                     TODO: таблица отличается только урлами от родительской
                 */}
                 {!isFavoritesCollapsed && (
-                    <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
+                    <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
                         <DataTable
                             header="Избранные сборки"
                             fetchData={crudReadMany}
@@ -319,7 +319,7 @@ function ProfilePage({ pageTitle }) {
                 )}
 
                 <div className={styles.container + " " + styles.centerer}>
-                    <div className={styles.switch_container}>
+                    <div className={styles.switchContainer}>
                         <CollapseToggle
                             isOpen={isMatchHistoryCollapsed}
                             onToggle={() => setIsMatchHistoryCollapsed(!isMatchHistoryCollapsed)}
@@ -336,7 +336,7 @@ function ProfilePage({ pageTitle }) {
                 </div>
 
                 {!isMatchHistoryCollapsed && (
-                    <div className={styles.container + " " + styles.centerer + " " + styles.table_special}>
+                    <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
                         <DataTable
                             header="Добавленные матчи"
                             fetchData={crudReadMany}

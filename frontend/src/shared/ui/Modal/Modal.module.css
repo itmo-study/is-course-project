@@ -20,7 +20,7 @@
     pointer-events: all;
 }
 
-.modal_content {
+.modalContent {
     padding: 20px;
     border-radius: 12px;
     background-color: #fff;
@@ -39,6 +39,6 @@
     transition: 0.4s all;
 }
 
-.modal_content.active {
+.modalContent.active {
     transform: scale(1);
 }

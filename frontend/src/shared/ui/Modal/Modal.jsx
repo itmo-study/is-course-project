@@ -46,7 +46,7 @@ function Modal({ isOpen, setIsOpen, children }) {
         // )
 
         <div className={isOpen ? `${styles.modal} ${styles.active}` : styles.modal} onClick={() => setIsOpen(false)}>
-            <div className={isOpen ? `${styles.modal_content} ${styles.active}` : styles.modal_content}
+            <div className={isOpen ? `${styles.modalContent} ${styles.active}` : styles.modalContent}
                  onClick={e => e.stopPropagation()}>
                 {children}
             </div>

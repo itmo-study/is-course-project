@@ -14,7 +14,7 @@ const BuildTagList = ({ buildTags, onTagClick }) => {
     }, [buildTags]);
 
     return (
-        <div className={styles.tag_list}>
+        <div className={styles.tagList}>
             {
                 Object.entries(tagCounts).map(([tag, count]) => (
                     <span
@@ -22,8 +22,8 @@ const BuildTagList = ({ buildTags, onTagClick }) => {
                         className={styles.tag}
                         onClick={() => onTagClick(tag)}
                     >
-                        <span className={styles.tag_count}>{count}</span>
-                        <span className={styles.tag_text}>{tag}</span>
+                        <span className={styles.tagCount}>{count}</span>
+                        <span className={styles.tagText}>{tag}</span>
                     </span>
                 ))
             }

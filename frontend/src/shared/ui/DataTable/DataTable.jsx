@@ -113,8 +113,8 @@ const DataTable = ({
             {header && <h2>{header}</h2>}
 
             {/* TODO: временная мера, пока фильтрация и сортировка отсутствуют */}
-{/*            <div className={styles.filter_block}>
-                <div className={styles.filter_block_section}>
+{/*            <div className={styles.filterBlock}>
+                <div className={styles.filterBlockSection}>
                     <label>
                         Filter by column:
                         <select value={filterColumn} onChange={(event) => handleSelectChange(event, setFilterColumn)}>
@@ -136,7 +136,7 @@ const DataTable = ({
                     </label>
                 </div>
 
-                <div className={styles.filter_block_section}>
+                <div className={styles.filterBlockSection}>
                     <label>
                         Sort by column:
                         <select value={sortBy} onChange={(event) => handleSelectChange(event, setSortBy)}>
@@ -158,8 +158,8 @@ const DataTable = ({
                 <button onClick={handleResetFilters}>Reset</button>
             </div>*/}
 
-            <div className={styles.table_wrapper}>
-                <table className={styles.data_table}>
+            <div className={styles.tableWrapper}>
+                <table className={styles.dataTable}>
                     <thead>
                     <tr>
                         {columns && columns.map((col, index) => (
@@ -200,31 +200,31 @@ const DataTable = ({
                 </table>
             </div>
 
-            <div className={styles.button_block}>
+            <div className={styles.buttonBlock}>
                 <button
-                    className={styles.turn_page}
+                    className={styles.turnPage}
                     onClick={() => setPage(0)}
                     disabled={page === 0}
                 >&lt;&lt;</button>
                 <button
-                    className={styles.turn_page}
+                    className={styles.turnPage}
                     onClick={() => handlePageChange(-1)}
                     disabled={page === 0}
                 >&lt;</button>
                 <p>{page + 1}</p>
                 <button
-                    className={styles.turn_page}
+                    className={styles.turnPage}
                     onClick={() => handlePageChange(1)}
                     disabled={data?.length > pageSize ? data?.slice(page * pageSize, page * pageSize + pageSize)?.length < pageSize : data?.length < pageSize}
                 >&gt;</button>
                 <button
-                    className={styles.turn_page}
+                    className={styles.turnPage}
                     onClick={() => handlePageChange(totalPages - (page + 1))}
                     disabled={totalPages === 0 || page + 1 >= totalPages}
                 >&gt;&gt;</button>
             </div>
 
-            <div className={styles.button_block}>
+            <div className={styles.buttonBlock}>
                 <a style={{textDecoration: pageSize === 10 ? "underline" : ""}} onClick={() => {
                     const newPageSize = 10;
                     setPageSize(newPageSize);
