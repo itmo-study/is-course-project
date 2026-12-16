@@ -1,13 +1,13 @@
-import Navbar from "../../../components/_DBD/Navbar/Navbar.jsx";
+import Navbar from "../../components/_DBD/Navbar/Navbar.jsx";
 import {useEffect, useState} from "react";
-import SignInForm from "../../../components/_Common/AuthForm/SignInForm.jsx";
-import SignUpForm from "../../../components/_Common/AuthForm/SignUpForm.jsx";
-import styles from "./Auth.module.css";
+import SignInForm from "../../components/_Common/AuthForm/SignInForm.jsx";
+import SignUpForm from "../../components/_Common/AuthForm/SignUpForm.jsx";
+import styles from "./AuthPage.module.css";
 import {useLocation} from "react-router-dom";
-import Alert from "../../../components/_Common/Alert/Alert.jsx";
-import SignInViaCodeForm from "../../../components/_Common/AuthForm/SignInViaCodeForm.jsx";
+import Alert from "../../components/_Common/Alert/Alert.jsx";
+import SignInViaCodeForm from "../../components/_Common/AuthForm/SignInViaCodeForm.jsx";
 
-function Auth({ pageTitle, isSignedUp }) {
+function AuthPage({ pageTitle, isSignedUp }) {
     const [isSignedUpHook, setIsSignedUpHook] = useState(isSignedUp);
     const location = useLocation();
 
@@ -78,4 +78,4 @@ function Auth({ pageTitle, isSignedUp }) {
     )
 }
 
-export default Auth
+export default AuthPage

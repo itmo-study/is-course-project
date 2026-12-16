@@ -1,8 +1,8 @@
 import {useEffect} from "react";
-import Navbar from "../../../components/_DBD/Navbar/Navbar.jsx";
-import styles from "./Forbidden.module.css";
+import Navbar from "../../components/_DBD/Navbar/Navbar.jsx";
+import styles from "./ForbiddenPage.module.css";
 
-function Forbidden({ pageTitle }) {
+function ForbiddenPage({ pageTitle }) {
     useEffect(() => {
         document.title = pageTitle;
     })
@@ -21,4 +21,4 @@ function Forbidden({ pageTitle }) {
     )
 }
 
-export default Forbidden
+export default ForbiddenPage

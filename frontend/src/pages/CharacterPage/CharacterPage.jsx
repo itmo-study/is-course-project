@@ -1,11 +1,11 @@
 import React, {useEffect} from "react";
 
-import Navbar from "../../../components/_DBD/Navbar/Navbar.jsx";
+import Navbar from "../../components/_DBD/Navbar/Navbar.jsx";
 import styles from "./CharacterPage.module.css";
 import {useLocation} from "react-router-dom";
-import CharacterCard from "../../../components/_DBD/CharacterCard/CharacterCard.jsx";
-import killerImage from "../../../assets/stub_character_2.png";
-import survivorImage from "../../../assets/stub_character.png";
+import CharacterCard from "../../components/_DBD/CharacterCard/CharacterCard.jsx";
+import killerImage from "../../assets/stub_character_2.png";
+import survivorImage from "../../assets/stub_character.png";
 
 function CharacterPage({ pageTitle }) {
 

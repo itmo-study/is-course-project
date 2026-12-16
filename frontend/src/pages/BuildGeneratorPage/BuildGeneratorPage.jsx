@@ -1,17 +1,17 @@
 import React, {useEffect, useState} from 'react';
 
-import style from "./BuildGenerator.module.css";
-import Navbar from "../../../components/_DBD/Navbar/Navbar.jsx";
-import BuildCard from "../../../components/_DBD/BuildCard/BuildCard.jsx";
-import ToggleSwitch from "../../../components/_Common/ToggleSwitch/ToggleSwitch.jsx";
-import SelectButton from "../../../components/_Common/SelectButton/SelectButton.jsx";
-import Alert from "../../../components/_Common/Alert/Alert.jsx";
-import {useNotification} from "../../../components/_Common/Notification/NotificationProvider.jsx";
+import style from "./BuildGeneratorPage.module.css";
+import Navbar from "../../components/_DBD/Navbar/Navbar.jsx";
+import BuildCard from "../../components/_DBD/BuildCard/BuildCard.jsx";
+import ToggleSwitch from "../../components/_Common/ToggleSwitch/ToggleSwitch.jsx";
+import SelectButton from "../../components/_Common/SelectButton/SelectButton.jsx";
+import Alert from "../../components/_Common/Alert/Alert.jsx";
+import {useNotification} from "../../components/_Common/Notification/NotificationProvider.jsx";
 import {useLocation} from "react-router-dom";
-import {useData} from "../../../components/_DBD/utils/DataProvider.jsx";
-import styles from "../MatchCreator/MatchCreator.module.css";
+import {useData} from "../../components/_DBD/utils/DataProvider.jsx";
+import styles from "../CreateMatchPage/CreateMatchPage.module.css";
 
-const BuildCreator = () => {
+const BuildGeneratorPage = () => {
     // const BASE_URL = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";
     const { BASE_URL } = useData();
 
@@ -104,4 +104,4 @@ const BuildCreator = () => {
     );
 };
 
-export default BuildCreator;
+export default BuildGeneratorPage;

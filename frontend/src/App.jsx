@@ -2,18 +2,18 @@ import './App.css'
 
 import {HashRouter, Route, Routes} from "react-router-dom";
 
-import Home from "./pages/_DBD/Home/Home.jsx";
+import DlcCatalogPage from "./pages/DlcCatalogPage/DlcCatalogPage.jsx";
 import ProtectedRoute from "./components/_DBD/utils/ProtectedRoute.jsx";
-import Auth from "./pages/_Common/Auth/Auth.jsx";
+import AuthPage from "./pages/AuthPage/AuthPage.jsx";
 import {AuthProvider, useAuth} from "./components/_DBD/utils/AuthProvider.jsx";
-import Admin from "./pages/_DBD/Admin/Admin.jsx";
-import Forbidden from "./pages/_Common/Forbidden/Forbidden.jsx";
-import Main from "./pages/_DBD/Main/Main.jsx";
-import CharacterPage from "./pages/_DBD/CharacterPage/CharacterPage.jsx";
-import MatchCreator from "./pages/_DBD/MatchCreator/MatchCreator.jsx";
-import BuildGenerator from "./pages/_DBD/BuildGenerator/BuildGenerator.jsx";
-import Id from "./pages/_DBD/Id/Id.jsx";
-import DiceRollerPage from "./pages/_DBD/DiceRollerPage/DiceRollerPage.jsx";
+import AdminPage from "./pages/AdminPage/AdminPage.jsx";
+import ForbiddenPage from "./pages/ForbiddenPage/ForbiddenPage.jsx";
+import CatalogPage from "./pages/CatalogPage/CatalogPage.jsx";
+import CharacterPage from "./pages/CharacterPage/CharacterPage.jsx";
+import CreateMatchPage from "./pages/CreateMatchPage/CreateMatchPage.jsx";
+import BuildGeneratorPage from "./pages/BuildGeneratorPage/BuildGeneratorPage.jsx";
+import ProfilePage from "./pages/ProfilePage/ProfilePage.jsx";
+import DiceRollerPage from "./pages/DiceRollerPage/DiceRollerPage.jsx";
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -24,29 +24,29 @@ function App() {
           <AuthProvider>
               <HashRouter>
                   <Routes>
-                      <Route path="/" element={<Home pageTitle="Домашняя" />} />
-                      <Route path="/forbidden" element={<Forbidden pageTitle="Доступ запрещен" />} />
-                      <Route path="/auth" element={<Auth pageTitle="Войти" isSignedUp={true} />} />
+                      <Route path="/" element={<DlcCatalogPage pageTitle="Домашняя" />} />
+                      <Route path="/forbidden" element={<ForbiddenPage pageTitle="Доступ запрещен" />} />
+                      <Route path="/auth" element={<AuthPage pageTitle="Войти" isSignedUp={true} />} />
                       <Route path="/admin" element={
                           <ProtectedRoute isAuthenticated={isAuthenticated} requiredRoles={["ROLE_ADMIN"]}>
-                              <Admin pageTitle="Панель управления" />
+                              <AdminPage pageTitle="Панель управления" />
                           </ProtectedRoute>
                       } />
 
                       <Route path="/main" element={
                           <ProtectedRoute isAuthenticated={isAuthenticated} requiredRoles={["ROLE_USER"]}>
-                              <Main pageTitle="Главная" />
+                              <CatalogPage pageTitle="Главная" />
                           </ProtectedRoute>
                       } />
                       <Route path="/character/:text" element={<CharacterPage pageTitle="Персонаж" />} />
                       <Route path="/add-match" element={
                           <ProtectedRoute isAuthenticated={isAuthenticated} requiredRoles={["ROLE_USER"]}>
-                              <MatchCreator />
+                              <CreateMatchPage />
                           </ProtectedRoute>
                       } />
                       <Route path="/generate-build" element={
                           <ProtectedRoute isAuthenticated={isAuthenticated} requiredRoles={["ROLE_USER"]}>
-                              <BuildGenerator />
+                              <BuildGeneratorPage />
                           </ProtectedRoute>
                       } />
                       <Route path="/roll-dice" element={
@@ -56,17 +56,17 @@ function App() {
                       } />
                       <Route path="/id" element={
                           <ProtectedRoute isAuthenticated={isAuthenticated} requiredRoles={["ROLE_USER"]}>
-                              <Id />
+                              <ProfilePage />
                           </ProtectedRoute>
                       } />
 
 
-{/*                      <Route path="/main" element={<Main pageTitle="Главная" />} />
+{/*                      <Route path="/main" element={<CatalogPage pageTitle="Главная" />} />
                       <Route path="/character/:text" element={<CharacterPage pageTitle="Персонаж" />} />
-                      <Route path="/add-match" element={<MatchCreator />} />
-                      <Route path="/generate-build" element={<BuildGenerator />} />
+                      <Route path="/add-match" element={<CreateMatchPage />} />
+                      <Route path="/generate-build" element={<BuildGeneratorPage />} />
                       <Route path="/roll-dice" element={<DiceRollerPage />} />
-                      <Route path="/id" element={<Id />} />*/}
+                      <Route path="/id" element={<ProfilePage />} />*/}
                   </Routes>
               </HashRouter>
           </AuthProvider>
