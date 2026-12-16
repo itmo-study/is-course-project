@@ -3,10 +3,10 @@ import DlcCard from '../DlcCard/DlcCard.jsx';
 import styles from './DlcList.module.css';
 
 // Компонент списка карточек
-const DlcList = ({ data }) => {
+const DlcList = ({ dlcs }) => {
     return (
         <div className={styles.listContainer}>
-            {data && data.map((dlc, index) => (
+            {dlcs && dlcs.map((dlc, index) => (
                 <DlcCard key={index} dlc={dlc} />
             ))}
         </div>

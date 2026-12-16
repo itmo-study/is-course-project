@@ -6,7 +6,7 @@ const DlcCatalogContent = ({ data }) => {
     return (
         <>
             <div>
-                <DlcList data={data} />
+                <DlcList dlcs={data} />
             </div>
         </>
     )

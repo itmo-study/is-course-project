@@ -10,7 +10,7 @@ function NavigationBar() {
     const location = useLocation();
     const from = location.pathname || "/"
 
-    const div_style = {
+    const navigationActionsStyle = {
         height: "100%",
         display: "flex",
         justifyContent: "space-between",
@@ -37,7 +37,7 @@ function NavigationBar() {
                     hasRole("ROLE_ADMIN") &&  <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/admin">admin</NavLink>
                 }
 
-                <div style={div_style}>
+                <div style={navigationActionsStyle}>
                     {
                         (!isAuthenticated || sessionStorage.getItem("session-token") === null) &&
                         <button

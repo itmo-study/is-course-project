@@ -21,7 +21,7 @@ const CharacterCard = ({ character, imageUrl }) => {
             </div>
             <div className={styles.perksSection}>
                 <h3 className={styles.perksTitle}>Перки</h3>
-                <PerkList data={perks} />
+                <PerkList perks={perks} />
             </div>
         </div>
     );

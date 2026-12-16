@@ -5,7 +5,7 @@ import {useNotification} from "../../notifications/NotificationProvider.jsx"; //
 
 const DataTable = ({
                          header=null,
-                         dynamicData=null,
+                         rows=null,
 
                          baseUrl,
                          wsUrl,
@@ -27,11 +27,11 @@ const DataTable = ({
 
     const [data, setData] = useState([]);
     const [page, setPage] = useState(0);
-    const [size, setSize] = useState(10);
+    const [pageSize, setPageSize] = useState(10);
     const [filterValue, setFilterValue] = useState("");
-    const [filterCol, setFilterCol] = useState("");
+    const [filterColumn, setFilterColumn] = useState("");
     const [sortBy, setSortBy] = useState("id");
-    const [sortDir, setSortDir] = useState("ASC");
+    const [sortDirection, setSortDirection] = useState("ASC");
     const [isLoading, setIsLoading] = useState(true);
 
     // ------ пагинационный фикс
@@ -53,18 +53,18 @@ const DataTable = ({
 
     const handleResetFilters = () => {
         setPage(0);
-        setSize(10);
+        setPageSize(10);
         setFilterValue("");
-        setFilterCol("");
+        setFilterColumn("");
         setSortBy("id");
-        setSortDir("ASC");
+        setSortDirection("ASC");
         handleSearch();
     };
 
     useEffect(() => {
         const loadData = async () => {
             try {
-                const response = await fetchData(baseUrl, page, size, filterValue, filterCol, sortBy, sortDir);
+                const response = await fetchData(baseUrl, page, pageSize, filterValue, filterColumn, sortBy, sortDirection);
                 if (!response.ok) {
                     if (response.status === 401) {
                         console.log("Ошибка 401 при загрузке таблицы");
@@ -85,8 +85,8 @@ const DataTable = ({
             }
         };
 
-        dynamicData ? setData(dynamicData) : loadData();
-    }, [fetchData, baseUrl, page, size, tableReloadParentState]);
+        rows ? setData(rows) : loadData();
+    }, [fetchData, baseUrl, page, pageSize, tableReloadParentState]);
 
 /*
     // WebSocket
@@ -117,7 +117,7 @@ const DataTable = ({
                 <div className={styles.filter_block_section}>
                     <label>
                         Filter by column:
-                        <select value={filterCol} onChange={(event) => handleSelectChange(event, setFilterCol)}>
+                        <select value={filterColumn} onChange={(event) => handleSelectChange(event, setFilterColumn)}>
                             <option value="" disabled>Select an option</option>
                             {columns && columns.map((col, index) => (
                                 <option key={index} value={col}>
@@ -149,8 +149,8 @@ const DataTable = ({
                         </select>
                     </label>
                     <label>
-                        <button onClick={() => setSortDir((prev) => (prev === "ASC" ? "DESC" : "ASC"))}>
-                            {sortDir}
+                        <button onClick={() => setSortDirection((prev) => (prev === "ASC" ? "DESC" : "ASC"))}>
+                            {sortDirection}
                         </button>
                     </label>
                 </div>
@@ -178,7 +178,7 @@ const DataTable = ({
                             <td colSpan={columns?.length || 1}>Данные отсутствуют</td>
                         </tr>
                     )}
-                    {data && data.length <= size && data.map((item, rowIndex) => (
+                    {data && data.length <= pageSize && data.map((item, rowIndex) => (
                         renderRow ? renderRow(item, rowIndex) : (
                             <tr key={item.id || rowIndex}>
                                 {columns.map((col, colIndex) => (
@@ -187,7 +187,7 @@ const DataTable = ({
                             </tr>
                         )
                     ))}
-                    {data && data.length > size && data.slice(page * size, page * size + size).map((item, rowIndex) => (
+                    {data && data.length > pageSize && data.slice(page * pageSize, page * pageSize + pageSize).map((item, rowIndex) => (
                         renderRow ? renderRow(item, rowIndex) : (
                             <tr key={item.id || rowIndex}>
                                 {columns.map((col, colIndex) => (
@@ -215,7 +215,7 @@ const DataTable = ({
                 <button
                     className={styles.turn_page}
                     onClick={() => handlePageChange(1)}
-                    disabled={data?.length > size ? data?.slice(page * size, page * size + size)?.length < size : data?.length < size}
+                    disabled={data?.length > pageSize ? data?.slice(page * pageSize, page * pageSize + pageSize)?.length < pageSize : data?.length < pageSize}
                 >&gt;</button>
                 <button
                     className={styles.turn_page}
@@ -225,25 +225,25 @@ const DataTable = ({
             </div>
 
             <div className={styles.button_block}>
-                <a style={{textDecoration: size === 10 ? "underline" : ""}} onClick={() => {
-                    const newSize = 10;
-                    setSize(newSize);
+                <a style={{textDecoration: pageSize === 10 ? "underline" : ""}} onClick={() => {
+                    const newPageSize = 10;
+                    setPageSize(newPageSize);
                     totalPages === 0 ? setPage(0) : setPage(
-                        Math.floor(page * size / newSize)
+                        Math.floor(page * pageSize / newPageSize)
                     );
                 }}>10</a>
-                <a style={{textDecoration: size === 50 ? "underline" : ""}} onClick={() => {
-                    const newSize = 50;
-                    setSize(newSize);
+                <a style={{textDecoration: pageSize === 50 ? "underline" : ""}} onClick={() => {
+                    const newPageSize = 50;
+                    setPageSize(newPageSize);
                     totalPages === 0 ? setPage(0) : setPage(
-                        Math.floor(page * size / newSize)
+                        Math.floor(page * pageSize / newPageSize)
                     );
                 }}>50</a>
-                <a style={{textDecoration: size === 100 ? "underline" : ""}} onClick={() => {
-                    const newSize = 100;
-                    setSize(newSize);
+                <a style={{textDecoration: pageSize === 100 ? "underline" : ""}} onClick={() => {
+                    const newPageSize = 100;
+                    setPageSize(newPageSize);
                     totalPages === 0 ? setPage(0) : setPage(
-                        Math.floor(page * size / newSize)
+                        Math.floor(page * pageSize / newPageSize)
                     );
                 }}>100</a>
             </div>

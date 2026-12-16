@@ -2,7 +2,7 @@ import {useAuth} from "../../../../shared/session/AuthContext.js";
 import {useEffect, useState} from "react";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 
-function SignUpForm({ from, setIsSignedUpParentState }) {
+function SignUpForm({ redirectPath, setIsSignedUpParentState }) {
     const { signUp } = useAuth();
     const { addNotification } = useNotification();
 

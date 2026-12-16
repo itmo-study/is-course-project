@@ -3,7 +3,7 @@ import {useNavigate} from "react-router-dom";
 import {useEffect, useState} from "react";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 
-function SignInForm({ from, setIsSignedUpParentState }) {
+function SignInForm({ redirectPath, setIsSignedUpParentState }) {
     const { signIn } = useAuth();
 
     const navigate = useNavigate();
@@ -91,7 +91,7 @@ function SignInForm({ from, setIsSignedUpParentState }) {
                     )
                         .then(responseData => {
                             if (responseData.status === "SUCCESS") {
-                                navigate(from, {replace: true})
+                                navigate(redirectPath, {replace: true})
                             } else {
                                 setResponseError(responseData.details);
                             }

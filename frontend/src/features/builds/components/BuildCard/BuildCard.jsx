@@ -4,8 +4,8 @@ import styles from './BuildCard.module.css';
 // Заглушка для изображения перка
 import placeholderImage from '../../../../assets/images/perk-placeholder.png';
 
-const BuildCard = ({ data, characterRole, isNew=true }) => {
-    const { perks, usageCount, rating, approvedByAdmin } = data;
+const BuildCard = ({ build, characterRole, isNew=true }) => {
+    const { perks, usageCount, rating, approvedByAdmin } = build;
 
     // надо унести куда-нибудь выше
     const capitalize = (str) => {

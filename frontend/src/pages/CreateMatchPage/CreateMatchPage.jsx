@@ -95,8 +95,8 @@ const CreateMatchPage = () => {
                     </button>
                 </div>
                 <Modal
-                    active={isPerkSelectorOpen}
-                    setActive={setIsPerkSelectorOpen}
+                    isOpen={isPerkSelectorOpen}
+                    setIsOpen={setIsPerkSelectorOpen}
                 >
                     <h2>Выберите перки</h2>
                     <PerkSelector

@@ -34,7 +34,7 @@ const BuildGeneratorPage = () => {
             <NavigationBar/>
             <div className={style.wrapper}>
                 {
-                    generatedBuild && <BuildCard data={generatedBuild} characterRole={generatedBuildRole} />
+                    generatedBuild && <BuildCard build={generatedBuild} characterRole={generatedBuildRole} />
                 }
                 <div className={styles.container + " " + styles.centerer}>
                     <ToggleSwitch

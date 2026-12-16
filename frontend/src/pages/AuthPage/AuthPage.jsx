@@ -15,7 +15,7 @@ function AuthPage({ pageTitle, isSignedUp }) {
     const [alertMessage, setAlertMessage] = useState("");
     const [alertStatus, setAlertStatus] = useState(false);
 
-    const [from, setFrom] = useState(location.state?.from?.pathname || "/");
+    const [redirectPath, setRedirectPath] = useState(location.state?.from?.pathname || "/");
 
     const [isCodeSignIn, setIsCodeSignIn] = useState(false);
 
@@ -49,21 +49,21 @@ function AuthPage({ pageTitle, isSignedUp }) {
 
             {isCodeSignIn && isSignInMode && (
                 <SignInWithCodeForm
-                    from={from}
+                    redirectPath={redirectPath}
                     setIsSignedUpParentState={setIsSignInMode}
                 />
             )}
 
             {!isCodeSignIn && isSignInMode && (
                 <SignInForm
-                    from={from}
+                    redirectPath={redirectPath}
                     setIsSignedUpParentState={setIsSignInMode}
                 />
             )}
 
             {!isSignInMode && (
                 <SignUpForm
-                    from={from}
+                    redirectPath={redirectPath}
                     setIsSignedUpParentState={setIsSignInMode}
                 />
             )}

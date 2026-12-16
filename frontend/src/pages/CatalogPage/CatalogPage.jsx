@@ -407,13 +407,13 @@ function CatalogPage({ pageTitle }) {
 
 
                 <Modal
-                    active={isBuildDetailsOpen}
-                    setActive={setIsBuildDetailsOpen}
+                    isOpen={isBuildDetailsOpen}
+                    setIsOpen={setIsBuildDetailsOpen}
                 >
                     {
                         selectedBuild && (
                             <BuildCard
-                                data={selectedBuild}
+                                build={selectedBuild}
                                 characterRole={characterRole}
                             />
                         )
@@ -425,7 +425,7 @@ function CatalogPage({ pageTitle }) {
                         // TODO: оптимистичное обновление для тегов можно сделать
                         buildTags && (
                             <BuildTagList
-                                tagsData={buildTags}
+                                buildTags={buildTags}
                                 onTagClick={(tag) => {
                                     fetch(`${BASE_URL}/tag/build/${characterRole}`, {
                                         method: "POST",
