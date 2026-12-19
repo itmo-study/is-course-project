@@ -1,5 +1,6 @@
 package io.github.itmostudy.dbd.health;
 
+import io.github.itmostudy.dbd.auth.PublicEndpoint;
 import jakarta.annotation.Resource;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.TransactionAttribute;
@@ -22,6 +23,7 @@ public class HealthController {
     private DataSource dataSource;
 
     @GET
+    @PublicEndpoint
     @Produces(MediaType.TEXT_PLAIN)
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
     public Response health() {

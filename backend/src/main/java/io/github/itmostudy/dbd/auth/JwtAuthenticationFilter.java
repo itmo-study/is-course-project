@@ -1,130 +1,76 @@
 package io.github.itmostudy.dbd.auth;
 
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.algorithms.Algorithm;
-import com.auth0.jwt.exceptions.JWTVerificationException;
-import com.auth0.jwt.interfaces.DecodedJWT;
-import io.github.itmostudy.dbd.common.exception.AccessDeniedException;
 import io.github.itmostudy.dbd.common.exception.AuthenticationException;
-import io.github.itmostudy.dbd.user.UserRole;
 import jakarta.annotation.Priority;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
+import jakarta.ws.rs.container.ResourceInfo;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.ext.Provider;
 
-import java.io.IOException;
 import java.security.Principal;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Provider  // аннотация, чтобы зарегистрировать фильтр как ресурс
-@Priority(2)  // фильтр с наибольшим приоритетом
+@ApplicationScoped
+@Priority(Priorities.AUTHENTICATION)  // фильтр с наибольшим приоритетом
 public class JwtAuthenticationFilter implements ContainerRequestFilter {
+    private static final String BEARER_PREFIX = "Bearer ";
 
-    private final static String SECRET_KEY = "secret_key";
+    @Inject
+    private JwtService jwtService;
+
+    @Context
+    private ResourceInfo resourceInfo;
 
     @Override
-    public void filter(ContainerRequestContext requestContext) throws IOException {
+    public void filter(ContainerRequestContext requestContext) {
         // не учитывается начало эндпоинта api (одинаков для всего приложения)
-        String path = requestContext.getUriInfo().getPath();
-        if (!path.startsWith("/")) {
-            path = "/" + path;
-        }
-        if (path.equals("/health") && "GET".equals(requestContext.getMethod())) {
+        if (resourceInfo.getResourceMethod().isAnnotationPresent(PublicEndpoint.class)) {
             return;
         }
-        System.out.println(path);
 
-        if (!(path.startsWith("/auth") || path.startsWith("/dlc"))) {
-            // извлекаем токен из заголовка Authorization
-            System.out.println("Verifying token");
-            String authHeader = requestContext.getHeaderString(HttpHeaders.AUTHORIZATION);
+        // извлекаем токен из заголовка Authorization
+        String authHeader = requestContext.getHeaderString(HttpHeaders.AUTHORIZATION);
 
-            // проверяем, есть ли токен в заголовке и начинается ли он с "Bearer"
-            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-                System.out.println("Request denied");
-                throw new AuthenticationException("Authorization token is missing or malformed");
+        // проверяем, есть ли токен в заголовке и начинается ли он с "Bearer"
+        if (authHeader == null || !authHeader.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())) {
+            throw new AuthenticationException("Authorization token is missing or malformed");
+        }
+
+        // извлекаем сам токен (без "Bearer " префикса)
+        String token = authHeader.substring(BEARER_PREFIX.length()).trim();
+        if (token.isEmpty()) {
+            throw new AuthenticationException("Authorization token is missing or malformed");
+        }
+        UserPrincipal principal = jwtService.verify(token);
+        boolean secure = requestContext.getSecurityContext().isSecure();
+
+        // Устанавливаем кастомный SecurityContext
+        requestContext.setSecurityContext(new SecurityContext() {
+            @Override
+            public Principal getUserPrincipal() {
+                return principal;
             }
 
-            // извлекаем сам токен (без "Bearer " префикса)
-            String token = authHeader.substring(7);
-
-            try {
-                // декодируем и проверяем токен
-                DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC256(SECRET_KEY))
-                        .build()
-                        .verify(token);
-
-                System.out.println("Valid token");
-
-                // если токен валидный, извлекаем информацию, например, имя пользователя
-                String username = decodedJWT.getSubject();
-
-                Long userId = decodedJWT.getClaim("id").asLong();
-                if (userId == null || username == null) {
-                    throw new AuthenticationException("Invalid or expired token");
-                }
-
-                // извлечение ролей
-                List<UserRole> roles = parseRolesFromJwt(decodedJWT.getClaim("roles").asString());
-
-                // Устанавливаем кастомный SecurityContext
-                requestContext.setSecurityContext(new SecurityContext() {
-                    @Override
-                    public Principal getUserPrincipal() {
-                        return new UserPrincipal(username, userId);
-                    }
-
-                    @Override
-                    public boolean isUserInRole(String role) {
-                        return roles != null && roles.contains(UserRole.valueOf(role));
-                    }
-
-                    @Override
-                    public boolean isSecure() {
-                        return requestContext.getUriInfo().getAbsolutePath().toString().startsWith("https");
-                    }
-
-                    @Override
-                    public String getAuthenticationScheme() {
-                        return "Bearer";
-                    }
-                });
-
-                if (path.matches("^/build/(survivor|killer)/([\\w-]+)/approve$") && !requestContext.getSecurityContext().isUserInRole(UserRole.ROLE_ADMIN.toString())) {
-                    System.out.println("Request denied. User does not have admin privilege");
-                    throw new AccessDeniedException("User does not have admin privilege");
-                }
-            } catch (JWTVerificationException | IllegalArgumentException e) {
-                throw new AuthenticationException("Invalid or expired token");
+            @Override
+            public boolean isUserInRole(String role) {
+                return principal.hasRole(role);
             }
-        } else {
-            System.out.println("Token does not have to be verified");
-        }
-    }
 
-    public List<UserRole> parseRolesFromJwt(String rolesClaim) {
-        if (rolesClaim == null || rolesClaim.trim().isEmpty()) {
-            return Collections.emptyList();
-        }
+            @Override
+            public boolean isSecure() {
+                return secure;
+            }
 
-        String cleanedRoles = rolesClaim
-                .replace("[", "")
-                .replace("]", "")
-                .trim();
-
-        if (cleanedRoles.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        return Arrays.stream(cleanedRoles.split(","))
-                .map(String::trim)
-                .map(UserRole::valueOf)
-                .collect(Collectors.toList());
+            @Override
+            public String getAuthenticationScheme() {
+                return "Bearer";
+            }
+        });
     }
 }
-

@@ -1,5 +1,6 @@
 package io.github.itmostudy.dbd.catalog.dlc;
 
+import io.github.itmostudy.dbd.auth.PublicEndpoint;
 import io.github.itmostudy.dbd.common.response.ApiResponse;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -18,6 +19,7 @@ public class DlcController {
     private DlcService dlcService;
 
     @GET
+    @PublicEndpoint
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     public ApiResponse getDlc(@PathParam("id") long id) {
@@ -27,6 +29,7 @@ public class DlcController {
     }
 
     @GET
+    @PublicEndpoint
     @Produces(MediaType.APPLICATION_JSON)
     public ApiResponse getAllDlc() {
         List<Dlc> dlcs = dlcService.findAll();

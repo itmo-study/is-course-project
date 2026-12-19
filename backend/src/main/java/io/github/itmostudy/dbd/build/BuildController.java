@@ -1,5 +1,6 @@
 package io.github.itmostudy.dbd.build;
 
+import io.github.itmostudy.dbd.auth.AdminOnly;
 import io.github.itmostudy.dbd.auth.UserPrincipal;
 import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
 import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
@@ -98,6 +99,7 @@ public class BuildController {
 
     @PUT
     @Path("/survivor/{id}/approve")
+    @AdminOnly
     @Produces(MediaType.APPLICATION_JSON)
     public ApiResponse approveSurvivorBuild(@PathParam("id") long buildId, @QueryParam("approved") boolean isApproved) {
         // проверка на админа
@@ -121,6 +123,7 @@ public class BuildController {
 
     @PUT
     @Path("/killer/{id}/approve")
+    @AdminOnly
     @Produces(MediaType.APPLICATION_JSON)
     public ApiResponse approveKillerBuild(@PathParam("id") long buildId, @QueryParam("approved") boolean isApproved) {
         // проверка на админа
