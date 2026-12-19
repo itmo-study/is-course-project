@@ -3,6 +3,8 @@ package io.github.itmostudy.dbd.match;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
 import io.github.itmostudy.dbd.user.UserDto;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,6 +18,8 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class KillerMatchDto {
     private Long id;
+    @NotNull
+    @Valid
     private KillerBuildDto build;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private UserDto user;
