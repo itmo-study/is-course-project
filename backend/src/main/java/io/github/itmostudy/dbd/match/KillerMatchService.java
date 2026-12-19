@@ -2,13 +2,13 @@ package io.github.itmostudy.dbd.match;
 
 import io.github.itmostudy.dbd.build.KillerBuildRepository;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
+import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
 import io.github.itmostudy.dbd.common.persistence.BaseService;
 import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRepository;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Stateless
@@ -31,7 +31,7 @@ public class KillerMatchService extends BaseService<KillerMatch, Long> {
         // получаем managed
         User user = userRepository.findById(match.getUser().getId());
         if (user == null) {
-            return null;
+            throw new ResourceNotFoundException("User not found");
         }
         // получаем managed
         KillerBuild build = buildRepository.create(match.getBuild());
@@ -48,7 +48,7 @@ public class KillerMatchService extends BaseService<KillerMatch, Long> {
     public List<KillerMatch> getKillerMatches(User user) {
         User managedUser = userRepository.findById(user.getId());
         if (managedUser == null) {
-            return null;
+            throw new ResourceNotFoundException("User not found");
         }
         return managedUser.getKillerMatches();
     }

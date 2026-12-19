@@ -2,6 +2,9 @@ package io.github.itmostudy.dbd.build.dto;
 
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.catalog.perk.KillerPerkDto;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,7 +19,9 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class KillerBuildDto {
     private Long id;
-    private List<KillerPerkDto> perks;
+    @NotNull
+    @Size(min = 4, max = 4)
+    private List<@NotNull @Valid KillerPerkDto> perks;
     private long usageCount = 1;
     private double rating = 10;
     private boolean approvedByAdmin;

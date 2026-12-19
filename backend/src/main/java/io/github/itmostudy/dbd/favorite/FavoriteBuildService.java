@@ -4,6 +4,7 @@ import io.github.itmostudy.dbd.build.KillerBuildRepository;
 import io.github.itmostudy.dbd.build.SurvivorBuildRepository;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
+import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
 import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRepository;
 import jakarta.ejb.EJB;
@@ -25,11 +26,7 @@ public class FavoriteBuildService {
 
     @TransactionAttribute
     public List<SurvivorBuild> getFavoriteSurvivorBuilds(Long userId) {
-        List<SurvivorBuild> builds = userRepository.getFavoriteSurvivorBuilds(userId);
-        if (builds == null) {
-            throw new IllegalArgumentException("Builds not found");
-        }
-        return builds;
+        return userRepository.getFavoriteSurvivorBuilds(userId);
     }
 
     @TransactionAttribute
@@ -38,7 +35,7 @@ public class FavoriteBuildService {
         SurvivorBuild build = survivorBuildRepository.findById(buildId);
 
         if (user == null || build == null) {
-            throw new IllegalArgumentException("User or SurvivorBuild not found");
+            throw new ResourceNotFoundException("User or build not found");
         }
 
         if (!user.getFavoriteSurvivorBuilds().contains(build)) {
@@ -53,7 +50,7 @@ public class FavoriteBuildService {
         SurvivorBuild build = survivorBuildRepository.findById(buildId);
 
         if (user == null || build == null) {
-            throw new IllegalArgumentException("User or SurvivorBuild not found");
+            throw new ResourceNotFoundException("User or build not found");
         }
 
         if (user.getFavoriteSurvivorBuilds().contains(build)) {
@@ -64,11 +61,7 @@ public class FavoriteBuildService {
 
     @TransactionAttribute
     public List<KillerBuild> getFavoriteKillerBuilds(Long userId) {
-        List<KillerBuild> builds = userRepository.getFavoriteKillerBuilds(userId);
-        if (builds == null) {
-            throw new IllegalArgumentException("Builds not found");
-        }
-        return builds;
+        return userRepository.getFavoriteKillerBuilds(userId);
     }
 
     @TransactionAttribute
@@ -77,7 +70,7 @@ public class FavoriteBuildService {
         KillerBuild build = killerBuildRepository.findById(buildId);
 
         if (user == null || build == null) {
-            throw new IllegalArgumentException("User or KillerBuild not found");
+            throw new ResourceNotFoundException("User or build not found");
         }
 
         if (!user.getFavoriteKillerBuilds().contains(build)) {
@@ -92,7 +85,7 @@ public class FavoriteBuildService {
         KillerBuild build = killerBuildRepository.findById(buildId);
 
         if (user == null || build == null) {
-            throw new IllegalArgumentException("User or KillerBuild not found");
+            throw new ResourceNotFoundException("User or build not found");
         }
 
         if (user.getFavoriteKillerBuilds().contains(build)) {

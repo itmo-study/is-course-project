@@ -2,6 +2,9 @@ package io.github.itmostudy.dbd.build.dto;
 
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkDto;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,7 +19,9 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class SurvivorBuildDto {
     private Long id;
-    private List<SurvivorPerkDto> perks;
+    @NotNull
+    @Size(min = 4, max = 4)
+    private List<@NotNull @Valid SurvivorPerkDto> perks;
     private long usageCount = 1;
     private double rating = 10;
     private boolean approvedByAdmin;

@@ -2,6 +2,8 @@ package io.github.itmostudy.dbd.tag;
 
 import io.github.itmostudy.dbd.build.SurvivorBuildRepository;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
+import io.github.itmostudy.dbd.common.exception.AccessDeniedException;
+import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
 import io.github.itmostudy.dbd.common.persistence.BaseService;
 import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRepository;
@@ -9,7 +11,6 @@ import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 
 import java.util.List;
-import java.util.Set;
 
 @Stateless
 public class SurvivorBuildTagService extends BaseService<SurvivorBuildTag, Long> {
@@ -30,7 +31,7 @@ public class SurvivorBuildTagService extends BaseService<SurvivorBuildTag, Long>
     public List<SurvivorBuildTag> getSurvivorBuildTags(User user) {
         User managedUser = userRepository.findById(user.getId());
         if (managedUser == null) {
-            return null;
+            throw new ResourceNotFoundException("User not found");
         }
         return managedUser.getSurvivorBuildTags();
     }
@@ -38,7 +39,7 @@ public class SurvivorBuildTagService extends BaseService<SurvivorBuildTag, Long>
     public List<SurvivorBuildTag> getSurvivorBuildTags(SurvivorBuild build) {
         SurvivorBuild managedBuild = buildRepository.findById(build.getId());
         if (managedBuild == null) {
-            return null;
+            throw new ResourceNotFoundException("Build not found");
         }
         return managedBuild.getTags();
     }
@@ -47,12 +48,12 @@ public class SurvivorBuildTagService extends BaseService<SurvivorBuildTag, Long>
         // получаем managed
         User user = userRepository.findById(tag.getUser().getId());
         if (user == null) {
-            return null;
+            throw new ResourceNotFoundException("User not found");
         }
         // получаем managed
         SurvivorBuild build = buildRepository.findById(tag.getBuild().getId());
         if (build == null) {
-            return null;
+            throw new ResourceNotFoundException("Build not found");
         }
         // обновляем теги у юзера и самого юзера
         user.addSurvivorBuildTag(tag);
@@ -67,13 +68,13 @@ public class SurvivorBuildTagService extends BaseService<SurvivorBuildTag, Long>
     public void removeSurvivorBuildTag(SurvivorBuildTag tag) {
         SurvivorBuildTag managedTag = repository.findById(tag.getId());
         if (managedTag == null) {
-            throw new RuntimeException("SurvivorBuildTag not found");
+            throw new ResourceNotFoundException("Tag not found");
         }
         if (managedTag.getUser().getId() != tag.getUser().getId()) {
-            throw new RuntimeException("SurvivorBuildTag user id mismatch");
+            throw new AccessDeniedException("Only the author can remove this tag");
         }
-        tag.getUser().removeSurvivorBuildTag(tag);
-        tag.getBuild().removeSurvivorBuildTag(tag);
+        managedTag.getUser().removeSurvivorBuildTag(managedTag);
+        managedTag.getBuild().removeSurvivorBuildTag(managedTag);
         repository.delete(managedTag.getId());
     }
 }

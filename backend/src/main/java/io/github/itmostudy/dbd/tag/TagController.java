@@ -3,15 +3,14 @@ package io.github.itmostudy.dbd.tag;
 import io.github.itmostudy.dbd.auth.UserPrincipal;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
+import io.github.itmostudy.dbd.common.exception.InvalidInputException;
 import io.github.itmostudy.dbd.common.response.ApiResponse;
-import io.github.itmostudy.dbd.common.response.ApiResponseStatus;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 
 import java.util.ArrayList;
@@ -29,7 +28,7 @@ public class TagController {
     @GET
     @Path("/build/killer")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getKillerBuildTagByBuild(
+    public ApiResponse getKillerBuildTagByBuild(
             @DefaultValue("-1") @QueryParam("build") long buildId,
             @DefaultValue("false") @QueryParam("all") boolean all,
             @Context SecurityContext securityContext
@@ -56,25 +55,25 @@ public class TagController {
             System.out.println("all");
             tags = killerBuildTagService.findAll();
         } else {
-            return Response.status(Response.Status.BAD_REQUEST).build();
+            throw new InvalidInputException("Cannot combine all=true with a build ID");
         }
 
-        if (tags == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
         List<KillerBuildTagDto> tagDtos = new ArrayList<>();
         for (KillerBuildTag tag : tags) {
             KillerBuildTagDto tagDto = KillerBuildTagDto.fromEntity(tag);
             tagDtos.add(tagDto);
         }
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", tagDtos)).build();
+        return ApiResponse.success(tagDtos);
     }
 
     @POST
     @Path("/build/killer")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addKillerBuildTag(KillerBuildTagDto dto, @Context SecurityContext securityContext) {
+    public ApiResponse addKillerBuildTag(KillerBuildTagDto dto, @Context SecurityContext securityContext) {
+        if (dto == null || dto.getBuild() == null || dto.getBuild().getId() == null || dto.getTag() == null) {
+            throw new InvalidInputException("Build ID and tag are required");
+        }
         KillerBuildTag tag = new KillerBuildTag();
 
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
@@ -89,14 +88,14 @@ public class TagController {
         tag.setUser(user);
 
         killerBuildTagService.addKillerBuildTag(tag);
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
+        return ApiResponse.success();
     }
 
     @DELETE
     @Path("/build/killer/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response removeKillerBuildTag(@PathParam("id") long id, @Context SecurityContext securityContext) {
+    public ApiResponse removeKillerBuildTag(@PathParam("id") long id, @Context SecurityContext securityContext) {
         KillerBuildTag tag = new KillerBuildTag();
 
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
@@ -107,13 +106,13 @@ public class TagController {
         tag.setId(id);
 
         killerBuildTagService.removeKillerBuildTag(tag);
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
+        return ApiResponse.success();
     }
 
     @GET
     @Path("/build/survivor")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getSurvivorBuildTagByBuild(
+    public ApiResponse getSurvivorBuildTagByBuild(
             @DefaultValue("-1") @QueryParam("build") long buildId,
             @DefaultValue("false") @QueryParam("all") boolean all,
             @Context SecurityContext securityContext
@@ -140,25 +139,25 @@ public class TagController {
             System.out.println("all");
             tags = survivorBuildTagService.findAll();
         } else {
-            return Response.status(Response.Status.BAD_REQUEST).build();
+            throw new InvalidInputException("Cannot combine all=true with a build ID");
         }
 
-        if (tags == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
         List<SurvivorBuildTagDto> tagDtos = new ArrayList<>();
         for (SurvivorBuildTag tag : tags) {
             SurvivorBuildTagDto tagDto = SurvivorBuildTagDto.fromEntity(tag);
             tagDtos.add(tagDto);
         }
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", tagDtos)).build();
+        return ApiResponse.success(tagDtos);
     }
 
     @POST
     @Path("/build/survivor")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addSurvivorBuildTag(SurvivorBuildTagDto dto, @Context SecurityContext securityContext) {
+    public ApiResponse addSurvivorBuildTag(SurvivorBuildTagDto dto, @Context SecurityContext securityContext) {
+        if (dto == null || dto.getBuild() == null || dto.getBuild().getId() == null || dto.getTag() == null) {
+            throw new InvalidInputException("Build ID and tag are required");
+        }
         SurvivorBuildTag tag = new SurvivorBuildTag();
 
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
@@ -173,14 +172,14 @@ public class TagController {
         tag.setUser(user);
 
         survivorBuildTagService.addSurvivorBuildTag(tag);
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
+        return ApiResponse.success();
     }
 
     @DELETE
     @Path("/build/survivor/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response removeSurvivorBuildTag(@PathParam("id") long id, @Context SecurityContext securityContext) {
+    public ApiResponse removeSurvivorBuildTag(@PathParam("id") long id, @Context SecurityContext securityContext) {
         SurvivorBuildTag tag = new SurvivorBuildTag();
 
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
@@ -191,6 +190,6 @@ public class TagController {
         tag.setId(id);
 
         survivorBuildTagService.removeSurvivorBuildTag(tag);
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
+        return ApiResponse.success();
     }
 }

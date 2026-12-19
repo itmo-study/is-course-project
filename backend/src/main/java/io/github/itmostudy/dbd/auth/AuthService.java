@@ -1,5 +1,7 @@
 package io.github.itmostudy.dbd.auth;
 
+import io.github.itmostudy.dbd.common.exception.AuthenticationException;
+import io.github.itmostudy.dbd.common.exception.ResourceConflictException;
 import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRole;
 import jakarta.annotation.PostConstruct;
@@ -30,6 +32,15 @@ public class AuthService {
     }
 
     @Transactional
+    public User authenticate(AuthRequest request) {
+        User user = getUserByName(request.getName());
+        if (user == null || !BCrypt.checkpw(request.getPassword(), user.getPassword())) {
+            throw new AuthenticationException("Invalid username or password");
+        }
+        return user;
+    }
+
+    @Transactional
     public String createUser(User user) {
         // TODO: отсутствует проверочка
 /*        User mUser = getUserByName(user.getUsername());
@@ -41,6 +52,10 @@ public class AuthService {
             return "User already exists";
         }*/
 
+        if (getUserByName(user.getUsername()) != null) {
+            throw new ResourceConflictException("User already exists");
+        }
+
         // если нет роли админа, то создаем пользователя
         if (!user.getRoles().contains(UserRole.ROLE_ADMIN)) {
             user.setPassword(BCrypt.hashpw(user.getPassword(), BCrypt.gensalt()));
@@ -49,7 +64,10 @@ public class AuthService {
         }
 
         // если роль админа есть и админы в системе существуют, создаем заявку
-        if (this.getAdminsList() != null && !this.getAdminsList().isEmpty()) {
+        if (!getAdminsList().isEmpty()) {
+            if (getAdminRegistrationRequestByName(user.getUsername()) != null) {
+                throw new ResourceConflictException("Admin registration already requested");
+            }
             em.persist(new AdminRegistrationRequest(
                     user.getUsername(),
                     BCrypt.hashpw(user.getPassword(), BCrypt.gensalt())
@@ -105,7 +123,7 @@ public class AuthService {
         user.setUsername(authRequest.getName());
         user.setPassword(authRequest.getPassword());
         user.setRoles(
-                new HashSet<UserRole>(Arrays.asList(authRequest.getIsAdmin().equals("true") ?
+                new HashSet<UserRole>(Arrays.asList("true".equals(authRequest.getIsAdmin()) ?
                     new UserRole[]{UserRole.ROLE_ADMIN, UserRole.ROLE_USER} :
                     new UserRole[]{UserRole.ROLE_USER})));
         return user;

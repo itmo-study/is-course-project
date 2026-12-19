@@ -2,6 +2,7 @@ package io.github.itmostudy.dbd.match;
 
 import io.github.itmostudy.dbd.build.SurvivorBuildRepository;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
+import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
 import io.github.itmostudy.dbd.common.persistence.BaseService;
 import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRepository;
@@ -30,7 +31,7 @@ public class SurvivorMatchService extends BaseService<SurvivorMatch, Long> {
         // получаем managed
         User user = userRepository.findById(match.getUser().getId());
         if (user == null) {
-            return null;
+            throw new ResourceNotFoundException("User not found");
         }
         // получаем managed
         SurvivorBuild build = buildRepository.create(match.getBuild());
@@ -47,7 +48,7 @@ public class SurvivorMatchService extends BaseService<SurvivorMatch, Long> {
     public List<SurvivorMatch> getSurvivorMatches(User user) {
         User managedUser = userRepository.findById(user.getId());
         if (managedUser == null) {
-            return null;
+            throw new ResourceNotFoundException("User not found");
         }
         return managedUser.getSurvivorMatches();
     }

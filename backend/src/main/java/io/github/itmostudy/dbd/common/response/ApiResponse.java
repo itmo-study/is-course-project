@@ -1,26 +1,29 @@
 package io.github.itmostudy.dbd.common.response;
 
-import jakarta.json.bind.Jsonb;
-import jakarta.json.bind.JsonbBuilder;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter @Setter
-@AllArgsConstructor
-@NoArgsConstructor
+@Getter
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class ApiResponse {
-    private ApiResponseStatus status;
-    private String details;
-    private Object data;
+    private final ApiResponseStatus status;
+    private final String details;
+    private final Object data;
 
-    public String toJson() {
-        try (Jsonb jsonb = JsonbBuilder.create()) {
-            return jsonb.toJson(this);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "{}";
-        }
+    public static ApiResponse success() {
+        return success(null);
+    }
+
+    public static ApiResponse success(Object data) {
+        return success("", data);
+    }
+
+    public static ApiResponse success(String details, Object data) {
+        return new ApiResponse(ApiResponseStatus.SUCCESS, details, data);
+    }
+
+    public static ApiResponse error(String details) {
+        return new ApiResponse(ApiResponseStatus.ERROR, details, null);
     }
 }

@@ -6,14 +6,14 @@ import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.catalog.perk.KillerPerkDto;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkDto;
 import io.github.itmostudy.dbd.common.response.ApiResponse;
-import io.github.itmostudy.dbd.common.response.ApiResponseStatus;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 
 import java.util.List;
@@ -32,7 +32,7 @@ public class MatchController {
     @Path("/killer")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addKillerMatch(KillerMatchDto dto, @Context SecurityContext securityContext) {
+    public ApiResponse addKillerMatch(@NotNull @Valid KillerMatchDto dto, @Context SecurityContext securityContext) {
         KillerMatch match = new KillerMatch();
 
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
@@ -47,13 +47,13 @@ public class MatchController {
         match.setUser(user);
 
         killerMatchService.addKillerMatch(match);
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
+        return ApiResponse.success();
     }
 
     @GET
     @Path("/killer")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getAllKillerMatchByUser(@Context SecurityContext securityContext) {
+    public ApiResponse getAllKillerMatchByUser(@Context SecurityContext securityContext) {
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
         User user = new User();
         user.setId(userPrincipal.getUserId());
@@ -63,14 +63,14 @@ public class MatchController {
                 .stream()
                 .map(KillerMatchDto::fromEntity)
                 .collect(Collectors.toList());
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", dtos)).build();
+        return ApiResponse.success(dtos);
     }
 
     @POST
     @Path("/survivor")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addSurvivorMatch(SurvivorMatchDto dto, @Context SecurityContext securityContext) {
+    public ApiResponse addSurvivorMatch(@NotNull @Valid SurvivorMatchDto dto, @Context SecurityContext securityContext) {
         SurvivorMatch match = new SurvivorMatch();
 
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
@@ -85,13 +85,13 @@ public class MatchController {
         match.setUser(user);
 
         survivorMatchService.addSurvivorMatch(match);
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", null)).build();
+        return ApiResponse.success();
     }
 
     @GET
     @Path("/survivor")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getAllSurvivorMatchByUser(@Context SecurityContext securityContext) {
+    public ApiResponse getAllSurvivorMatchByUser(@Context SecurityContext securityContext) {
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
         User user = new User();
         user.setId(userPrincipal.getUserId());
@@ -101,6 +101,6 @@ public class MatchController {
                 .stream()
                 .map(SurvivorMatchDto::fromEntity)
                 .collect(Collectors.toList());
-        return Response.ok(new ApiResponse(ApiResponseStatus.SUCCESS, "", dtos)).build();
+        return ApiResponse.success(dtos);
     }
 }

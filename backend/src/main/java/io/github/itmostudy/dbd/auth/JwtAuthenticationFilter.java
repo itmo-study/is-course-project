@@ -2,15 +2,15 @@ package io.github.itmostudy.dbd.auth;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
-import io.github.itmostudy.dbd.common.response.ApiResponse;
-import io.github.itmostudy.dbd.common.response.ApiResponseStatus;
+import io.github.itmostudy.dbd.common.exception.AccessDeniedException;
+import io.github.itmostudy.dbd.common.exception.AuthenticationException;
 import io.github.itmostudy.dbd.user.UserRole;
 import jakarta.annotation.Priority;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
 import jakarta.ws.rs.core.HttpHeaders;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.ext.Provider;
 
@@ -47,12 +47,7 @@ public class JwtAuthenticationFilter implements ContainerRequestFilter {
             // проверяем, есть ли токен в заголовке и начинается ли он с "Bearer"
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 System.out.println("Request denied");
-                requestContext.abortWith(
-                        Response.status(Response.Status.UNAUTHORIZED)
-                                .entity(new ApiResponse(ApiResponseStatus.ERROR, "Authorization token is missing or malformed", null))
-                                .build()
-                );
-                return;
+                throw new AuthenticationException("Authorization token is missing or malformed");
             }
 
             // извлекаем сам токен (без "Bearer " префикса)
@@ -70,6 +65,9 @@ public class JwtAuthenticationFilter implements ContainerRequestFilter {
                 String username = decodedJWT.getSubject();
 
                 Long userId = decodedJWT.getClaim("id").asLong();
+                if (userId == null || username == null) {
+                    throw new AuthenticationException("Invalid or expired token");
+                }
 
                 // извлечение ролей
                 List<UserRole> roles = parseRolesFromJwt(decodedJWT.getClaim("roles").asString());
@@ -99,21 +97,10 @@ public class JwtAuthenticationFilter implements ContainerRequestFilter {
 
                 if (path.matches("^/build/(survivor|killer)/([\\w-]+)/approve$") && !requestContext.getSecurityContext().isUserInRole(UserRole.ROLE_ADMIN.toString())) {
                     System.out.println("Request denied. User does not have admin privilege");
-                    requestContext.abortWith(
-                            Response.status(Response.Status.UNAUTHORIZED)
-                                    .entity(new ApiResponse(ApiResponseStatus.ERROR, "User does not have admin privilege", null))
-                                    .build()
-                    );
+                    throw new AccessDeniedException("User does not have admin privilege");
                 }
-            } catch (Exception e) {
-                System.out.println(e.getMessage());
-                System.out.println("Invalid token");
-
-                requestContext.abortWith(
-                        Response.status(Response.Status.UNAUTHORIZED)
-                                .entity(new ApiResponse(ApiResponseStatus.ERROR, "Invalid or expired token", null))
-                                .build()
-                );
+            } catch (JWTVerificationException | IllegalArgumentException e) {
+                throw new AuthenticationException("Invalid or expired token");
             }
         } else {
             System.out.println("Token does not have to be verified");

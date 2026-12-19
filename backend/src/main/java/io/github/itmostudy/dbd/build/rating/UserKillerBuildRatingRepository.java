@@ -19,11 +19,7 @@ public class UserKillerBuildRatingRepository extends BaseRepository<UserKillerBu
         String jpql = "SELECT ur FROM UserKillerBuildRating ur WHERE ur.user = :user";
         TypedQuery<UserKillerBuildRating> query = getEm().createQuery(jpql, UserKillerBuildRating.class);
         query.setParameter("user", user);
-        try {
-            return query.getResultList();
-        } catch (NoResultException e) {
-            return null;
-        }
+        return query.getResultList();
     }
 
     public UserKillerBuildRating findByUserAndBuild(User user, KillerBuild build) {

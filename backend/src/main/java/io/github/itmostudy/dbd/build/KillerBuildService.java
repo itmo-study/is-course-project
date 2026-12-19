@@ -3,16 +3,14 @@ package io.github.itmostudy.dbd.build;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.rating.UserKillerBuildRating;
 import io.github.itmostudy.dbd.build.rating.UserKillerBuildRatingRepository;
+import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
 import io.github.itmostudy.dbd.common.persistence.BaseService;
 import io.github.itmostudy.dbd.startup.PerkCache;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.TransactionAttribute;
-import jakarta.persistence.Query;
-import org.hibernate.Hibernate;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,7 +41,7 @@ public class KillerBuildService extends BaseService<KillerBuild, Long> {
     public KillerBuild approveKillerBuild(long buildId, boolean approved) {
         KillerBuild build = repository.findById(buildId);
         if (build == null) {
-            throw new RuntimeException();
+            throw new ResourceNotFoundException("Build not found");
         }
         build.setApprovedByAdmin(approved);
         return repository.update(build);
@@ -61,6 +59,9 @@ public class KillerBuildService extends BaseService<KillerBuild, Long> {
 
     @TransactionAttribute
     public void updateKillerBuildRating(User user, KillerBuild build, int rating) {
+        if (repository.findById(build.getId()) == null) {
+            throw new ResourceNotFoundException("Build not found");
+        }
         UserKillerBuildRating userKillerBuildRating = ratingRepository.findByUserAndBuild(user, build);
         if (userKillerBuildRating == null) {
             userKillerBuildRating = new UserKillerBuildRating();
@@ -76,18 +77,18 @@ public class KillerBuildService extends BaseService<KillerBuild, Long> {
     // 1. Случайный билд из лучших по rating (топ-10)
     public KillerBuild findRandomTopRatedBuild() {
         Optional<KillerBuild> build = repository.findRandomTopRatedBuild();
-        return build.orElseThrow(() -> new RuntimeException("No top-rated builds found"));
+        return build.orElseThrow(() -> new ResourceNotFoundException("No top-rated builds found"));
     }
 
     // 2. Случайный билд из самых популярных по usageCount (топ-10)
     public KillerBuild findRandomMostPopularBuild() {
         Optional<KillerBuild> build = repository.findRandomMostPopularBuild();
-        return build.orElseThrow(() -> new RuntimeException("No popular builds found"));
+        return build.orElseThrow(() -> new ResourceNotFoundException("No popular builds found"));
     }
 
     // 3. Случайный билд с approvedByAdmin == true
     public KillerBuild findRandomApprovedBuild() {
         Optional<KillerBuild> build = repository.findRandomApprovedBuild();
-        return build.orElseThrow(() -> new RuntimeException("No approved builds found"));
+        return build.orElseThrow(() -> new ResourceNotFoundException("No approved builds found"));
     }
 }
