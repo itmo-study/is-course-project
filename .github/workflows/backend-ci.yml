@@ -5,11 +5,17 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'compose.yaml'
+      - 'compose.it.yaml'
+      - '.env.example'
       - '.github/workflows/backend-ci.yml'
   push:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'compose.yaml'
+      - 'compose.it.yaml'
+      - '.env.example'
       - '.github/workflows/backend-ci.yml'
   workflow_dispatch:
 
@@ -35,6 +41,9 @@ jobs:
             goal: checkstyle:check
           - name: Build & SpotBugs
             goal: spotbugs:check
+          - name: Integration Tests
+            integration: true
+            goal: -Pintegration test-compile failsafe:integration-test failsafe:verify
     defaults:
       run:
         working-directory: backend
@@ -54,5 +63,15 @@ jobs:
         if: matrix.goal == 'spotbugs:check'
         run: sh ./mvnw -B -ntp package
 
+      - name: Start integration environment
+        if: matrix.integration
+        working-directory: .
+        run: docker compose --env-file .env.example -f compose.yaml -f compose.it.yaml up --build --wait --force-recreate db flyway wildfly
+
       - name: Run ${{ matrix.goal }}
         run: sh ./mvnw -B -ntp ${{ matrix.goal }}
+
+      - name: Show integration logs
+        if: failure() && matrix.integration
+        working-directory: .
+        run: docker compose --env-file .env.example -f compose.yaml -f compose.it.yaml logs --no-color --tail=100 db flyway wildfly
