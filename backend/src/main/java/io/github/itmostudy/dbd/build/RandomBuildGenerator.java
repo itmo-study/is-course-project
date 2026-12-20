@@ -14,7 +14,9 @@ public class RandomBuildGenerator {
 
     // TODO: уж либо перки не передавать, либо совсем общий метод делать
     public KillerBuild generateRandomKillerBuild(List<KillerPerk> perks) {
-        if (perks.size() < 4) throw new IllegalStateException("Вероятно, произошла ошибка в инициализации перков.");
+        if (perks.size() < 4) {
+            throw new IllegalStateException("Вероятно, произошла ошибка в инициализации перков.");
+        }
 
         // TODO: перемешивается список из глобального состояния, но нам порядок и не важен
         Collections.shuffle(perks);
@@ -29,7 +31,9 @@ public class RandomBuildGenerator {
     }
 
     public SurvivorBuild generateRandomSurvivorBuild(List<SurvivorPerk> perks) {
-        if (perks.size() < 4) throw new IllegalStateException("Вероятно, произошла ошибка в инициализации перков.");
+        if (perks.size() < 4) {
+            throw new IllegalStateException("Вероятно, произошла ошибка в инициализации перков.");
+        }
 
         // перемешивается список из глобального состояния, но нам порядок и не важен
         Collections.shuffle(perks);
