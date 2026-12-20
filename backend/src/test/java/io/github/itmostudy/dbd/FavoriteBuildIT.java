@@ -1,6 +1,7 @@
 package io.github.itmostudy.dbd;
 
 import static io.github.itmostudy.dbd.ApiClient.api;
+import static io.github.itmostudy.dbd.ApiClient.buildIds;
 import static io.github.itmostudy.dbd.ApiClient.registerAndSignIn;
 import static io.restassured.http.Method.DELETE;
 import static io.restassured.http.Method.POST;
@@ -43,7 +44,9 @@ class FavoriteBuildIT {
 
         // Читаем сохранённый билд и проверяем сторону каждого перка.
         favorites(userToken, side)
-                .body("data.id", contains(buildId)) // в списке id билдов проверяем точное количество, значение и порядок
+                .body(
+                        "data.id",
+                        contains(buildId)) // в списке id билдов проверяем точное количество, значение и порядок
                 .body("data[0].perks", hasSize(4))
                 .body("data[0].perks", everyItem(hasKey(side + "Id")));
     }
@@ -152,19 +155,6 @@ class FavoriteBuildIT {
         // Токен нужен только для получения существующего ID.
         int buildId = buildIds(userToken, side).get(0);
         api().noContentType().request(method, BUILD, side, buildId).then().statusCode(401);
-    }
-
-    private List<Integer> buildIds(String token, String side) {
-        return api().auth()
-                .oauth2(token)
-                .get("/build/{side}", side)
-                .then()
-                .statusCode(200)
-                .body("status", equalTo("SUCCESS"))
-                .body("data", hasSize(greaterThan(0)))
-                .extract()
-                .jsonPath()
-                .getList("data.id", Integer.class);
     }
 
     private ValidatableResponse favorites(String token, String side) {
