@@ -1,11 +1,10 @@
 package io.github.itmostudy.dbd.auth;
 
 import io.github.itmostudy.dbd.user.UserRole;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-
 import java.security.Principal;
 import java.util.Set;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 @Getter
 @AllArgsConstructor

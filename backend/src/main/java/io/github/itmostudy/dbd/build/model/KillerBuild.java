@@ -8,12 +8,11 @@ import io.github.itmostudy.dbd.tag.KillerBuildTag;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
+import java.util.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.*;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -30,8 +29,7 @@ public class KillerBuild extends TimestampedEntity implements Build {
     @JoinTable(
             name = "killer_build_perks",
             joinColumns = @JoinColumn(name = "build_id"),
-            inverseJoinColumns = @JoinColumn(name = "perk_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "perk_id"))
     @Size(min = 4, max = 4, message = "KillerBuild must have exactly 4 perks")
     private List<KillerPerk> perks = new ArrayList<>();
 

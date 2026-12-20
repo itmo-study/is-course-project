@@ -15,8 +15,10 @@ import lombok.Setter;
 public class SurvivorBuildTagDto {
     private Long id;
     private SurvivorBuildDto build;
+
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private UserDto user;
+
     private String tag;
     private String createdAt;
     private String updatedAt;
@@ -30,13 +32,7 @@ public class SurvivorBuildTagDto {
         UserDto userDto = tag.getUser() != null ? UserDto.fromEntity(tag.getUser()) : null;
 
         return new SurvivorBuildTagDto(
-                tag.getId(),
-                buildDto,
-                userDto,
-                tag.getTag(),
-                tag.getCreatedAt(),
-                tag.getUpdatedAt()
-        );
+                tag.getId(), buildDto, userDto, tag.getTag(), tag.getCreatedAt(), tag.getUpdatedAt());
     }
 
     public SurvivorBuildTag toEntity() {

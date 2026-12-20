@@ -12,7 +12,6 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +31,7 @@ public class FavoriteBuildController {
 
         List<SurvivorBuild> builds = favoriteBuildService.getFavoriteSurvivorBuilds(userPrincipal.getUserId());
         List<SurvivorBuildDto> dtos = new ArrayList<>();
-        for(SurvivorBuild build : builds) {
+        for (SurvivorBuild build : builds) {
             dtos.add(SurvivorBuildDto.fromEntity(build));
         }
         return ApiResponse.success(dtos);
@@ -41,9 +40,7 @@ public class FavoriteBuildController {
     @POST
     @Path("/build/survivor/{buildId}")
     public ApiResponse addSurvivorBuildToFavorites(
-            @PathParam("buildId") Long buildId,
-            @Context SecurityContext securityContext
-    ) {
+            @PathParam("buildId") Long buildId, @Context SecurityContext securityContext) {
         // пока не работает корректно
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
@@ -54,9 +51,7 @@ public class FavoriteBuildController {
     @DELETE
     @Path("/build/survivor/{buildId}")
     public ApiResponse removeSurvivorBuildFromFavorites(
-            @PathParam("buildId") Long buildId,
-            @Context SecurityContext securityContext
-    ) {
+            @PathParam("buildId") Long buildId, @Context SecurityContext securityContext) {
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
         favoriteBuildService.removeSurvivorBuildFromFavorites(userPrincipal.getUserId(), buildId);
@@ -71,7 +66,7 @@ public class FavoriteBuildController {
 
         List<KillerBuild> builds = favoriteBuildService.getFavoriteKillerBuilds(userPrincipal.getUserId());
         List<KillerBuildDto> dtos = new ArrayList<>();
-        for(KillerBuild build : builds) {
+        for (KillerBuild build : builds) {
             dtos.add(KillerBuildDto.fromEntity(build));
         }
         return ApiResponse.success(dtos);
@@ -80,9 +75,7 @@ public class FavoriteBuildController {
     @POST
     @Path("/build/killer/{buildId}")
     public ApiResponse addKillerBuildToFavorites(
-            @PathParam("buildId") Long buildId,
-            @Context SecurityContext securityContext
-    ) {
+            @PathParam("buildId") Long buildId, @Context SecurityContext securityContext) {
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
         favoriteBuildService.addKillerBuildToFavorites(userPrincipal.getUserId(), buildId);
@@ -92,9 +85,7 @@ public class FavoriteBuildController {
     @DELETE
     @Path("/build/killer/{buildId}")
     public ApiResponse removeKillerBuildFromFavorites(
-            @PathParam("buildId") Long buildId,
-            @Context SecurityContext securityContext
-    ) {
+            @PathParam("buildId") Long buildId, @Context SecurityContext securityContext) {
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
 
         favoriteBuildService.removeKillerBuildFromFavorites(userPrincipal.getUserId(), buildId);

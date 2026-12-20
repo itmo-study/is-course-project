@@ -22,6 +22,7 @@ public class ApiErrorResponseFilter implements ContainerResponseFilter {
         Response.Status status = Response.Status.fromStatusCode(response.getStatus());
         String details = status == null ? "Request failed" : status.getReasonPhrase();
         response.getHeaders().remove(HttpHeaders.CONTENT_LENGTH);
-        response.setEntity(ApiResponse.error(details), response.getEntityAnnotations(), MediaType.APPLICATION_JSON_TYPE);
+        response.setEntity(
+                ApiResponse.error(details), response.getEntityAnnotations(), MediaType.APPLICATION_JSON_TYPE);
     }
 }

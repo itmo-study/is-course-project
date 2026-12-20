@@ -12,7 +12,6 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,8 +30,7 @@ public class TagController {
     public ApiResponse getKillerBuildTagByBuild(
             @DefaultValue("-1") @QueryParam("build") long buildId,
             @DefaultValue("false") @QueryParam("all") boolean all,
-            @Context SecurityContext securityContext
-    ) {
+            @Context SecurityContext securityContext) {
         List<KillerBuildTag> tags;
 
         System.out.println("build: " + buildId + ", all: " + all);
@@ -115,8 +113,7 @@ public class TagController {
     public ApiResponse getSurvivorBuildTagByBuild(
             @DefaultValue("-1") @QueryParam("build") long buildId,
             @DefaultValue("false") @QueryParam("all") boolean all,
-            @Context SecurityContext securityContext
-    ) {
+            @Context SecurityContext securityContext) {
         List<SurvivorBuildTag> tags;
 
         System.out.println("build: " + buildId + ", all: " + all);

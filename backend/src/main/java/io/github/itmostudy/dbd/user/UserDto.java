@@ -2,16 +2,15 @@ package io.github.itmostudy.dbd.user;
 
 import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
 import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
@@ -46,8 +45,7 @@ public class UserDto {
                 survivorBuildDtos,
                 killerBuildDtos,
                 user.getCreatedAt(),
-                user.getUpdatedAt()
-        );
+                user.getUpdatedAt());
     }
 
     public User toEntity() {
@@ -58,20 +56,16 @@ public class UserDto {
         user.setPassword(this.password);
         user.setRoles(this.roles);
         if (this.favoriteSurvivorBuilds != null) {
-            user.setFavoriteSurvivorBuilds(
-                    this.favoriteSurvivorBuilds.stream()
-                            .map(SurvivorBuildDto::toEntity)
-                            .collect(Collectors.toList())
-            );
+            user.setFavoriteSurvivorBuilds(this.favoriteSurvivorBuilds.stream()
+                    .map(SurvivorBuildDto::toEntity)
+                    .collect(Collectors.toList()));
         } else {
             user.setFavoriteSurvivorBuilds(new ArrayList<>());
         }
         if (this.favoriteKillerBuilds != null) {
-            user.setFavoriteKillerBuilds(
-                    this.favoriteKillerBuilds.stream()
-                            .map(KillerBuildDto::toEntity)
-                            .collect(Collectors.toList())
-            );
+            user.setFavoriteKillerBuilds(this.favoriteKillerBuilds.stream()
+                    .map(KillerBuildDto::toEntity)
+                    .collect(Collectors.toList()));
         } else {
             user.setFavoriteKillerBuilds(new ArrayList<>());
         }

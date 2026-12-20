@@ -5,13 +5,12 @@ import io.github.itmostudy.dbd.catalog.perk.KillerPerkDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -19,9 +18,11 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class KillerBuildDto {
     private Long id;
+
     @NotNull
     @Size(min = 4, max = 4)
     private List<@NotNull @Valid KillerPerkDto> perks;
+
     private long usageCount = 1;
     private double rating = 10;
     private boolean approvedByAdmin;
@@ -29,13 +30,10 @@ public class KillerBuildDto {
     public static KillerBuildDto fromEntity(KillerBuild build) {
         return new KillerBuildDto(
                 build.getId(),
-                build.getPerks().stream()
-                        .map(KillerPerkDto::fromEntity)
-                        .collect(Collectors.toList()),
+                build.getPerks().stream().map(KillerPerkDto::fromEntity).collect(Collectors.toList()),
                 build.getUsageCount(),
                 build.getRating(),
-                build.isApprovedByAdmin()
-        );
+                build.isApprovedByAdmin());
     }
 
     public KillerBuild toEntity() {
@@ -45,4 +43,3 @@ public class KillerBuildDto {
         return build;
     }
 }
-

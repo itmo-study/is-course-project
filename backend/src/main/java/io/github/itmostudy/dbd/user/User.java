@@ -10,15 +10,14 @@ import io.github.itmostudy.dbd.match.SurvivorMatch;
 import io.github.itmostudy.dbd.tag.KillerBuildTag;
 import io.github.itmostudy.dbd.tag.SurvivorBuildTag;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -49,16 +48,14 @@ public class User extends TimestampedEntity {
     @JoinTable(
             name = "user_favorite_survivor_build",
             joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "survivor_build_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "survivor_build_id"))
     List<SurvivorBuild> favoriteSurvivorBuilds = new ArrayList<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "user_favorite_killer_build",
             joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "killer_build_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "killer_build_id"))
     List<KillerBuild> favoriteKillerBuilds = new ArrayList<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)

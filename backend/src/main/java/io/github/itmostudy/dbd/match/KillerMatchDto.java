@@ -16,11 +16,14 @@ import lombok.Setter;
 @AllArgsConstructor
 public class KillerMatchDto {
     private Long id;
+
     @NotNull
     @Valid
     private KillerBuildDto build;
+
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private UserDto user;
+
     private boolean won;
     private String createdAt;
     private String updatedAt;
@@ -34,13 +37,7 @@ public class KillerMatchDto {
         UserDto userDto = match.getUser() != null ? UserDto.fromEntity(match.getUser()) : null;
 
         return new KillerMatchDto(
-                match.getId(),
-                buildDto,
-                userDto,
-                match.isWon(),
-                match.getCreatedAt(),
-                match.getUpdatedAt()
-        );
+                match.getId(), buildDto, userDto, match.isWon(), match.getCreatedAt(), match.getUpdatedAt());
     }
 
     public KillerMatch toEntity() {

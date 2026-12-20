@@ -13,6 +13,7 @@ import lombok.Setter;
 public class KillerPerkDto {
     @NotNull
     private Long id;
+
     private String name;
     private String description;
     private Long killerId; // Только ID для избежания цикла
@@ -22,8 +23,7 @@ public class KillerPerkDto {
                 perk.getId(),
                 perk.getName(),
                 perk.getDescription(),
-                perk.getKiller() != null ? perk.getKiller().getId() : null
-        );
+                perk.getKiller() != null ? perk.getKiller().getId() : null);
     }
 
     public KillerPerk toEntity() {

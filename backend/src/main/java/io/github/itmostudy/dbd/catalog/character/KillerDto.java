@@ -1,13 +1,12 @@
 package io.github.itmostudy.dbd.catalog.character;
 
 import io.github.itmostudy.dbd.catalog.perk.KillerPerkDto;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -18,16 +17,14 @@ public class KillerDto {
     private String name;
     private String lore;
     private List<KillerPerkDto> perks; // Полные объекты KillerPerkDto
-    private List<KillerAddonDto> addons;    // Полные объекты KillerAddonDto (исправлено с addon)
-    private Long dlcId;               // Только ID для избежания цикла
+    private List<KillerAddonDto> addons; // Полные объекты KillerAddonDto (исправлено с addon)
+    private Long dlcId; // Только ID для избежания цикла
 
     public static KillerDto fromEntity(Killer killer) {
-        List<KillerPerkDto> perkDtos = killer.getPerks().stream()
-                .map(KillerPerkDto::fromEntity)
-                .collect(Collectors.toList());
-        List<KillerAddonDto> addonDtos = killer.getAddon().stream()
-                .map(KillerAddonDto::fromEntity)
-                .collect(Collectors.toList());
+        List<KillerPerkDto> perkDtos =
+                killer.getPerks().stream().map(KillerPerkDto::fromEntity).collect(Collectors.toList());
+        List<KillerAddonDto> addonDtos =
+                killer.getAddon().stream().map(KillerAddonDto::fromEntity).collect(Collectors.toList());
 
         return new KillerDto(
                 killer.getId(),
@@ -35,8 +32,7 @@ public class KillerDto {
                 killer.getLore(),
                 perkDtos,
                 addonDtos,
-                killer.getDlc() != null ? killer.getDlc().getId() : null
-        );
+                killer.getDlc() != null ? killer.getDlc().getId() : null);
     }
 
     public Killer toEntity() {

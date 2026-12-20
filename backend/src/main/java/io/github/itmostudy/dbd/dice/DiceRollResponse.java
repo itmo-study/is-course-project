@@ -15,7 +15,8 @@ public class DiceRollResponse {
     //      "result":19,
     //      "details":"19",
     //      "code":"",
-    //      "illustration":"<span style=\"color: gray;\"><\/span> <span class=\"dc_dice_a\"><\/span><span class=\"dc_dice_d\">D20<\/span>",
+    //      "illustration":"<span style=\"color: gray;\"><\/span> <span class=\"dc_dice_a\"><\/span><span
+    // class=\"dc_dice_d\">D20<\/span>",
     //      "timestamp":1743251383,
     //      "x":1743251383
     // }

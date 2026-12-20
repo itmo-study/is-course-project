@@ -9,7 +9,6 @@ import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRepository;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
-
 import java.util.List;
 
 @Stateless

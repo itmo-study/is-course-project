@@ -6,7 +6,6 @@ import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
-
 import java.util.List;
 
 @Stateless

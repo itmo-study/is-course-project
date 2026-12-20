@@ -8,12 +8,11 @@ import io.github.itmostudy.dbd.tag.SurvivorBuildTag;
 import io.github.itmostudy.dbd.user.User;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
+import java.util.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.*;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -30,8 +29,7 @@ public class SurvivorBuild extends TimestampedEntity implements Build {
     @JoinTable(
             name = "survivor_build_perks",
             joinColumns = @JoinColumn(name = "build_id"),
-            inverseJoinColumns = @JoinColumn(name = "perk_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "perk_id"))
     @Size(min = 4, max = 4, message = "SurvivorBuild must have exactly 4 perks")
     private List<SurvivorPerk> perks = new ArrayList<>();
 

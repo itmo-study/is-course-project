@@ -9,11 +9,10 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
-import org.mindrot.jbcrypt.BCrypt;
-
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import org.mindrot.jbcrypt.BCrypt;
 
 @ApplicationScoped
 public class AuthService {
@@ -35,7 +34,7 @@ public class AuthService {
     public String signUp(AuthRequest request) {
         String username = request.getName();
         // TODO: отсутствует проверочка
-/*        User mUser = getUserByName(user.getUsername());
+        /*        User mUser = getUserByName(user.getUsername());
         AdminRegistrationRequest mAdminRegistrationRequest = getAdminRegistrationRequestByName(user.getUsername());
 
         if (mUser != null || mAdminRegistrationRequest != null) {
@@ -76,23 +75,28 @@ public class AuthService {
     }
 
     private Optional<User> findUserByName(String name) {
-        return em.createQuery("SELECT u FROM User u WHERE u.username = :name", User.class)
+        return em
+                .createQuery("SELECT u FROM User u WHERE u.username = :name", User.class)
                 .setParameter("name", name)
                 .setMaxResults(1)
-                .getResultList().stream().findFirst();
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 
     private boolean hasAdminRegistrationRequest(String name) {
         return !em.createQuery("SELECT r.id FROM AdminRegistrationRequest r WHERE r.name = :name", Long.class)
                 .setParameter("name", name)
                 .setMaxResults(1)
-                .getResultList().isEmpty();
+                .getResultList()
+                .isEmpty();
     }
 
     private boolean hasAdmins() {
         return !em.createQuery("SELECT u.id FROM User u WHERE :role MEMBER OF u.roles", Long.class)
                 .setParameter("role", UserRole.ROLE_ADMIN)
                 .setMaxResults(1)
-                .getResultList().isEmpty();
+                .getResultList()
+                .isEmpty();
     }
 }

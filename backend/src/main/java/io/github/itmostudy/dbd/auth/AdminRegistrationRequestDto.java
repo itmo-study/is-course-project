@@ -1,7 +1,11 @@
 package io.github.itmostudy.dbd.auth;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Data
 @AllArgsConstructor
@@ -11,7 +15,7 @@ import lombok.*;
 public class AdminRegistrationRequestDto {
     @NotNull
     private long id;
+
     @NotNull
     private String name;
 }
-

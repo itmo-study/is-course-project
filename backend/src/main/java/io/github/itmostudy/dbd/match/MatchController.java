@@ -15,7 +15,6 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
-
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -40,7 +39,8 @@ public class MatchController {
         user.setId(userPrincipal.getUserId());
 
         KillerBuild build = new KillerBuild();
-        build.setPerks(dto.getBuild().getPerks().stream().map(KillerPerkDto::toEntity).collect(Collectors.toList()));
+        build.setPerks(
+                dto.getBuild().getPerks().stream().map(KillerPerkDto::toEntity).collect(Collectors.toList()));
 
         match.setWon(dto.isWon());
         match.setBuild(build);
@@ -59,10 +59,8 @@ public class MatchController {
         user.setId(userPrincipal.getUserId());
 
         List<KillerMatch> matches = killerMatchService.getKillerMatches(user);
-        List<KillerMatchDto> dtos = matches
-                .stream()
-                .map(KillerMatchDto::fromEntity)
-                .collect(Collectors.toList());
+        List<KillerMatchDto> dtos =
+                matches.stream().map(KillerMatchDto::fromEntity).collect(Collectors.toList());
         return ApiResponse.success(dtos);
     }
 
@@ -70,7 +68,8 @@ public class MatchController {
     @Path("/survivor")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public ApiResponse addSurvivorMatch(@NotNull @Valid SurvivorMatchDto dto, @Context SecurityContext securityContext) {
+    public ApiResponse addSurvivorMatch(
+            @NotNull @Valid SurvivorMatchDto dto, @Context SecurityContext securityContext) {
         SurvivorMatch match = new SurvivorMatch();
 
         UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
@@ -78,7 +77,9 @@ public class MatchController {
         user.setId(userPrincipal.getUserId());
 
         SurvivorBuild build = new SurvivorBuild();
-        build.setPerks(dto.getBuild().getPerks().stream().map(SurvivorPerkDto::toEntity).collect(Collectors.toList()));
+        build.setPerks(dto.getBuild().getPerks().stream()
+                .map(SurvivorPerkDto::toEntity)
+                .collect(Collectors.toList()));
 
         match.setWon(dto.isWon());
         match.setBuild(build);
@@ -97,10 +98,8 @@ public class MatchController {
         user.setId(userPrincipal.getUserId());
 
         List<SurvivorMatch> matches = survivorMatchService.getSurvivorMatches(user);
-        List<SurvivorMatchDto> dtos = matches
-                .stream()
-                .map(SurvivorMatchDto::fromEntity)
-                .collect(Collectors.toList());
+        List<SurvivorMatchDto> dtos =
+                matches.stream().map(SurvivorMatchDto::fromEntity).collect(Collectors.toList());
         return ApiResponse.success(dtos);
     }
 }

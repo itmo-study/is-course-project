@@ -1,9 +1,6 @@
 package io.github.itmostudy.dbd.common.persistence;
 
-import jakarta.ejb.EJB;
 import jakarta.ejb.TransactionAttribute;
-import jakarta.transaction.Transactional;
-
 import java.util.List;
 
 public abstract class BaseService<T, ID> {

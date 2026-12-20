@@ -4,11 +4,10 @@ import io.github.itmostudy.dbd.catalog.perk.KillerPerk;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerk;
 import jakarta.ejb.Singleton;
 import jakarta.ejb.Startup;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
 
 @Singleton
 @Startup

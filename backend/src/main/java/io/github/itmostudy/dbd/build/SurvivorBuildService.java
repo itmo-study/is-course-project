@@ -10,7 +10,6 @@ import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.TransactionAttribute;
-
 import java.util.List;
 import java.util.Optional;
 

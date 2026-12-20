@@ -5,7 +5,6 @@ import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.catalog.perk.KillerPerk;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerk;
 import jakarta.ejb.Stateless;
-
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -21,7 +20,7 @@ public class RandomBuildGenerator {
         Collections.shuffle(perks);
 
         KillerBuild build = new KillerBuild();
-        for(KillerPerk perk : perks.subList(0, 4)) {
+        for (KillerPerk perk : perks.subList(0, 4)) {
             build.getPerks().add(perk);
         }
 
@@ -36,7 +35,7 @@ public class RandomBuildGenerator {
         Collections.shuffle(perks);
 
         SurvivorBuild build = new SurvivorBuild();
-        for(SurvivorPerk perk : perks.subList(0, 4)) {
+        for (SurvivorPerk perk : perks.subList(0, 4)) {
             build.getPerks().add(perk);
         }
 

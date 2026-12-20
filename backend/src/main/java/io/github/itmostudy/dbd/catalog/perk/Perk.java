@@ -1,4 +1,3 @@
 package io.github.itmostudy.dbd.catalog.perk;
 
-public interface Perk {
-}
+public interface Perk {}

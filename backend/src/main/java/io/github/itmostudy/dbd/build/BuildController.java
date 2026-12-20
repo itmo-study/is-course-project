@@ -24,7 +24,6 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -89,9 +88,7 @@ public class BuildController {
     @Produces(MediaType.APPLICATION_JSON)
     public ApiResponse addSurvivorBuild(@NotNull @Valid SurvivorBuildDto dto) {
         SurvivorBuild build = new SurvivorBuild();
-        build.setPerks(dto.getPerks().stream()
-                .map(SurvivorPerkDto::toEntity)
-                .collect(Collectors.toList()));
+        build.setPerks(dto.getPerks().stream().map(SurvivorPerkDto::toEntity).collect(Collectors.toList()));
         build.getPerks().sort(Comparator.comparing(SurvivorPerk::getId));
         survivorBuildService.create(build);
         return ApiResponse.success();
@@ -113,9 +110,7 @@ public class BuildController {
     @Produces(MediaType.APPLICATION_JSON)
     public ApiResponse addKillerBuild(@NotNull @Valid KillerBuildDto dto) {
         KillerBuild build = new KillerBuild();
-        build.setPerks(dto.getPerks().stream()
-                        .map(KillerPerkDto::toEntity)
-                        .collect(Collectors.toList()));
+        build.setPerks(dto.getPerks().stream().map(KillerPerkDto::toEntity).collect(Collectors.toList()));
         build.getPerks().sort(Comparator.comparing(KillerPerk::getId));
         killerBuildService.create(build);
         return ApiResponse.success();
@@ -163,10 +158,7 @@ public class BuildController {
     @Path("/survivor/{id}/rating")
     @Produces(MediaType.APPLICATION_JSON)
     public ApiResponse updateSurvivorBuildRating(
-            @PathParam("id") long buildId,
-            @QueryParam("rating") int rating,
-            @Context SecurityContext securityContext
-    ) {
+            @PathParam("id") long buildId, @QueryParam("rating") int rating, @Context SecurityContext securityContext) {
         // TODO: попробовать через триггеры считать среднее, чтоб было за один запрос (пока некорректно работает)
         SurvivorBuild build = new SurvivorBuild();
         build.setId(buildId);
@@ -211,10 +203,7 @@ public class BuildController {
     @Path("/killer/{id}/rating")
     @Produces(MediaType.APPLICATION_JSON)
     public ApiResponse updateKillerBuildRating(
-            @PathParam("id") long buildId,
-            @QueryParam("rating") int rating,
-            @Context SecurityContext securityContext
-    ) {
+            @PathParam("id") long buildId, @QueryParam("rating") int rating, @Context SecurityContext securityContext) {
         // TODO: попробовать через триггеры считать среднее, чтоб было за один запрос (пока некорректно работает)
         KillerBuild build = new KillerBuild();
         build.setId(buildId);

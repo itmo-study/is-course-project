@@ -1,5 +1,7 @@
 package io.github.itmostudy.dbd.startup.demo;
 
+import static io.github.itmostudy.dbd.startup.demo.DemoUserGenerator.hashPassword;
+
 import io.github.itmostudy.dbd.build.KillerBuildRepository;
 import io.github.itmostudy.dbd.build.SurvivorBuildRepository;
 import io.github.itmostudy.dbd.build.model.Build;
@@ -20,15 +22,12 @@ import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static io.github.itmostudy.dbd.startup.demo.DemoUserGenerator.hashPassword;
 
 @Stateless
 public class DemoDataSeeder {
@@ -77,8 +76,8 @@ public class DemoDataSeeder {
         return users;
     }
 
-    private Map<String, Build> createBuilds(List<DemoData.Loadout> loadouts,
-                                            List<KillerPerk> killerPerks, List<SurvivorPerk> survivorPerks) {
+    private Map<String, Build> createBuilds(
+            List<DemoData.Loadout> loadouts, List<KillerPerk> killerPerks, List<SurvivorPerk> survivorPerks) {
         var killers = killerPerks.stream().collect(Collectors.toMap(KillerPerk::getId, Function.identity()));
         var survivors = survivorPerks.stream().collect(Collectors.toMap(SurvivorPerk::getId, Function.identity()));
         Map<String, Build> builds = new HashMap<>();

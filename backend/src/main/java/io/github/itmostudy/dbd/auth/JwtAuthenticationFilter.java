@@ -12,12 +12,11 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.ext.Provider;
-
 import java.security.Principal;
 
-@Provider  // аннотация, чтобы зарегистрировать фильтр как ресурс
+@Provider // аннотация, чтобы зарегистрировать фильтр как ресурс
 @ApplicationScoped
-@Priority(Priorities.AUTHENTICATION)  // фильтр с наибольшим приоритетом
+@Priority(Priorities.AUTHENTICATION) // фильтр с наибольшим приоритетом
 public class JwtAuthenticationFilter implements ContainerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 

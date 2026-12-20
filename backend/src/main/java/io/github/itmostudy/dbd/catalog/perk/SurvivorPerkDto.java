@@ -13,6 +13,7 @@ import lombok.Setter;
 public class SurvivorPerkDto {
     @NotNull
     private Long id;
+
     private String name;
     private String description;
     private Long survivorId; // Только ID для избежания цикла
@@ -22,8 +23,7 @@ public class SurvivorPerkDto {
                 perk.getId(),
                 perk.getName(),
                 perk.getDescription(),
-                perk.getSurvivor() != null ? perk.getSurvivor().getId() : null
-        );
+                perk.getSurvivor() != null ? perk.getSurvivor().getId() : null);
     }
 
     public SurvivorPerk toEntity() {

@@ -3,10 +3,9 @@ package io.github.itmostudy.dbd.common.persistence;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaQuery;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.util.List;
 
 @AllArgsConstructor
 public abstract class BaseRepository<T, ID> {

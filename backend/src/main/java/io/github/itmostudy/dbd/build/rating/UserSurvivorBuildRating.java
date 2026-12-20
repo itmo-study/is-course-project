@@ -2,7 +2,15 @@ package io.github.itmostudy.dbd.build.rating;
 
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.user.User;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,9 +23,7 @@ import lombok.Setter;
 @Entity
 @Table(
         name = "user_survivor_build_rating",
-        uniqueConstraints = @UniqueConstraint(
-                columnNames = {"user_id", "build_id"}
-        ))
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "build_id"}))
 public class UserSurvivorBuildRating {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

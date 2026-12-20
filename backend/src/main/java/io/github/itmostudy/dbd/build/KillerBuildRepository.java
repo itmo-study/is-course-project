@@ -6,7 +6,6 @@ import io.github.itmostudy.dbd.common.exception.InvalidInputException;
 import io.github.itmostudy.dbd.common.persistence.BaseRepository;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.TypedQuery;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -24,15 +23,12 @@ public class KillerBuildRepository extends BaseRepository<KillerBuild, Long> {
         }
 
         // сортировка (иначе ломается, такое правило)
-        List<Long> newPerkIds = entity.getPerks().stream()
-                .map(KillerPerk::getId)
-                .sorted()
-                .collect(Collectors.toList());
+        List<Long> newPerkIds =
+                entity.getPerks().stream().map(KillerPerk::getId).sorted().collect(Collectors.toList());
 
         List<KillerBuild> allBuilds = em.createQuery(
-                "SELECT kb FROM KillerBuild kb JOIN FETCH kb.perks p",
-                KillerBuild.class
-        ).getResultList();
+                        "SELECT kb FROM KillerBuild kb JOIN FETCH kb.perks p", KillerBuild.class)
+                .getResultList();
 
         KillerBuild existingBuild = allBuilds.stream()
                 .filter(kb -> {
@@ -60,33 +56,28 @@ public class KillerBuildRepository extends BaseRepository<KillerBuild, Long> {
     // 1. Случайный билд из лучших по rating (топ-10)
     public Optional<KillerBuild> findRandomTopRatedBuild() {
         TypedQuery<KillerBuild> query = em.createQuery(
-                "SELECT kb FROM KillerBuild kb " +
-                        "WHERE kb.rating IN (SELECT kb2.rating FROM KillerBuild kb2 WHERE kb2.rating > 0 ORDER BY kb2.rating DESC LIMIT 10) " +
-                        "ORDER BY RANDOM() LIMIT 1",
-                KillerBuild.class
-        );
+                "SELECT kb FROM KillerBuild kb "
+                        + "WHERE kb.rating IN (SELECT kb2.rating FROM KillerBuild kb2 WHERE kb2.rating > 0 ORDER BY kb2.rating DESC LIMIT 10) "
+                        + "ORDER BY RANDOM() LIMIT 1",
+                KillerBuild.class);
         return query.getResultList().stream().findFirst();
     }
 
     // 2. Случайный билд из самых популярных по usageCount (топ-10)
     public Optional<KillerBuild> findRandomMostPopularBuild() {
         TypedQuery<KillerBuild> query = em.createQuery(
-                "SELECT kb FROM KillerBuild kb " +
-                        "WHERE kb.usageCount IN (SELECT kb2.usageCount FROM KillerBuild kb2 WHERE kb2.usageCount > 1 ORDER BY kb2.usageCount DESC LIMIT 10) " +
-                        "ORDER BY RANDOM() LIMIT 1",
-                KillerBuild.class
-        );
+                "SELECT kb FROM KillerBuild kb "
+                        + "WHERE kb.usageCount IN (SELECT kb2.usageCount FROM KillerBuild kb2 WHERE kb2.usageCount > 1 ORDER BY kb2.usageCount DESC LIMIT 10) "
+                        + "ORDER BY RANDOM() LIMIT 1",
+                KillerBuild.class);
         return query.getResultList().stream().findFirst();
     }
 
     // 3. Случайный билд с approvedByAdmin == true
     public Optional<KillerBuild> findRandomApprovedBuild() {
         TypedQuery<KillerBuild> query = em.createQuery(
-                "SELECT kb FROM KillerBuild kb " +
-                        "WHERE kb.approvedByAdmin = true " +
-                        "ORDER BY RANDOM() LIMIT 1",
-                KillerBuild.class
-        );
+                "SELECT kb FROM KillerBuild kb " + "WHERE kb.approvedByAdmin = true " + "ORDER BY RANDOM() LIMIT 1",
+                KillerBuild.class);
         return query.getResultList().stream().findFirst();
     }
 }

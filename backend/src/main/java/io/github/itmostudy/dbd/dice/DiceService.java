@@ -2,7 +2,6 @@ package io.github.itmostudy.dbd.dice;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.ejb.Stateless;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -13,7 +12,7 @@ import java.net.http.HttpResponse;
 public class DiceService {
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final static String ROLL_D20_DICE_URL = "https://rolz.org/api"; // "https://rolz.org/api/?1d20.json"
+    private static final String ROLL_D20_DICE_URL = "https://rolz.org/api"; // "https://rolz.org/api/?1d20.json"
 
     public DiceRollResponse rollDice(int amount, int value) {
         try {
