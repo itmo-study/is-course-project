@@ -25,7 +25,7 @@ public class SurvivorBuildTag extends TimestampedEntity {
     @JoinColumn(name = "build_id")
     private SurvivorBuild build;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 
