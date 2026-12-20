@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd;
 
 import static io.github.itmostudy.dbd.ApiClient.api;
-import static io.github.itmostudy.dbd.ApiClient.signIn;
+import static io.github.itmostudy.dbd.ApiClient.registerAndSignIn;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasSize;
@@ -30,7 +30,7 @@ class ApiSmokeIT {
 
     @Test
     void signedInUserCanReadPerks() {
-        String token = signIn("dada", "dada");
+        String token = registerAndSignIn();
 
         api().auth()
                 .oauth2(token)

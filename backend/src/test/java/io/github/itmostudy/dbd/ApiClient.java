@@ -8,12 +8,26 @@ import static org.hamcrest.Matchers.not;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import java.util.Map;
+import java.util.UUID;
 
 final class ApiClient {
     private ApiClient() {}
 
     static RequestSpecification api() {
         return given().baseUri("http://127.0.0.1").port(18080).basePath("/app/api");
+    }
+
+    static String registerAndSignIn() {
+        String name = "it-" + UUID.randomUUID();
+        String password = UUID.randomUUID().toString();
+        api().contentType(ContentType.JSON)
+                .body(Map.of("name", name, "password", password))
+                .post("/auth/sign-up")
+                .then()
+                .statusCode(200)
+                .contentType(ContentType.JSON)
+                .body("status", equalTo("SUCCESS"));
+        return signIn(name, password);
     }
 
     static String signIn(String name, String password) {
