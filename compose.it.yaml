@@ -1,0 +1,13 @@
+name: course-it
+
+services:
+  db:
+    volumes:
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+
+  wildfly:
+    environment:
+      DEMO_DATA_ENABLED: "true"
+    ports:
+      - "127.0.0.1:18080:8080"
