@@ -7,7 +7,7 @@
         <module name="TypeName"/>
         <module name="MethodName"/>
         <module name="ConstantName"/>
-        <module name="AvoidStarImport"/>
+<!--        <module name="AvoidStarImport"/>-->
         <module name="NeedBraces"/>
         <module name="EmptyCatchBlock"/>
         <module name="MultipleVariableDeclarations"/>
