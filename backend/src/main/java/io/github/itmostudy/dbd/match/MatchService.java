@@ -4,8 +4,6 @@ import io.github.itmostudy.dbd.build.KillerBuildRepository;
 import io.github.itmostudy.dbd.build.SurvivorBuildRepository;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
-import io.github.itmostudy.dbd.catalog.perk.KillerPerk;
-import io.github.itmostudy.dbd.catalog.perk.SurvivorPerk;
 import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
 import io.github.itmostudy.dbd.user.User;
@@ -30,10 +28,7 @@ public class MatchService {
         User user = requireUser(userId);
         switch (side) {
             case SURVIVOR -> {
-                SurvivorBuild build = new SurvivorBuild();
-                for (var perk : dto.build().perks()) {
-                    build.getPerks().add(new SurvivorPerk(perk.id(), perk.name(), perk.description(), null));
-                }
+                SurvivorBuild build = dto.build().toSurvivorBuild();
                 // получаем managed
                 SurvivorBuild savedBuild = survivorBuildRepository.create(build);
                 // обновляем match
@@ -42,10 +37,7 @@ public class MatchService {
                 user.addSurvivorMatch(match);
             }
             case KILLER -> {
-                KillerBuild build = new KillerBuild();
-                for (var perk : dto.build().perks()) {
-                    build.getPerks().add(new KillerPerk(perk.id(), perk.name(), perk.description(), null));
-                }
+                KillerBuild build = dto.build().toKillerBuild();
                 // получаем managed
                 KillerBuild savedBuild = killerBuildRepository.create(build);
                 // обновляем match
