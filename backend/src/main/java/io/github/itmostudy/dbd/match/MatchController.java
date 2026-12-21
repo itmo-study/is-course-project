@@ -1,105 +1,45 @@
 package io.github.itmostudy.dbd.match;
 
 import io.github.itmostudy.dbd.auth.UserPrincipal;
-import io.github.itmostudy.dbd.build.model.KillerBuild;
-import io.github.itmostudy.dbd.build.model.SurvivorBuild;
-import io.github.itmostudy.dbd.catalog.perk.KillerPerkDto;
-import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkDto;
+import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.response.ApiResponse;
-import io.github.itmostudy.dbd.user.User;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import jakarta.ws.rs.*;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Stateless
-@Path("/match")
+@Path("/match/{side:survivor|killer}")
+@Produces(MediaType.APPLICATION_JSON)
 public class MatchController {
     @EJB
-    private KillerMatchService killerMatchService;
-
-    @EJB
-    private SurvivorMatchService survivorMatchService;
+    private MatchService matchService;
 
     @POST
-    @Path("/killer")
     @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public ApiResponse addKillerMatch(@NotNull @Valid KillerMatchDto dto, @Context SecurityContext securityContext) {
-        KillerMatch match = new KillerMatch();
-
-        UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
-        User user = new User();
-        user.setId(userPrincipal.getUserId());
-
-        KillerBuild build = new KillerBuild();
-        build.setPerks(
-                dto.getBuild().getPerks().stream().map(KillerPerkDto::toEntity).collect(Collectors.toList()));
-
-        match.setWon(dto.isWon());
-        match.setBuild(build);
-        match.setUser(user);
-
-        killerMatchService.addKillerMatch(match);
+    public ApiResponse addMatch(
+            @PathParam("side") Side side,
+            @NotNull @Valid CreateMatchDto dto,
+            @Context SecurityContext securityContext) {
+        matchService.addMatch(side, userId(securityContext), dto);
         return ApiResponse.success();
     }
 
     @GET
-    @Path("/killer")
-    @Produces(MediaType.APPLICATION_JSON)
-    public ApiResponse getAllKillerMatchByUser(@Context SecurityContext securityContext) {
-        UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
-        User user = new User();
-        user.setId(userPrincipal.getUserId());
-
-        List<KillerMatch> matches = killerMatchService.getKillerMatches(user);
-        List<KillerMatchDto> dtos =
-                matches.stream().map(KillerMatchDto::fromEntity).collect(Collectors.toList());
-        return ApiResponse.success(dtos);
+    public ApiResponse getMatches(@PathParam("side") Side side, @Context SecurityContext securityContext) {
+        return ApiResponse.success(matchService.getMatches(side, userId(securityContext)));
     }
 
-    @POST
-    @Path("/survivor")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public ApiResponse addSurvivorMatch(
-            @NotNull @Valid SurvivorMatchDto dto, @Context SecurityContext securityContext) {
-        SurvivorMatch match = new SurvivorMatch();
-
-        UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
-        User user = new User();
-        user.setId(userPrincipal.getUserId());
-
-        SurvivorBuild build = new SurvivorBuild();
-        build.setPerks(dto.getBuild().getPerks().stream()
-                .map(SurvivorPerkDto::toEntity)
-                .collect(Collectors.toList()));
-
-        match.setWon(dto.isWon());
-        match.setBuild(build);
-        match.setUser(user);
-
-        survivorMatchService.addSurvivorMatch(match);
-        return ApiResponse.success();
-    }
-
-    @GET
-    @Path("/survivor")
-    @Produces(MediaType.APPLICATION_JSON)
-    public ApiResponse getAllSurvivorMatchByUser(@Context SecurityContext securityContext) {
-        UserPrincipal userPrincipal = (UserPrincipal) securityContext.getUserPrincipal();
-        User user = new User();
-        user.setId(userPrincipal.getUserId());
-
-        List<SurvivorMatch> matches = survivorMatchService.getSurvivorMatches(user);
-        List<SurvivorMatchDto> dtos =
-                matches.stream().map(SurvivorMatchDto::fromEntity).collect(Collectors.toList());
-        return ApiResponse.success(dtos);
+    private long userId(SecurityContext securityContext) {
+        return ((UserPrincipal) securityContext.getUserPrincipal()).getUserId();
     }
 }
