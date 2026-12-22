@@ -2,15 +2,9 @@ import React, { createContext, useState, useEffect, useContext } from "react";
 
 const DataContext = createContext();
 
+const BASE_URL = "/api";
+
 export const DataProvider = ({ children }) => {
-    // TODO: dev
-    const bu = import.meta.env.DEV ? "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api" : "/api";
-
-    // TODO: prod
-    // const bu = "/api";
-
-    const [BASE_URL, setBASE_URL] = useState(bu);
-    // ------
     const [dlcs, setDlcs] = useState(null);
 
     const [areDlcsLoaded, setAreDlcsLoaded] = useState(false);
