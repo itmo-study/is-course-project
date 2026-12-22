@@ -7,17 +7,11 @@ import {useData} from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useAuth} from "../../shared/session/AuthContext.js";
 import CollapseToggle from "../../shared/ui/CollapseToggle/CollapseToggle.jsx";
-import BuildTagList from "../../features/builds/components/BuildTagList/BuildTagList.jsx";
-import Modal from "../../shared/ui/Modal/Modal.jsx";
-import ProfileCard from "../../features/profile/components/ProfileCard/ProfileCard.jsx";
-import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
-import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
+import BuildDetailsModal from "../../features/builds/components/BuildDetailsModal/BuildDetailsModal.jsx";
 
 function ProfilePage({ pageTitle }) {
     // const BASE_URL = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";
     const { BASE_URL } = useData();
-
-    const { addNotification } = useNotification();
 
     useEffect(() => {
         document.title = pageTitle;
@@ -39,58 +33,14 @@ function ProfilePage({ pageTitle }) {
     const [reloadKillerMatchTable, setReloadKillerMatchTable] = useState(false);
     const [reloadSurvivorMatchTable, setReloadSurvivorMatchTable] = useState(false);
     // ------
-    const [isBuildDetailsOpen, setIsBuildDetailsOpen] = useState(false);
     const [selectedBuild, setSelectedBuild] = useState(null);
-    const [buildTags, setBuildTags] = useState(null);
-    const [tagInput, setTagInput] = useState("");
-    const [buildDetailsRefreshToggle, setBuildDetailsRefreshToggle] = useState(true);
-
-    const [userBuildRating, setUserBuildRating] = useState(null);
 
     const handleBuildRowClick = (item) => {
         setSelectedBuild(item);
-        setIsBuildDetailsOpen(true);
     }
     // ------
     const [userSurvivorMatchStats, setUserSurvivorMatchStats] = useState(null);
     const [userKillerMatchStats, setUserKillerMatchStats] = useState(null);
-
-    useEffect(() => {
-        if (selectedBuild === null) return;
-        const fetchData = async () => {
-            await fetch(`${BASE_URL}/tag/build/${favoriteCharacterRole}?build=${selectedBuild.id}`, {
-                method: "GET",
-                headers: {
-                    'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                }
-            })
-                .then((res) => res.json())
-                .then((result) => {
-                    setBuildTags(result.data);
-                })
-                .catch((err) => {
-                    console.error(err)
-                })
-        }
-        fetchData();
-
-        const fetchUserBuildRating = async () => {
-            await fetch(`${BASE_URL}/build/${favoriteCharacterRole}/rating?build=${selectedBuild.id}`, {
-                method: "GET",
-                headers: {
-                    'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                }
-            })
-                .then((res) => res.json())
-                .then((result) => {
-                    setUserBuildRating(result.data);
-                })
-                .catch((err) => {
-                    console.error(err)
-                })
-        }
-        fetchUserBuildRating();
-    }, [selectedBuild, buildDetailsRefreshToggle]);
 
     useEffect(() => {
         const fetchUserKillerMatchStats = async () => {
@@ -368,127 +318,20 @@ function ProfilePage({ pageTitle }) {
                     </div>
                 )}
 
-                <Modal
-                    isOpen={isBuildDetailsOpen}
-                    setIsOpen={setIsBuildDetailsOpen}
-                >
-                    {
-                        selectedBuild && (
-                            <BuildCard
-                                build={selectedBuild}
-                                characterRole={favoriteCharacterRole}
-                            />
-                        )
-                    }
+                {selectedBuild && (
+                    <BuildDetailsModal
+                        build={selectedBuild}
+                        side={favoriteCharacterRole}
+                        onClose={() => setSelectedBuild(null)}
+                        onRatingChange={() => {
+                            const reload = favoriteCharacterRole === "survivor"
+                                ? setReloadSurvivorBuildTable
+                                : setReloadKillerBuildTable;
 
-                    <h2>Комментарии</h2>
-
-                    {
-                        // TODO: оптимистичное обновление для тегов можно сделать
-                        buildTags && (
-                            <BuildTagList
-                                buildTags={buildTags}
-                                onTagClick={(tag) => {
-                                    fetch(`${BASE_URL}/tag/build/${favoriteCharacterRole}`, {
-                                        method: "POST",
-                                        headers: {
-                                            "Content-Type": "application/json",
-                                            'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                                        },
-                                        body: JSON.stringify({build: {id: selectedBuild.id}, tag: tag}),
-                                    })
-                                        .then((res) => res.json())
-                                        .then((result) => {
-                                            if (result.status !== "SUCCESS") {
-                                                throw new Error(result.details);
-                                            }
-                                            setBuildDetailsRefreshToggle(prev => !prev);
-                                        })
-                                        .catch((error) => {
-                                            addNotification(error.message, "error");
-                                            console.error(error);
-                                        })
-                                }}
-                            />
-                        )
-                    }
-                    {/* глюк с этой строчкой ниже при повторном клике */}
-                    {
-                        !buildTags && <p>Данные отсутствуют!</p>
-                    }
-                    {
-                        buildTags !== null && buildTags.length === 0 && <p>Комментарии отсутствуют!</p>
-                    }
-                    {
-                        buildTags && (
-                            <>
-                                <select
-                                    value={userBuildRating?.rating || 0}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                    }}
-                                    onChange={async (e) => {
-                                        const newRating = e.target.value;
-                                        try {
-                                            const response = await fetch(
-                                                `${BASE_URL}/build/${favoriteCharacterRole}/${selectedBuild.id}/rating?rating=${newRating}`,
-                                                {
-                                                    method: "PATCH",
-                                                    // headers: { "Content-Type": "application/json" },
-                                                    // body: JSON.stringify({ rating: newRating })
-                                                    headers: {
-                                                        'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                                                    }
-                                                }
-                                            );
-                                            const result = await response.json();
-                                            if (result.status === "SUCCESS") {
-                                                (favoriteCharacterRole === "survivor" ? setReloadSurvivorBuildTable : setReloadKillerBuildTable)(prev => !prev);
-                                            }
-                                        } catch (error) {
-                                            console.error("Ошибка при обновлении рейтинга:", error);
-                                        } finally {
-                                            setBuildDetailsRefreshToggle(prev => !prev);
-                                        }
-                                    }}
-                                >
-                                    <option disabled value={0}>0</option>
-                                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
-                                        <option key={num} value={num}>{num}</option>
-                                    ))}
-                                </select>
-                                <input type="text" placeholder="от 3 до 10 символов" onChange={(e) => {
-                                    setTagInput(e.target.value);
-                                }}/>
-                                <button onClick={() => {
-                                    fetch(`${BASE_URL}/tag/build/${favoriteCharacterRole}`, {
-                                        method: "POST",
-                                        headers: {
-                                            "Content-Type": "application/json",
-                                            'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                                        },
-                                        body: JSON.stringify({build: {id: selectedBuild.id}, tag: tagInput}),
-                                    })
-                                        .then((res) => res.json())
-                                        .then((result) => {
-                                            if (result.status !== "SUCCESS") {
-                                                throw new Error(result.details);
-                                            }
-                                            setBuildDetailsRefreshToggle(prev => !prev);
-                                        })
-                                        .catch((error) => {
-                                            addNotification(error.message, "error");
-                                            console.error(error);
-                                        })
-                                }}>Отправить
-                                </button>
-                                <br/>
-                            </>
-                        )
-                    }
-
-                    <button onClick={() => setIsBuildDetailsOpen(false)}>Закрыть</button>
-                </Modal>
+                            reload(prev => !prev);
+                        }}
+                    />
+                )}
 
             </div>
         </>
