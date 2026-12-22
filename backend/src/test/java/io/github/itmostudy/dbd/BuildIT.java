@@ -102,15 +102,14 @@ class BuildIT {
         rating(token, side, id).body("data.buildId", equalTo(id)).body("data.rating", equalTo(6));
 
         rate(token, side, id, 9).statusCode(200);
-        rating(token, side, id).body("data.rating", equalTo(9));
+        rating(token, side, id).body("data.buildId", equalTo(id)).body("data.rating", equalTo(9));
 
-        // Оба пути без параметра build должны вернуть одну обновлённую оценку.
-        for (String path : List.of("/rating", "/ratings")) {
-            get(token, side, path)
-                    .body("data.buildId", contains(id))
-                    .body("data.rating", contains(9))
-                    .body("data[0]", not(hasKey("user")));
-        }
+        // Без параметра build только /ratings должен вернуть одну обновлённую оценку.
+        api().auth().oauth2(token).get(BUILDS + "/rating", side).then().statusCode(400);
+        get(token, side, "/ratings")
+                .body("data.buildId", contains(id))
+                .body("data.rating", contains(9))
+                .body("data[0]", not(hasKey("user")));
         get(token, otherSide, "/ratings").body("data", empty());
         get(registerAndSignIn(), side, "/ratings").body("data", empty());
     }

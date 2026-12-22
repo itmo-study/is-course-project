@@ -18,6 +18,7 @@ import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
 import io.github.itmostudy.dbd.startup.PerkCache;
 import io.github.itmostudy.dbd.user.User;
+import io.github.itmostudy.dbd.user.UserRepository;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import java.util.ArrayList;
@@ -28,6 +29,9 @@ import java.util.function.Supplier;
 
 @Stateless
 public class BuildService {
+    @EJB
+    private UserRepository userRepository;
+
     @EJB
     private SurvivorBuildRepository survivorBuildRepository;
 
@@ -83,7 +87,7 @@ public class BuildService {
     }
 
     public Object getRating(Side side, long userId, long buildId) {
-        User user = userRef(userId);
+        User user = requireUser(userId);
         return switch (side) {
             case SURVIVOR -> {
                 SurvivorBuild build = new SurvivorBuild();
@@ -99,7 +103,7 @@ public class BuildService {
     }
 
     public List<?> getRatings(Side side, long userId) {
-        User user = userRef(userId);
+        User user = requireUser(userId);
         return switch (side) {
             case SURVIVOR ->
                 survivorRatingRepository.findByUser(user).stream()
@@ -113,7 +117,7 @@ public class BuildService {
     }
 
     public void updateRating(Side side, long userId, long buildId, int rating) {
-        User user = userRef(userId);
+        User user = requireUser(userId);
         switch (side) {
             case SURVIVOR -> {
                 SurvivorBuild build = requireBuild(survivorBuildRepository.findById(buildId));
@@ -197,9 +201,11 @@ public class BuildService {
         return build;
     }
 
-    private User userRef(long userId) {
-        User user = new User();
-        user.setId(userId);
+    private User requireUser(long userId) {
+        User user = userRepository.findById(userId);
+        if (user == null) {
+            throw new ResourceNotFoundException("User not found");
+        }
         return user;
     }
 }

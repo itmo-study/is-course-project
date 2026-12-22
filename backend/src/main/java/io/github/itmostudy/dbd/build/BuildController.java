@@ -55,11 +55,8 @@ public class BuildController {
     @Path("/rating")
     public ApiResponse getRating(
             @PathParam("side") Side side,
-            @QueryParam("build") Long buildId,
+            @QueryParam("build") @NotNull Long buildId, // TODO: разбить на два эндпоинта
             @Context SecurityContext securityContext) {
-        if (buildId == null) {
-            return getRatings(side, securityContext);
-        }
         return ApiResponse.success(buildService.getRating(side, userId(securityContext), buildId));
     }
 
