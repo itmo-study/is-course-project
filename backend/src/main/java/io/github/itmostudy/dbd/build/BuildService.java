@@ -6,11 +6,10 @@ import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
 import io.github.itmostudy.dbd.build.model.Build;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
+import io.github.itmostudy.dbd.build.rating.UserBuildRatingDto;
 import io.github.itmostudy.dbd.build.rating.UserKillerBuildRating;
-import io.github.itmostudy.dbd.build.rating.UserKillerBuildRatingDto;
 import io.github.itmostudy.dbd.build.rating.UserKillerBuildRatingRepository;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRating;
-import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRatingDto;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRatingRepository;
 import io.github.itmostudy.dbd.catalog.perk.KillerPerkRepository;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkRepository;
@@ -100,32 +99,32 @@ public class BuildService {
         requireBuild(build).setApprovedByAdmin(approved);
     }
 
-    public Object getRating(Side side, long userId, long buildId) {
+    public UserBuildRatingDto getRating(Side side, long userId, long buildId) {
         User user = requireUser(userId);
         return switch (side) {
             case SURVIVOR -> {
                 SurvivorBuild build = new SurvivorBuild();
                 build.setId(buildId);
-                yield UserSurvivorBuildRatingDto.fromEntity(survivorRatingRepository.findByUserAndBuild(user, build));
+                yield UserBuildRatingDto.fromEntity(survivorRatingRepository.findByUserAndBuild(user, build));
             }
             case KILLER -> {
                 KillerBuild build = new KillerBuild();
                 build.setId(buildId);
-                yield UserKillerBuildRatingDto.fromEntity(killerRatingRepository.findByUserAndBuild(user, build));
+                yield UserBuildRatingDto.fromEntity(killerRatingRepository.findByUserAndBuild(user, build));
             }
         };
     }
 
-    public List<?> getRatings(Side side, long userId) {
+    public List<UserBuildRatingDto> getRatings(Side side, long userId) {
         User user = requireUser(userId);
         return switch (side) {
             case SURVIVOR ->
                 survivorRatingRepository.findByUser(user).stream()
-                        .map(UserSurvivorBuildRatingDto::fromEntity)
+                        .map(UserBuildRatingDto::fromEntity)
                         .toList();
             case KILLER ->
                 killerRatingRepository.findByUser(user).stream()
-                        .map(UserKillerBuildRatingDto::fromEntity)
+                        .map(UserBuildRatingDto::fromEntity)
                         .toList();
         };
     }
