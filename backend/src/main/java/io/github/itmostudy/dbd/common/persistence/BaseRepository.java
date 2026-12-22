@@ -23,6 +23,10 @@ public abstract class BaseRepository<T, ID> {
         return em.find(entityClass, id);
     }
 
+    public T getReference(ID id) {
+        return em.getReference(entityClass, id);
+    }
+
     public boolean hasAny() {
         var builder = em.getCriteriaBuilder();
         var query = builder.createQuery(Integer.class);

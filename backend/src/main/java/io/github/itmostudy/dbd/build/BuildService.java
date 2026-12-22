@@ -12,8 +12,8 @@ import io.github.itmostudy.dbd.build.rating.UserKillerBuildRatingRepository;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRating;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRatingDto;
 import io.github.itmostudy.dbd.build.rating.UserSurvivorBuildRatingRepository;
-import io.github.itmostudy.dbd.catalog.perk.KillerPerk;
-import io.github.itmostudy.dbd.catalog.perk.SurvivorPerk;
+import io.github.itmostudy.dbd.catalog.perk.KillerPerkRepository;
+import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkRepository;
 import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
 import io.github.itmostudy.dbd.startup.PerkCache;
@@ -22,7 +22,6 @@ import io.github.itmostudy.dbd.user.UserRepository;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -37,6 +36,12 @@ public class BuildService {
 
     @EJB
     private KillerBuildRepository killerBuildRepository;
+
+    @EJB
+    private SurvivorPerkRepository survivorPerkRepository;
+
+    @EJB
+    private KillerPerkRepository killerPerkRepository;
 
     @EJB
     private UserSurvivorBuildRatingRepository survivorRatingRepository;
@@ -64,18 +69,27 @@ public class BuildService {
     }
 
     public void addBuild(Side side, CreateBuildDto dto) {
+        List<Long> perkIds = dto.perkIds().stream().sorted().toList();
         switch (side) {
-            case SURVIVOR -> {
-                SurvivorBuild build = dto.toSurvivorBuild();
-                build.getPerks().sort(Comparator.comparingLong(SurvivorPerk::getId));
-                survivorBuildRepository.create(build);
-            }
-            case KILLER -> {
-                KillerBuild build = dto.toKillerBuild();
-                build.getPerks().sort(Comparator.comparingLong(KillerPerk::getId));
-                killerBuildRepository.create(build);
-            }
+            case SURVIVOR -> saveSurvivorBuild(perkIds);
+            case KILLER -> saveKillerBuild(perkIds);
         }
+    }
+
+    public SurvivorBuild saveSurvivorBuild(List<Long> perkIds) {
+        SurvivorBuild build = new SurvivorBuild();
+        for (Long perkId : perkIds) {
+            build.getPerks().add(survivorPerkRepository.getReference(perkId));
+        }
+        return survivorBuildRepository.create(build);
+    }
+
+    public KillerBuild saveKillerBuild(List<Long> perkIds) {
+        KillerBuild build = new KillerBuild();
+        for (Long perkId : perkIds) {
+            build.getPerks().add(killerPerkRepository.getReference(perkId));
+        }
+        return killerBuildRepository.create(build);
     }
 
     public void approveBuild(Side side, long buildId, boolean approved) {

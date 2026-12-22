@@ -37,8 +37,9 @@ class BuildIT {
         int id = before.getInt("data[0].id");
         int usageCount = before.getInt("data[0].usageCount");
         List<Integer> ids = before.getList("data.id");
-        var perks = new ArrayList<>(before.getList("data[0].perks"));
-        Collections.reverse(perks);
+        var perkIds = new ArrayList<>(before.getList("data[0].perks.id", Integer.class));
+        Collections.reverse(perkIds);
+        var perks = perkIds.stream().map(perkId -> Map.of("id", perkId)).toList();
 
         api().auth()
                 .oauth2(token)

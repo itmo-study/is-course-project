@@ -1,7 +1,6 @@
 package io.github.itmostudy.dbd.match;
 
-import io.github.itmostudy.dbd.build.KillerBuildRepository;
-import io.github.itmostudy.dbd.build.SurvivorBuildRepository;
+import io.github.itmostudy.dbd.build.BuildService;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.common.Side;
@@ -18,28 +17,24 @@ public class MatchService {
     private UserRepository userRepository;
 
     @EJB
-    private SurvivorBuildRepository survivorBuildRepository;
-
-    @EJB
-    private KillerBuildRepository killerBuildRepository;
+    private BuildService buildService;
 
     public void addMatch(Side side, long userId, CreateMatchDto dto) {
         // получаем managed
         User user = requireUser(userId);
+        List<Long> perkIds = dto.build().perkIds();
         switch (side) {
             case SURVIVOR -> {
-                SurvivorBuild build = dto.build().toSurvivorBuild();
                 // получаем managed
-                SurvivorBuild savedBuild = survivorBuildRepository.create(build);
+                SurvivorBuild savedBuild = buildService.saveSurvivorBuild(perkIds);
                 // обновляем match
                 SurvivorMatch match = new SurvivorMatch(0, savedBuild, user, dto.won());
                 // обновляем матчи у юзера и самого юзера
                 user.addSurvivorMatch(match);
             }
             case KILLER -> {
-                KillerBuild build = dto.build().toKillerBuild();
                 // получаем managed
-                KillerBuild savedBuild = killerBuildRepository.create(build);
+                KillerBuild savedBuild = buildService.saveKillerBuild(perkIds);
                 // обновляем match
                 KillerMatch match = new KillerMatch(0, savedBuild, user, dto.won());
                 // обновляем матчи у юзера и самого юзера
