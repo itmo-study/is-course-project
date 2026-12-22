@@ -53,9 +53,7 @@ public class MatchService {
                         .map(SurvivorMatchDto::fromEntity)
                         .toList();
             case KILLER ->
-                user.getKillerMatches().stream()
-                        .map(KillerMatchDto::fromEntity)
-                        .toList();
+                user.getKillerMatches().stream().map(KillerMatchDto::fromEntity).toList();
         };
     }
 

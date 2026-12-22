@@ -20,7 +20,6 @@ import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRepository;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -156,11 +155,11 @@ public class BuildService {
     public Object generateRandomBuild(Side side) {
         return switch (side) {
             case SURVIVOR -> {
-                var perks = new ArrayList<>(perkCache.getSurvivorPerks());
+                var perks = perkCache.getSurvivorPerks();
                 yield SurvivorBuildDto.fromEntity(randomBuildGenerator.generateRandomSurvivorBuild(perks));
             }
             case KILLER -> {
-                var perks = new ArrayList<>(perkCache.getKillerPerks());
+                var perks = perkCache.getKillerPerks();
                 yield KillerBuildDto.fromEntity(randomBuildGenerator.generateRandomKillerBuild(perks));
             }
         };

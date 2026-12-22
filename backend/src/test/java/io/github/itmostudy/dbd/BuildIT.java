@@ -119,7 +119,8 @@ class BuildIT {
     @ValueSource(strings = {"survivor", "killer"})
     void rejectsChangesToMissingBuild(String side) {
         String token = registerAndSignIn();
-        int missingId = buildIds(token, side).stream().mapToInt(Integer::intValue).max().orElseThrow() + 1;
+        int missingId =
+                buildIds(token, side).stream().mapToInt(Integer::intValue).max().orElseThrow() + 1;
 
         rate(token, side, missingId, 7).statusCode(404);
         get(token, side, "/ratings").body("data", empty());
@@ -131,7 +132,8 @@ class BuildIT {
     void returnsRandomBuildsForSelectedSide(String side) {
         String token = registerAndSignIn();
         randomBuild(token, side, "");
-        double rating = randomBuild(token, side, "/top-rated").extract().jsonPath().getDouble("data.rating");
+        double rating =
+                randomBuild(token, side, "/top-rated").extract().jsonPath().getDouble("data.rating");
         assertThat(rating, greaterThan(0.0));
         randomBuild(token, side, "/most-popular").body("data.usageCount", greaterThan(1));
         randomBuild(token, side, "/approved").body("data.approvedByAdmin", equalTo(true));

@@ -3,47 +3,43 @@ package io.github.itmostudy.dbd.build;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.catalog.perk.KillerPerk;
+import io.github.itmostudy.dbd.catalog.perk.Perk;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerk;
 import jakarta.ejb.Stateless;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Stateless
 public class RandomBuildGenerator {
+    private static final int PERK_COUNT = 4;
 
-    // TODO: уж либо перки не передавать, либо совсем общий метод делать
-    public KillerBuild generateRandomKillerBuild(List<KillerPerk> perks) {
+    private <P extends Perk> List<P> selectRandomPerks(List<P> perks) {
         if (perks.size() < 4) {
-            throw new IllegalStateException("Вероятно, произошла ошибка в инициализации перков.");
+            throw new IllegalStateException("Недостаточно перков для генерации билда.");
         }
 
-        // TODO: перемешивается список из глобального состояния, но нам порядок и не важен
-        Collections.shuffle(perks);
+        Set<Integer> indices = new HashSet<>();
+        Random random = ThreadLocalRandom.current();
 
+        while (indices.size() < PERK_COUNT) {
+            indices.add(random.nextInt(perks.size()));
+        }
+
+        return indices.stream()
+                .map(perks::get)
+                .sorted(Comparator.comparingLong(Perk::getId))
+                .toList();
+    }
+
+    public KillerBuild generateRandomKillerBuild(List<KillerPerk> perks) {
         KillerBuild build = new KillerBuild();
-        for (KillerPerk perk : perks.subList(0, 4)) {
-            build.getPerks().add(perk);
-        }
-
-        build.getPerks().sort(Comparator.comparing(KillerPerk::getId));
+        build.setPerks(selectRandomPerks(perks));
         return build;
     }
 
     public SurvivorBuild generateRandomSurvivorBuild(List<SurvivorPerk> perks) {
-        if (perks.size() < 4) {
-            throw new IllegalStateException("Вероятно, произошла ошибка в инициализации перков.");
-        }
-
-        // перемешивается список из глобального состояния, но нам порядок и не важен
-        Collections.shuffle(perks);
-
         SurvivorBuild build = new SurvivorBuild();
-        for (SurvivorPerk perk : perks.subList(0, 4)) {
-            build.getPerks().add(perk);
-        }
-
-        build.getPerks().sort(Comparator.comparing(SurvivorPerk::getId));
+        build.setPerks(selectRandomPerks(perks));
         return build;
     }
 }

@@ -7,7 +7,8 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 @JsonIgnoreProperties({"id", "usageCount", "rating", "approvedByAdmin"})
-public record CreateBuildDto(@NotNull @Size(min = 4, max = 4) List<@NotNull @Valid PerkRef> perks) {
+public record CreateBuildDto(
+        @NotNull @Size(min = 4, max = 4) List<@NotNull @Valid PerkRef> perks) {
     @JsonIgnoreProperties({"name", "description", "survivorId", "killerId"})
     public record PerkRef(@NotNull Long id) {}
 
