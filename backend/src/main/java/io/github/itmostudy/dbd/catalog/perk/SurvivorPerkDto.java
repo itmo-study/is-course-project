@@ -16,7 +16,7 @@ public class SurvivorPerkDto {
 
     private String name;
     private String description;
-    private Long survivorId; // Только ID для избежания цикла
+    private Long characterId; // Только ID для избежания цикла
 
     public static SurvivorPerkDto fromEntity(SurvivorPerk perk) {
         return new SurvivorPerkDto(

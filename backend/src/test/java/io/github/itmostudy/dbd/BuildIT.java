@@ -12,6 +12,7 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.in;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 
@@ -131,12 +132,20 @@ class BuildIT {
     @ValueSource(strings = {"survivor", "killer"})
     void returnsRandomBuildsForSelectedSide(String side) {
         String token = registerAndSignIn();
-        randomBuild(token, side, "");
-        double rating =
-                randomBuild(token, side, "/top-rated").extract().jsonPath().getDouble("data.rating");
+        var fromSide = everyItem(in(ApiClient.perks(token, side)));
+        randomBuild(token, side, "").body("data.perks", fromSide);
+        double rating = randomBuild(token, side, "/top-rated")
+                .body("data.perks", fromSide)
+                .extract()
+                .jsonPath()
+                .getDouble("data.rating");
         assertThat(rating, greaterThan(0.0));
-        randomBuild(token, side, "/most-popular").body("data.usageCount", greaterThan(1));
-        randomBuild(token, side, "/approved").body("data.approvedByAdmin", equalTo(true));
+        randomBuild(token, side, "/most-popular")
+                .body("data.perks", fromSide)
+                .body("data.usageCount", greaterThan(1));
+        randomBuild(token, side, "/approved")
+                .body("data.perks", fromSide)
+                .body("data.approvedByAdmin", equalTo(true));
     }
 
     @ParameterizedTest
@@ -150,13 +159,11 @@ class BuildIT {
         return get(token, side, "")
                 .body("data", hasSize(greaterThan(0)))
                 .body("data[0].perks", hasSize(4))
-                .body("data[0].perks", everyItem(hasKey(side + "Id")));
+                .body("data[0].perks", everyItem(hasKey("characterId")));
     }
 
     private ValidatableResponse randomBuild(String token, String side, String filter) {
-        return get(token, side, "/random" + filter)
-                .body("data.perks", hasSize(4))
-                .body("data.perks", everyItem(hasKey(side + "Id")));
+        return get(token, side, "/random" + filter).body("data.perks", hasSize(4));
     }
 
     private ValidatableResponse get(String token, String side, String path) {

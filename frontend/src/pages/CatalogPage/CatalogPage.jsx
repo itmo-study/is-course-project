@@ -25,11 +25,9 @@ function CatalogPage({ pageTitle }) {
     const [characterRole, setCharacterRole] = useState("killer");
     const [catalogType, setCatalogType] = useState("build");
 
-    const {killerPerks, survivorPerks} = useData();
     const { favoriteKillerBuildIds, favoriteSurvivorBuildIds, setFavoriteKillerBuildIds, setFavoriteSurvivorBuildIds, setAreFavoriteBuildsLoaded } = useData();
 
-    const [reloadKillerPerksTable, setReloadKillerPerksTable] = useState(false);
-    const [reloadSurvivorPerksTable, setReloadSurvivorPerksTable] = useState(false);
+    const [reloadPerksTable, setReloadPerksTable] = useState(false);
 
     const [reloadKillerBuildTable, setReloadKillerBuildTable] = useState(false);
     const [reloadSurvivorBuildTable, setReloadSurvivorBuildTable] = useState(false);
@@ -109,30 +107,16 @@ function CatalogPage({ pageTitle }) {
                     />
                 </div>
 
-                {characterRole === "killer" && catalogType === "perk" && (
-                    <>
-                        {/* killer perk table */}
-                        <DataTable
-                            fetchData={crudReadMany}
-                            baseUrl={`${BASE_URL}/perk/killer`}
-                            tableReloadParentState={reloadKillerPerksTable}
-                            setTableReloadParentState={setReloadKillerPerksTable}
-                            columns={["id", "name", "description", "killerId"]}
-                        ></DataTable>
-                    </>
-                )}
-
-                {characterRole === "survivor" && catalogType === "perk" && (
-                    <>
-                        {/* survivor perk table */}
-                        <DataTable
-                            fetchData={crudReadMany}
-                            baseUrl={`${BASE_URL}/perk/survivor`}
-                            tableReloadParentState={reloadSurvivorPerksTable}
-                            setTableReloadParentState={setReloadSurvivorPerksTable}
-                            columns={["id", "name", "description", "survivorId"]}
-                        ></DataTable>
-                    </>
+                {/* killer perk table / survivor perk table */}
+                {catalogType === "perk" && (
+                    <DataTable
+                        key={characterRole}
+                        fetchData={crudReadMany}
+                        baseUrl={`${BASE_URL}/perk/${characterRole}`}
+                        tableReloadParentState={reloadPerksTable}
+                        setTableReloadParentState={setReloadPerksTable}
+                        columns={["id", "name", "description", "characterId"]}
+                    />
                 )}
 
                 {characterRole === "killer" && catalogType === "build" && (

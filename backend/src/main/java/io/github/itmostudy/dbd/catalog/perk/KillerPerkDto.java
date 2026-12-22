@@ -16,7 +16,7 @@ public class KillerPerkDto {
 
     private String name;
     private String description;
-    private Long killerId; // Только ID для избежания цикла
+    private Long characterId; // Только ID для избежания цикла
 
     public static KillerPerkDto fromEntity(KillerPerk perk) {
         return new KillerPerkDto(

@@ -3,7 +3,9 @@ package io.github.itmostudy.dbd;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 
@@ -18,6 +20,20 @@ final class ApiClient {
 
     static RequestSpecification api() {
         return given().baseUri("http://127.0.0.1").port(18080).basePath("/app/api");
+    }
+
+    static List<Map<String, Object>> perks(String token, String side) {
+        return api().auth()
+                .oauth2(token)
+                .get("/perk/{side}", side)
+                .then()
+                .statusCode(200)
+                .body("status", equalTo("SUCCESS"))
+                .body("data", hasSize(greaterThan(0)))
+                .body("data", everyItem(hasKey("characterId")))
+                .extract()
+                .jsonPath()
+                .getList("data");
     }
 
     static List<Integer> buildIds(String token, String side) {

@@ -3,8 +3,7 @@ import styles from './PerkCard.module.css';
 import perkImage from '../../../../assets/images/perk-placeholder.png';
 
 const PerkCard = ({ perk }) => {
-    const { id, name, description } = perk;
-    const characterId = perk.killerId ? perk.killerId : perk.survivorId;
+    const { id, name, description, characterId } = perk;
 
     // формируем URL для изображения на основе id перка
     // const imageUrl = `/images/perks/${id}.png`;

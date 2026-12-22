@@ -9,7 +9,7 @@ import java.util.List;
 @JsonIgnoreProperties({"id", "usageCount", "rating", "approvedByAdmin"})
 public record CreateBuildDto(
         @NotNull @Size(min = 4, max = 4) List<@NotNull @Valid PerkRef> perks) {
-    @JsonIgnoreProperties({"name", "description", "survivorId", "killerId"})
+    @JsonIgnoreProperties({"name", "description", "characterId"})
     public record PerkRef(@NotNull Long id) {}
 
     public List<Long> perkIds() {

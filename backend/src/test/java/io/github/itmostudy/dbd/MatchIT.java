@@ -2,6 +2,7 @@ package io.github.itmostudy.dbd;
 
 import static io.github.itmostudy.dbd.ApiClient.api;
 import static io.github.itmostudy.dbd.ApiClient.registerAndSignIn;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
@@ -36,15 +37,13 @@ class MatchIT {
         addMatch(token, side, perks, true);
 
         // Порядок перков при чтении может отличаться от порядка в запросе.
-        Object[] ids = perks.stream().map(perk -> perk.get("id")).toArray();
         history(token, side)
                 .body("data", hasSize(1))
                 .body("data[0].id", greaterThan(0))
                 .body("data[0].won", equalTo(true))
                 .body("data[0].createdAt", notNullValue())
                 .body("data[0]", not(hasKey("user")))
-                .body("data[0].build.perks.id", containsInAnyOrder(ids))
-                .body("data[0].build.perks", everyItem(hasKey(side + "Id")));
+                .body("data[0].build.perks", containsInAnyOrder(perks.toArray()));
     }
 
     @ParameterizedTest
@@ -131,15 +130,8 @@ class MatchIT {
     }
 
     private List<Map<String, Object>> catalogPerks(String token, String side, int count) {
-        List<Map<String, Object>> perks = api().auth()
-                .oauth2(token)
-                .get("/perk/{side}", side)
-                .then()
-                .statusCode(200)
-                .body("data", hasSize(greaterThanOrEqualTo(count)))
-                .extract()
-                .jsonPath()
-                .getList("data");
+        List<Map<String, Object>> perks = ApiClient.perks(token, side);
+        assertThat(perks, hasSize(greaterThanOrEqualTo(count)));
         return perks.subList(0, count);
     }
 

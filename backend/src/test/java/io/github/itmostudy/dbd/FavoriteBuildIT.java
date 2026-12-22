@@ -11,8 +11,8 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.in;
 import static org.hamcrest.Matchers.nullValue;
 
 import io.restassured.http.ContentType;
@@ -48,7 +48,7 @@ class FavoriteBuildIT {
                         "data.id",
                         contains(buildId)) // в списке id билдов проверяем точное количество, значение и порядок
                 .body("data[0].perks", hasSize(4))
-                .body("data[0].perks", everyItem(hasKey(side + "Id")));
+                .body("data[0].perks", everyItem(in(ApiClient.perks(userToken, side))));
     }
 
     @ParameterizedTest

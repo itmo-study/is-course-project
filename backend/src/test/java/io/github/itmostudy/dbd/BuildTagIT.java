@@ -12,6 +12,7 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.in;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 
@@ -50,7 +51,7 @@ class BuildTagIT {
                 .body("data[0]", not(hasKey("user")))
                 .body("data[0].build.id", equalTo(buildId))
                 .body("data[0].build.perks", hasSize(4))
-                .body("data[0].build.perks", everyItem(hasKey(side + "Id")));
+                .body("data[0].build.perks", everyItem(in(ApiClient.perks(token, side))));
         tags(token, otherSide).body("data", empty());
         tags(registerAndSignIn(), side).body("data", empty());
     }
