@@ -3,12 +3,9 @@ import styles from "./AdminPage.module.css";
 import React, {useEffect, useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {crudReadMany} from "../../shared/api/crud.js";
-import {useData} from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 
 function AdminPage({ pageTitle }) {
-
-    const { BASE_URL } = useData();
 
     const [characterRole, setCharacterRole] = useState("killer");
 
@@ -37,7 +34,7 @@ function AdminPage({ pageTitle }) {
                     <DataTable
                         header="Журнал изменений подтверждений"
                         fetchData={crudReadMany}
-                        baseUrl={`${BASE_URL}/approve-build/${characterRole}`}
+                        path={`/approve-build/${characterRole}`}
                         tableReloadParentState={characterRole === "survivor" ? reloadSurvivorLogTable : reloadKillerLogTable}
                         setTableReloadParentState={characterRole === "survivor" ? setReloadSurvivorLogTable : setReloadKillerLogTable}
                         columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"]}

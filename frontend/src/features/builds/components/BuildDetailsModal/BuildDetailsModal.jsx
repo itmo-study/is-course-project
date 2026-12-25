@@ -2,11 +2,10 @@ import React, {useEffect, useState} from "react";
 import Modal from "../../../../shared/ui/Modal/Modal.jsx";
 import BuildCard from "../BuildCard/BuildCard.jsx";
 import BuildTagList from "../BuildTagList/BuildTagList.jsx";
-import {useData} from "../../../catalog/context/DataProvider.jsx";
+import {addBuildTag, getBuildTags, getUserBuildRating, updateUserBuildRating} from "../../api/buildApi.js";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 
 const BuildDetailsModal = ({ build, side, onClose, onRatingChange }) => {
-    const { BASE_URL } = useData();
     const { addNotification } = useNotification();
 
     const [tagInput, setTagInput] = useState("");
@@ -16,20 +15,7 @@ const BuildDetailsModal = ({ build, side, onClose, onRatingChange }) => {
 
     const postTag = async (tag) => {
         try {
-            const response = await fetch(`${BASE_URL}/tag/build/${side}`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                },
-                body: JSON.stringify({build: {id: build.id}, tag: tag}),
-            })
-            const json = await response.json();
-
-            if (json.status !== "SUCCESS") {
-                throw new Error(json.details);
-            }
-
+            await addBuildTag(side, build.id, tag);
             setRefreshToggle(prev => !prev);
         } catch (error) {
             addNotification(error.message, "error");
@@ -38,38 +24,16 @@ const BuildDetailsModal = ({ build, side, onClose, onRatingChange }) => {
     }
 
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await fetch(`${BASE_URL}/tag/build/${side}?build=${build.id}`, {
-                    method: "GET",
-                    headers: {
-                        'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                    }
-                })
-                const json = await response.json();
-                setBuildTags(json.data);
-            } catch (error) {
-                console.error(error);
-            }
-        }
-        fetchData();
+        const controller = new AbortController();
+        const { signal } = controller;
+        const handleError = error => {
+            if (!signal.aborted) console.error(error);
+        };
 
-        const fetchUserBuildRating = async () => {
-            try {
-                const response = await fetch(`${BASE_URL}/build/${side}/rating?build=${build.id}`, {
-                    method: "GET",
-                    headers: {
-                        'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                    }
-                })
-                const json = await response.json();
-                setUserBuildRating(json.data);
-            } catch (error) {
-                console.error(error);
-            }
-        }
-        fetchUserBuildRating();
-    }, [build, refreshToggle, side, BASE_URL]);
+        getBuildTags(side, build.id, signal).then(setBuildTags).catch(handleError);
+        getUserBuildRating(side, build.id, signal).then(setUserBuildRating).catch(handleError);
+        return () => controller.abort();
+    }, [build.id, refreshToggle, side]);
 
     return (
         <Modal isOpen setIsOpen={onClose}>
@@ -107,21 +71,8 @@ const BuildDetailsModal = ({ build, side, onClose, onRatingChange }) => {
                             onChange={async (e) => {
                                 const newRating = e.target.value;
                                 try {
-                                    const response = await fetch(
-                                        `${BASE_URL}/build/${side}/${build.id}/rating?rating=${newRating}`,
-                                        {
-                                            method: "PATCH",
-                                            // headers: { "Content-Type": "application/json" },
-                                            // body: JSON.stringify({ rating: newRating })
-                                            headers: {
-                                                'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                                            }
-                                        }
-                                    );
-                                    const result = await response.json();
-                                    if (result.status === "SUCCESS") {
-                                        onRatingChange(prev => !prev);
-                                    }
+                                    await updateUserBuildRating(side, build.id, newRating);
+                                    onRatingChange();
                                 } catch (error) {
                                     console.error("Ошибка при обновлении рейтинга:", error);
                                 } finally {

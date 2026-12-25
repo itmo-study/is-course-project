@@ -1,16 +1,12 @@
 import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./CatalogPage.module.css";
 import React, {useEffect, useState} from "react";
-import {useData} from "../../features/catalog/context/DataProvider.jsx";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {crudReadMany} from "../../shared/api/crud.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import BuildTable from "../../features/builds/components/BuildTable/BuildTable.jsx";
 
 function CatalogPage({ pageTitle }) {
-    // const BASE_URL = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";
-    const { BASE_URL } = useData();
-
     useEffect(() => {
         document.title = pageTitle;
     })
@@ -50,7 +46,7 @@ function CatalogPage({ pageTitle }) {
                     <DataTable
                         key={characterRole}
                         fetchData={crudReadMany}
-                        baseUrl={`${BASE_URL}/perk/${characterRole}`}
+                        path={`/perk/${characterRole}`}
                         tableReloadParentState={reloadPerksTable}
                         setTableReloadParentState={setReloadPerksTable}
                         columns={["id", "name", "description", "characterId"]}

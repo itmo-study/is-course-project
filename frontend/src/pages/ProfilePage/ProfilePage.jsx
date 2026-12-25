@@ -2,17 +2,14 @@ import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./ProfilePage.module.css";
 import React, {useEffect, useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
+import {httpClient} from "../../shared/api/httpClient.js";
 import {crudReadMany} from "../../shared/api/crud.js";
-import {useData} from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useAuth} from "../../shared/session/AuthContext.js";
 import CollapseToggle from "../../shared/ui/CollapseToggle/CollapseToggle.jsx";
 import BuildTable from "../../features/builds/components/BuildTable/BuildTable.jsx";
 
 function ProfilePage({ pageTitle }) {
-    // const BASE_URL = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";
-    const { BASE_URL } = useData();
-
     useEffect(() => {
         document.title = pageTitle;
     })
@@ -32,40 +29,21 @@ function ProfilePage({ pageTitle }) {
     const [userKillerMatchStats, setUserKillerMatchStats] = useState(null);
 
     useEffect(() => {
-        const fetchUserKillerMatchStats = async () => {
-            await fetch(`${BASE_URL}/match-stats/killer/user-match`, {
-                method: "GET",
-                headers: {
-                    'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                }
-            })
-                .then((res) => res.json())
-                .then((result) => {
-                    setUserKillerMatchStats(result.data);
-                })
-                .catch((err) => {
-                    console.error(err)
-                })
-        }
+        const controller = new AbortController();
+        const { signal } = controller;
 
-        const fetchUserSurvivorMatchStats = async () => {
-            await fetch(`${BASE_URL}/match-stats/survivor/user-match`, {
-                method: "GET",
-                headers: {
-                    'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                }
-            })
-                .then((res) => res.json())
-                .then((result) => {
-                    setUserSurvivorMatchStats(result.data);
-                })
-                .catch((err) => {
-                    console.error(err)
-                })
-        }
+        const loadStats = async (side, setStats) => {
+            try {
+                const stats = await httpClient.get(`/match-stats/${side}/user-match`, { signal });
+                if (!signal.aborted) setStats(stats);
+            } catch (error) {
+                if (!signal.aborted) console.error(error);
+            }
+        };
 
-        fetchUserKillerMatchStats();
-        fetchUserSurvivorMatchStats()
+        loadStats("killer", setUserKillerMatchStats);
+        loadStats("survivor", setUserSurvivorMatchStats);
+        return () => controller.abort();
     }, []);
 
     return (
@@ -150,7 +128,7 @@ function ProfilePage({ pageTitle }) {
                         <DataTable
                             header="Добавленные матчи"
                             fetchData={crudReadMany}
-                            baseUrl={`${BASE_URL}/match/${matchCharacterRole}`}
+                            path={`/match/${matchCharacterRole}`}
                             tableReloadParentState={matchCharacterRole === "survivor" ? reloadSurvivorMatchTable : reloadKillerMatchTable}
                             setTableReloadParentState={matchCharacterRole === "survivor" ? setReloadSurvivorMatchTable : setReloadKillerMatchTable}
                             columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "won", "createdAt"]}

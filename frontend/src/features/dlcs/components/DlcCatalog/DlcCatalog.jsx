@@ -7,7 +7,7 @@ import {useNotification} from "../../../../shared/notifications/NotificationProv
 const DlcCatalog = ({
                               dynamicData=null,
 
-                              baseUrl,
+                              path,
                               wsUrl,
 
                               tags,
@@ -29,30 +29,29 @@ const DlcCatalog = ({
     const [errorMessage, setErrorMessage] = useState("");
 
     useEffect(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
         const loadData = async () => {
             try {
-                const response = await fetchData(baseUrl);
-                if (!response.ok) {
-                    if (response.status === 401) {
-                        console.log("Ошибка 401 при загрузке данных");
-                        logout();
-                    }
-                    throw new Error();
-                }
-                const responseData = await response.json();
-                setData(responseData.data);
+                const items = await fetchData(path, { signal });
+                if (!signal.aborted) setData(items);
             } catch (error) {
+                if (signal.aborted) return;
+                if (error.status === 401) logout();
                 setErrorMessage(error.message);
                 console.error("Error fetching data:", error);
                 addNotification(error.message, "error");
             } finally {
-                setContentReloadParentState(false);
-                setIsLoading(false);
+                if (!signal.aborted) {
+                    setContentReloadParentState(false);
+                    setIsLoading(false);
+                }
             }
         };
 
         dynamicData ? setData(dynamicData) : loadData();
-    }, [fetchData, contentReloadParentState]);
+        return () => controller.abort();
+    }, [fetchData, path, contentReloadParentState]);
 
     /*
         // WebSocket

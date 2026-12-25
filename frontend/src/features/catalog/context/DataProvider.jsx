@@ -1,54 +1,31 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
-import {BASE_URL} from "../../../shared/api/httpClient.js";
+import {BASE_URL, httpClient} from "../../../shared/api/httpClient.js";
 
 const DataContext = createContext();
 
 export const DataProvider = ({ children }) => {
     const [dlcs, setDlcs] = useState(null);
 
-    const [areDlcsLoaded, setAreDlcsLoaded] = useState(false);
-
-    const DLC_URL = `${BASE_URL}/dlc`;
-
     const [survivorPerks, setSurvivorPerks] = useState([]);
     const [killerPerks, setKillerPerks] = useState([]);
 
     useEffect(() => {
-        console.log("Загрузка перков")
-        console.log("Перки Выживших: ", survivorPerks)
-        console.log("Перки Убийц: ", killerPerks)
-        const fetchData  = async () => {
-            if (!areDlcsLoaded) {
-                await fetch(DLC_URL, {
-                    headers: {
-                        'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                    }
-                })
-                    .then((res) => res.json())
-                    .then((result) => {
-                        setDlcs(result.data);
-                        setAreDlcsLoaded(true);
-                        return result.data;
-                    })
-                    .then((result) => {
-                        for(const dlc of result) {
-                            for(const survivor of dlc.survivors) {
-                                for(const perk of survivor.perks) {
-                                    setSurvivorPerks((prev) => [...prev, perk]);
-                                }
-                            }
-                            for(const killer of dlc.killers) {
-                                for(const perk of killer.perks) {
-                                    setKillerPerks((prev) => [...prev, perk]);
-                                }
-                            }
-                        }
-                    })
-                    .catch(console.error);
-            }
-        }
-        fetchData();
-    }, [areDlcsLoaded]);
+        const controller = new AbortController();
+        const { signal } = controller;
+
+        httpClient.get("/dlc", { signal })
+            .then(items => {
+                if (signal.aborted) return;
+                setDlcs(items);
+                setSurvivorPerks(items.flatMap(dlc => dlc.survivors.flatMap(survivor => survivor.perks)));
+                setKillerPerks(items.flatMap(dlc => dlc.killers.flatMap(killer => killer.perks)));
+            })
+            .catch(error => {
+                if (!signal.aborted) console.error(error);
+            });
+
+        return () => controller.abort();
+    }, []);
 
     return (
         <DataContext.Provider value={{

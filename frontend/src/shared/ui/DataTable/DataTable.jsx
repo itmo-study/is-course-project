@@ -7,7 +7,7 @@ const DataTable = ({
                          header=null,
                          rows=null,
 
-                         baseUrl,
+                         path,
                          wsUrl,
 
                          columns, // Массив строк для заголовков таблицы (например, ['id', 'name', 'description'])
@@ -65,40 +65,34 @@ const DataTable = ({
     };
 
     useEffect(() => {
-        let ignore = false;
+        const controller = new AbortController();
+        const { signal } = controller;
         const loadData = async () => {
             try {
-                const response = await fetchData(baseUrl, page, pageSize, filterValue, filterColumn, sortBy, sortDirection);
-                if (ignore) return;
-                if (!response.ok) {
-                    if (response.status === 401) {
-                        console.log("Ошибка 401 при загрузке таблицы");
-                        logout();
-                    }
-                    throw new Error("Не удалось загрузить таблицу");
-                }
-                const result = await response.json();
-                if (ignore) return;
-                if (result.status === "ERROR") throw new Error(result.details);
+                const result = await fetchData(path, {
+                    page, pageSize, filterValue, filterColumn, sortBy, sortDirection, signal
+                });
+                if (signal.aborted) return;
 
-                const items = result.data.content ?? result.data; // TODO: пагинационный фикс
-                const pageCount = result.data.totalPages ?? Math.ceil(items.length / pageSize);
+                const items = result.content ?? result; // TODO: пагинационный фикс
+                const pageCount = result.totalPages ?? Math.ceil(items.length / pageSize);
                 setData(items);
-                setServerPageCount(result.data.totalPages ?? null);
+                setServerPageCount(result.totalPages ?? null);
                 if (page >= pageCount) setPage(Math.max(0, pageCount - 1));
             } catch (error) {
-                if (ignore) return;
+                if (signal.aborted) return;
+                if (error.status === 401) logout();
                 console.error("Error fetching data:", error);
                 addNotification(error.message, "error");
             } finally {
                 // setTableReloadParentState(false); // TODO: пока не очень понятно но ладно
-                if (!ignore) setIsLoading(false);
+                if (!signal.aborted) setIsLoading(false);
             }
         };
 
         rows ? setData(rows) : loadData();
-        return () => { ignore = true; };
-    }, [fetchData, baseUrl, page, pageSize, tableReloadParentState]);
+        return () => controller.abort();
+    }, [fetchData, path, page, pageSize, tableReloadParentState]);
 
 /*
     // WebSocket

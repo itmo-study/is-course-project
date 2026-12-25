@@ -1,20 +1,15 @@
-import React, {useEffect, useState} from 'react';
+import {useState} from 'react';
 
 import style from "./BuildGeneratorPage.module.css";
 import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import SelectButton from "../../shared/ui/SelectButton/SelectButton.jsx";
-import Alert from "../../shared/ui/Alert/Alert.jsx";
 import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
-import {useLocation} from "react-router-dom";
-import {useData} from "../../features/catalog/context/DataProvider.jsx";
+import {getRandomBuild} from "../../features/builds/api/buildApi.js";
 import styles from "../CreateMatchPage/CreateMatchPage.module.css";
 
 const BuildGeneratorPage = () => {
-    // const BASE_URL = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";
-    const { BASE_URL } = useData();
-
     const { addNotification } = useNotification();
 
     const [generatedBuild, setGeneratedBuild] = useState(null);
@@ -28,6 +23,16 @@ const BuildGeneratorPage = () => {
         {label: "most-popular", value: "most-popular"}
     ]
     const [selectedBuildOption, setSelectedBuildOption] = useState(buildSelectionOptions[0]);
+
+    const generateBuild = async (selection) => {
+        try {
+            const build = await getRandomBuild(characterRole, selection);
+            setGeneratedBuild(build);
+            setGeneratedBuildRole(characterRole);
+        } catch (error) {
+            addNotification(error.message, "error");
+        }
+    };
 
     return (
         <>
@@ -47,56 +52,15 @@ const BuildGeneratorPage = () => {
                     />
                     <button
                         className={style.selectButton}
-                        onClick={() => {
-                            fetch(
-                                `${BASE_URL}/build/${characterRole}/random`,
-                                {
-                                    method: "GET",
-                                    headers: {
-                                        'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                                    }
-                                }
-                            )
-                                .then((res) => res.json())
-                                .then((result) => {
-
-                                    if(result.status !== "SUCCESS") throw new Error(result.details);
-
-                                    setGeneratedBuild(result.data);
-                                    setGeneratedBuildRole(characterRole);
-                                })
-                                .catch((error) => {
-                                    console.error(error);
-                                    addNotification(error.message, "error");
-                                })
-                        }}>Сгенерировать</button>
+                        onClick={() => generateBuild()}
+                    >
+                        Сгенерировать
+                    </button>
                     <SelectButton
                         selected={selectedBuildOption}
                         onChange={setSelectedBuildOption}
                         options={buildSelectionOptions}
-                        onButtonClick={(selected) => {
-                            fetch(
-                                `${BASE_URL}/build/${characterRole}/random/${selected.value}`,
-                                {
-                                    method: "GET",
-                                    headers: {
-                                        'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                                    }
-                                }
-                            )
-                                .then((res) => res.json())
-                                .then((result) => {
-
-                                    if(result.status !== "SUCCESS") throw new Error(result.details);
-
-                                    setGeneratedBuild(result.data);
-                                    setGeneratedBuildRole(characterRole);
-                                })
-                                .catch((error) => {
-                                    console.error(error);
-                                    addNotification(error.message, "error");
-                                })
-                        }}
+                        onButtonClick={selected => generateBuild(selected.value)}
                     />
                 </div>
             </div>

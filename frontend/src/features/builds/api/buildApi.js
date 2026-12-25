@@ -18,3 +18,23 @@ export function setBuildApproval(side, buildId, approved) {
 }
 
 // TODO: rating -> ratings при согласовании путей для личных оценок
+export function getUserBuildRating(side, buildId, signal) {
+    return httpClient.get(`${buildsPath(side)}/rating`, { params: { build: buildId }, signal });
+}
+
+export function updateUserBuildRating(side, buildId, rating) {
+    return httpClient.patch(`${buildsPath(side)}/${buildId}/rating`, { params: { rating } });
+}
+
+export function getBuildTags(side, buildId, signal) {
+    return httpClient.get(`/tag/build/${side}`, { params: { build: buildId }, signal });
+}
+
+export function addBuildTag(side, buildId, tag) {
+    return httpClient.post(`/tag/build/${side}`, { body: { build: { id: buildId }, tag } });
+}
+
+export function getRandomBuild(side, selection) {
+    const path = `${buildsPath(side)}/random`;
+    return httpClient.get(selection ? `${path}/${selection}` : path);
+}

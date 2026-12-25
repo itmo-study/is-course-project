@@ -1,6 +1,5 @@
 import {useState} from "react";
 import {crudReadMany} from "../../../../shared/api/crud.js";
-import {BASE_URL} from "../../../../shared/api/httpClient.js";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 import {useAuth} from "../../../../shared/session/AuthContext.js";
 import DataTable from "../../../../shared/ui/DataTable/DataTable.jsx";
@@ -87,7 +86,7 @@ function BuildTable({ side, favoritesOnly = false }) {
             <DataTable
                 header={favoritesOnly ? "Избранные сборки" : null}
                 fetchData={crudReadMany}
-                baseUrl={BASE_URL + tablePath}
+                path={tablePath}
                 tableReloadParentState={reload}
                 setTableReloadParentState={setReload}
                 columns={columns}

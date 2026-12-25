@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import styles from './DiceRoller.module.css';
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
-import {useData} from "../../../catalog/context/DataProvider.jsx";
+import {httpClient} from "../../../../shared/api/httpClient.js";
 
 const DiceRoller = () => {
     // const BASE_URL = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";
-
-    const { BASE_URL } = useData();
 
     const { addNotification } = useNotification();
 
@@ -20,23 +18,13 @@ const DiceRoller = () => {
         setError(null);
 
         try {
-            const response = await fetch(
-                `${BASE_URL}/external/roll-dice?amount=1&max-value=20`, {
-                    headers: {
-                        'Authorization': `Bearer ${sessionStorage.getItem('session-token')}`
-                    }
-                }
-            );
-            const data = await response.json();
-
-            if (data.status === 'SUCCESS') {
-                setTimeout(() => {
-                    setIsRolling(false);
-                    setResult(data.data.result);
-                }, 1000);
-            } else {
-                throw new Error(data.message || 'Unknown error');
-            }
+            const data = await httpClient.get("/external/roll-dice", {
+                params: { amount: 1, "max-value": 20 }
+            });
+            setTimeout(() => {
+                setIsRolling(false);
+                setResult(data.result);
+            }, 1000);
         } catch (err) {
             setIsRolling(false);
             setError(err.message);
