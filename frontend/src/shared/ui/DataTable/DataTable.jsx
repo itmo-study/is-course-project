@@ -35,8 +35,11 @@ const DataTable = ({
     const [isLoading, setIsLoading] = useState(true);
 
     // ------ пагинационный фикс
-    const [totalElements, setTotalElements] = useState(0);
-    const [totalPages, setTotalPages] = useState(0);
+    const [serverPageCount, setServerPageCount] = useState(null);
+    const totalPages = serverPageCount ?? Math.ceil(data.length / pageSize);
+    const visibleRows = serverPageCount === null
+        ? data.slice(page * pageSize, (page + 1) * pageSize)
+        : data;
     // ------
 
     const handlePageChange = (direction) => {
@@ -62,30 +65,39 @@ const DataTable = ({
     };
 
     useEffect(() => {
+        let ignore = false;
         const loadData = async () => {
             try {
                 const response = await fetchData(baseUrl, page, pageSize, filterValue, filterColumn, sortBy, sortDirection);
+                if (ignore) return;
                 if (!response.ok) {
                     if (response.status === 401) {
                         console.log("Ошибка 401 при загрузке таблицы");
                         logout();
                     }
-                    throw new Error();
+                    throw new Error("Не удалось загрузить таблицу");
                 }
-                const responseData = await response.json();
-                setData(responseData.data.content || responseData.data); // TODO: пагинационный фикс
-                setTotalElements(responseData.data.content ? responseData.data.totalElements : 0);
-                setTotalPages(responseData.data.content ? responseData.data.totalPages : 0);
+                const result = await response.json();
+                if (ignore) return;
+                if (result.status === "ERROR") throw new Error(result.details);
+
+                const items = result.data.content ?? result.data; // TODO: пагинационный фикс
+                const pageCount = result.data.totalPages ?? Math.ceil(items.length / pageSize);
+                setData(items);
+                setServerPageCount(result.data.totalPages ?? null);
+                if (page >= pageCount) setPage(Math.max(0, pageCount - 1));
             } catch (error) {
+                if (ignore) return;
                 console.error("Error fetching data:", error);
                 addNotification(error.message, "error");
             } finally {
                 // setTableReloadParentState(false); // TODO: пока не очень понятно но ладно
-                setIsLoading(false);
+                if (!ignore) setIsLoading(false);
             }
         };
 
         rows ? setData(rows) : loadData();
+        return () => { ignore = true; };
     }, [fetchData, baseUrl, page, pageSize, tableReloadParentState]);
 
 /*
@@ -178,16 +190,7 @@ const DataTable = ({
                             <td colSpan={columns?.length || 1}>Данные отсутствуют</td>
                         </tr>
                     )}
-                    {data && data.length <= pageSize && data.map((item, rowIndex) => (
-                        renderRow ? renderRow(item, rowIndex) : (
-                            <tr key={item.id || rowIndex}>
-                                {columns.map((col, colIndex) => (
-                                    <td key={colIndex}>{item[col]}</td>
-                                ))}
-                            </tr>
-                        )
-                    ))}
-                    {data && data.length > pageSize && data.slice(page * pageSize, page * pageSize + pageSize).map((item, rowIndex) => (
+                    {visibleRows.map((item, rowIndex) => (
                         renderRow ? renderRow(item, rowIndex) : (
                             <tr key={item.id || rowIndex}>
                                 {columns.map((col, colIndex) => (
@@ -215,12 +218,12 @@ const DataTable = ({
                 <button
                     className={styles.turnPage}
                     onClick={() => handlePageChange(1)}
-                    disabled={data?.length > pageSize ? data?.slice(page * pageSize, page * pageSize + pageSize)?.length < pageSize : data?.length < pageSize}
+                    disabled={page + 1 >= totalPages}
                 >&gt;</button>
                 <button
                     className={styles.turnPage}
-                    onClick={() => handlePageChange(totalPages - (page + 1))}
-                    disabled={totalPages === 0 || page + 1 >= totalPages}
+                    onClick={() => setPage(totalPages - 1)}
+                    disabled={page + 1 >= totalPages}
                 >&gt;&gt;</button>
             </div>
 
