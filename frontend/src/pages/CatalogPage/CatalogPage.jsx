@@ -2,7 +2,7 @@ import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./CatalogPage.module.css";
 import React, {useEffect, useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
-import {crudReadMany} from "../../shared/api/crud.js";
+import {fetchCollection} from "../../shared/api/collectionApi.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import BuildTable from "../../features/builds/components/BuildTable/BuildTable.jsx";
 
@@ -45,7 +45,7 @@ function CatalogPage({ pageTitle }) {
                 {catalogType === "perk" && (
                     <DataTable
                         key={characterRole}
-                        fetchData={crudReadMany}
+                        fetchData={fetchCollection}
                         path={`/perk/${characterRole}`}
                         tableReloadParentState={reloadPerksTable}
                         setTableReloadParentState={setReloadPerksTable}

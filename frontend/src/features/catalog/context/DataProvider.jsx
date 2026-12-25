@@ -13,17 +13,19 @@ export const DataProvider = ({ children }) => {
         const controller = new AbortController();
         const { signal } = controller;
 
-        httpClient.get("/dlc", { signal })
-            .then(items => {
+        const loadDlcs = async () => {
+            try {
+                const items = await httpClient.get("/dlc", { signal });
                 if (signal.aborted) return;
                 setDlcs(items);
                 setSurvivorPerks(items.flatMap(dlc => dlc.survivors.flatMap(survivor => survivor.perks)));
                 setKillerPerks(items.flatMap(dlc => dlc.killers.flatMap(killer => killer.perks)));
-            })
-            .catch(error => {
+            } catch (error) {
                 if (!signal.aborted) console.error(error);
-            });
+            }
+        };
 
+        loadDlcs();
         return () => controller.abort();
     }, []);
 

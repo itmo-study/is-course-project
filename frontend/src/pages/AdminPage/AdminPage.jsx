@@ -2,7 +2,7 @@ import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./AdminPage.module.css";
 import React, {useEffect, useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
-import {crudReadMany} from "../../shared/api/crud.js";
+import {fetchCollection} from "../../shared/api/collectionApi.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 
 function AdminPage({ pageTitle }) {
@@ -33,7 +33,7 @@ function AdminPage({ pageTitle }) {
                 <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
                     <DataTable
                         header="Журнал изменений подтверждений"
-                        fetchData={crudReadMany}
+                        fetchData={fetchCollection}
                         path={`/approve-build/${characterRole}`}
                         tableReloadParentState={characterRole === "survivor" ? reloadSurvivorLogTable : reloadKillerLogTable}
                         setTableReloadParentState={characterRole === "survivor" ? setReloadSurvivorLogTable : setReloadKillerLogTable}

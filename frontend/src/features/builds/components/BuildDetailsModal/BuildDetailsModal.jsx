@@ -26,12 +26,17 @@ const BuildDetailsModal = ({ build, side, onClose, onRatingChange }) => {
     useEffect(() => {
         const controller = new AbortController();
         const { signal } = controller;
-        const handleError = error => {
-            if (!signal.aborted) console.error(error);
+        const loadDetails = async (fetchDetails, setDetails) => {
+            try {
+                const details = await fetchDetails(side, build.id, signal);
+                if (!signal.aborted) setDetails(details);
+            } catch (error) {
+                if (!signal.aborted) console.error(error);
+            }
         };
 
-        getBuildTags(side, build.id, signal).then(setBuildTags).catch(handleError);
-        getUserBuildRating(side, build.id, signal).then(setUserBuildRating).catch(handleError);
+        loadDetails(getBuildTags, setBuildTags);
+        loadDetails(getUserBuildRating, setUserBuildRating);
         return () => controller.abort();
     }, [build.id, refreshToggle, side]);
 

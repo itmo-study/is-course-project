@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {crudCreate} from "../../shared/api/crud.js";
+import {httpClient} from "../../shared/api/httpClient.js";
 import Modal from "../../shared/ui/Modal/Modal.jsx";
 import PerkSelector from "../../features/perks/components/PerkSelector/PerkSelector.jsx";
 import styles from "./CreateMatchPage.module.css";
@@ -26,9 +26,11 @@ const CreateMatchPage = () => {
 
     const submitMatch = async () => {
         try {
-            await crudCreate(`/match/${characterRole}`, {
-                build: {perks: selectedPerks, id: -1}, // TODO: id -- костыль (long -> Long)
-                won: matchResult === "win"
+            await httpClient.post(`/match/${characterRole}`, {
+                body: {
+                    build: {perks: selectedPerks, id: -1}, // TODO: id -- костыль (long -> Long)
+                    won: matchResult === "win"
+                }
             });
             addNotification("Успешно добавлены результаты матча!", "success");
         } catch (error) {

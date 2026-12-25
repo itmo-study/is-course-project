@@ -12,12 +12,17 @@ export function useFavoriteBuilds(side, favoritesOnly, reloadTable) {
         if (favoritesOnly || favoriteIds !== null || loadFailed) return;
 
         const controller = new AbortController();
-        getFavoriteBuilds(side, controller.signal)
-            .then(builds => setFavoriteIds(builds.map(build => build.id)))
-            .catch(() => {
-                if (!controller.signal.aborted) setLoadFailed(true);
-            });
+        const { signal } = controller;
+        const loadFavorites = async () => {
+            try {
+                const builds = await getFavoriteBuilds(side, signal);
+                if (!signal.aborted) setFavoriteIds(builds.map(build => build.id));
+            } catch {
+                if (!signal.aborted) setLoadFailed(true);
+            }
+        };
 
+        loadFavorites();
         return () => controller.abort();
     }, [side, favoritesOnly, favoriteIds, loadFailed]);
 

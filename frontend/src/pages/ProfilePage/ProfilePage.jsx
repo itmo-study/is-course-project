@@ -3,7 +3,7 @@ import styles from "./ProfilePage.module.css";
 import React, {useEffect, useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {httpClient} from "../../shared/api/httpClient.js";
-import {crudReadMany} from "../../shared/api/crud.js";
+import {fetchCollection} from "../../shared/api/collectionApi.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useAuth} from "../../shared/session/AuthContext.js";
 import CollapseToggle from "../../shared/ui/CollapseToggle/CollapseToggle.jsx";
@@ -127,7 +127,7 @@ function ProfilePage({ pageTitle }) {
                     <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
                         <DataTable
                             header="Добавленные матчи"
-                            fetchData={crudReadMany}
+                            fetchData={fetchCollection}
                             path={`/match/${matchCharacterRole}`}
                             tableReloadParentState={matchCharacterRole === "survivor" ? reloadSurvivorMatchTable : reloadKillerMatchTable}
                             setTableReloadParentState={matchCharacterRole === "survivor" ? setReloadSurvivorMatchTable : setReloadKillerMatchTable}

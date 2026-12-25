@@ -1,7 +1,7 @@
 import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./DlcCatalogPage.module.css";
 import {useEffect, useState} from "react";
-import {crudReadMany} from "../../shared/api/crud.js";
+import {fetchCollection} from "../../shared/api/collectionApi.js";
 import DlcCatalog from "../../features/dlcs/components/DlcCatalog/DlcCatalog.jsx";
 
 function DlcCatalogPage({ pageTitle }) {
@@ -17,7 +17,7 @@ function DlcCatalogPage({ pageTitle }) {
             <div className={styles.wrapper}>
                 {/* dlc content */}
                 <DlcCatalog
-                    fetchData={crudReadMany}
+                    fetchData={fetchCollection}
                     path="/dlc"
                     contentReloadParentState={reloadDlcContent}
                     setContentReloadParentState={setReloadDlcContent}

@@ -2,6 +2,25 @@ import React, { useState, useEffect, useRef } from 'react';
 import styles from './DataTable.module.css';
 import {useNotification} from "../../notifications/NotificationProvider.jsx"; // Предполагаемый импорт стилей
 
+/**
+ * @callback FetchTableData
+ * @param {string} path Путь относительно /api.
+ * @param {Object} options
+ * @param {number} options.page Номер страницы, начиная с нуля.
+ * @param {number} options.pageSize
+ * @param {string} options.filterValue
+ * @param {string} options.filterColumn
+ * @param {string} options.sortBy
+ * @param {"ASC"|"DESC"} options.sortDirection
+ * @param {AbortSignal} options.signal Сигнал отмены устаревшего запроса.
+ * @returns {Promise<Object[] | {content: Object[], totalPages: number}>}
+ * Полный массив для пагинации на клиенте или одну страницу с общим числом страниц.
+ */
+
+/**
+ * @param {Object} props
+ * @param {FetchTableData} [props.fetchData] Загрузчик данных, обязателен при отсутствии rows.
+ */
 const DataTable = ({
                          header=null,
                          rows=null,
