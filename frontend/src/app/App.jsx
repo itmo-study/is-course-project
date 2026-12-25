@@ -21,7 +21,7 @@ function App() {
           <Routes>
               <Route path="/" element={<DlcCatalogPage pageTitle="Домашняя" />} />
               <Route path="/forbidden" element={<ForbiddenPage pageTitle="Доступ запрещен" />} />
-              <Route path="/auth" element={<AuthPage pageTitle="Войти" isSignedUp={true} />} />
+              <Route path="/auth" element={<AuthPage pageTitle="Войти" />} />
               <Route path="/admin" element={
                   <ProtectedRoute requiredRoles={["ROLE_ADMIN"]}>
                       <AdminPage pageTitle="Панель управления" />

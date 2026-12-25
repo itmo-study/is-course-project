@@ -5,8 +5,8 @@ import SignUpForm from "../../features/auth/components/AuthForm/SignUpForm.jsx";
 import styles from "./AuthPage.module.css";
 import {useLocation} from "react-router-dom";
 
-function AuthPage({ pageTitle, isSignedUp }) {
-    const [isSignInMode, setIsSignInMode] = useState(isSignedUp);
+function AuthPage({ pageTitle }) {
+    const [isSignInMode, setIsSignInMode] = useState(true);
     const location = useLocation();
 
     const redirectPath = location.state?.from?.pathname || "/";
@@ -21,10 +21,10 @@ function AuthPage({ pageTitle, isSignedUp }) {
             {isSignInMode ? (
                 <SignInForm
                     redirectPath={redirectPath}
-                    setIsSignedUpParentState={setIsSignInMode}
+                    onSignUp={() => setIsSignInMode(false)}
                 />
             ) : (
-                <SignUpForm setIsSignedUpParentState={setIsSignInMode}/>
+                <SignUpForm onSignIn={() => setIsSignInMode(true)}/>
             )}
         </div>
     )

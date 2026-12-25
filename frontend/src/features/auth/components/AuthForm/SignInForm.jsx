@@ -3,7 +3,7 @@ import {useNavigate} from "react-router-dom";
 import {useState} from "react";
 import {useAuthForm} from "../../hooks/useAuthForm.js";
 
-function SignInForm({ redirectPath, setIsSignedUpParentState }) {
+function SignInForm({ redirectPath, onSignUp }) {
     const { signIn } = useAuth();
 
     const navigate = useNavigate();
@@ -66,9 +66,7 @@ function SignInForm({ redirectPath, setIsSignedUpParentState }) {
                 </button>
             </form>
             <br/>
-            <a onClick={() => {
-                setIsSignedUpParentState((prev) => (!prev));
-            }}>Sign Up</a>
+            <button type="button" onClick={onSignUp} disabled={isSubmitting}>Sign Up</button>
         </div>
     )
 }

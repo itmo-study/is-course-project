@@ -1,4 +1,5 @@
-import {useState} from "react";
+import {useCallback, useLayoutEffect, useState} from "react";
+import {setUnauthorizedHandler} from "../../../shared/api/httpClient.js";
 import {AuthContext} from "../../../shared/session/AuthContext.js";
 import {clearSession, readSession, saveSession} from "../../../shared/session/session.js";
 import {useNotification} from "../../../shared/notifications/NotificationProvider.jsx";
@@ -29,10 +30,17 @@ export const AuthProvider = ({ children }) => {
     };
 
     // метод для выхода из системы
-    const logout = () => {
-        clearSession();
-        setSession(null);
-    };
+    const logout = useCallback(() => setSession(null), []);
+
+    useLayoutEffect(() => {
+        if (!session) {
+            clearSession();
+            return;
+        }
+
+        setUnauthorizedHandler(logout);
+        return () => setUnauthorizedHandler(null);
+    }, [session, logout]);
 
     // значения, которые будут доступны всем компонентам, использующим AuthContext
     return (

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './DataTable.module.css';
-import {useAuth} from "../../session/AuthContext.js";
 import {useNotification} from "../../notifications/NotificationProvider.jsx"; // Предполагаемый импорт стилей
 
 const DataTable = ({
@@ -22,7 +21,6 @@ const DataTable = ({
                          setAlertMessageParentState,
                          setAlertStatusParentState
                      }) => {
-    const { logout } = useAuth();
     const { addNotification } = useNotification();
 
     const [data, setData] = useState([]);
@@ -81,7 +79,6 @@ const DataTable = ({
                 if (page >= pageCount) setPage(Math.max(0, pageCount - 1));
             } catch (error) {
                 if (signal.aborted) return;
-                if (error.status === 401) logout();
                 console.error("Error fetching data:", error);
                 addNotification(error.message, "error");
             } finally {

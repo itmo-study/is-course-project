@@ -3,7 +3,7 @@ import {useState} from "react";
 import {useAuthForm} from "../../hooks/useAuthForm.js";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 
-function SignUpForm({ setIsSignedUpParentState }) {
+function SignUpForm({ onSignIn }) {
     const { addNotification } = useNotification();
 
     // считается хорошей практикой использовать хуки для обработки (иначе нарушается реактивность приложения)
@@ -32,7 +32,7 @@ function SignUpForm({ setIsSignedUpParentState }) {
         submit(async () => {
             await signUp(username, password, isAdmin);
             addNotification(isAdmin ? "Запрос на регистрацию принят!" : "Успешная регистрация!", "success");
-            setIsSignedUpParentState(true);
+            onSignIn();
         });
     };
 
@@ -100,9 +100,7 @@ function SignUpForm({ setIsSignedUpParentState }) {
                 </button>
             </form>
             <br/>
-            <a onClick={() => {
-                setIsSignedUpParentState((prev) => (!prev));
-            }}>Sign In</a>
+            <button type="button" onClick={onSignIn} disabled={isSubmitting}>Sign In</button>
         </div>
     )
 }

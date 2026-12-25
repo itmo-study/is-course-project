@@ -4,7 +4,7 @@ import {useState} from "react";
 import {useAuthForm} from "../../hooks/useAuthForm.js";
 import {requestSignInCode, cancelSignInCodeRequest} from "../../api/authApi.js";
 
-function SignInWithCodeForm({ redirectPath, setIsSignedUpParentState }) {
+function SignInWithCodeForm({ redirectPath, onSignUp }) {
     const { signInWithCode } = useAuth();
 
     const navigate = useNavigate();
@@ -92,9 +92,7 @@ function SignInWithCodeForm({ redirectPath, setIsSignedUpParentState }) {
                     <br/>
                 </>
             )}
-            <a onClick={() => {
-                setIsSignedUpParentState((prev) => (!prev));
-            }}>Sign Up</a>
+            <button type="button" onClick={onSignUp} disabled={isSubmitting}>Sign Up</button>
         </div>
     )
 }

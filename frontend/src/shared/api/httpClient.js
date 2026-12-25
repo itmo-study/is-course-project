@@ -1,12 +1,17 @@
-import {readSession} from "../session/session.js";
+import {getSessionToken} from "../session/session.js";
 
 const BASE_URL = "/api";
+let onUnauthorized = null;
+
+export function setUnauthorizedHandler(handler) {
+    onUnauthorized = handler;
+}
 
 async function request(method, path, { params, body, signal, auth = true } = {}) {
     const query = new URLSearchParams(params).toString();
     const url = BASE_URL + path + (query ? `?${query}` : "");
     const headers = {};
-    const token = auth ? readSession()?.token : null;
+    const token = auth ? getSessionToken() : null;
     if (token) {
         headers.Authorization = `Bearer ${token}`;
     }
@@ -30,6 +35,9 @@ async function request(method, path, { params, body, signal, auth = true } = {})
     }
 
     if (!response.ok || result?.status !== "SUCCESS") {
+        if (response.status === 401 && token && token === getSessionToken()) {
+            onUnauthorized?.();
+        }
         const error = new Error(result?.details || `Не удалось выполнить запрос (HTTP ${response.status})`);
         error.status = response.status;
         throw error;

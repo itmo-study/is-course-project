@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 // import styles from './Text.module.css';
-import {useAuth} from "../../../../shared/session/AuthContext.js";
 import DlcCatalogContent from "./DlcCatalogContent.jsx";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 
@@ -20,7 +19,6 @@ const DlcCatalog = ({
                               setAlertMessageParentState,
                               setAlertStatusParentState
                           }) => {
-    const { logout } = useAuth();
     const { addNotification } = useNotification();
 
     const [data, setData] = useState([]);
@@ -37,7 +35,6 @@ const DlcCatalog = ({
                 if (!signal.aborted) setData(items);
             } catch (error) {
                 if (signal.aborted) return;
-                if (error.status === 401) logout();
                 setErrorMessage(error.message);
                 console.error("Error fetching data:", error);
                 addNotification(error.message, "error");
