@@ -1,7 +1,7 @@
 import {useAuth} from "../../../../shared/session/AuthContext.js";
 import {useNavigate} from "react-router-dom";
-import {useEffect, useState} from "react";
-import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
+import {useState} from "react";
+import {useAuthForm} from "../../hooks/useAuthForm.js";
 
 function SignInForm({ redirectPath, setIsSignedUpParentState }) {
     const { signIn } = useAuth();
@@ -11,55 +11,34 @@ function SignInForm({ redirectPath, setIsSignedUpParentState }) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
-    const [canSubmit, setCanSubmit] = useState(false);
+    const { isUsernameValid, responseError, isSubmitting, submit } = useAuthForm(username);
 
     // ошибки клиентской валидации
-    const [isUsernameInvalid, setIsUsernameInvalid] = useState(false);
-
-    // ошибки, пришедшие в ответе с сервера
-    const [responseError, setResponseError] = useState("");
+    const isUsernameInvalid = username !== "" && !isUsernameValid;
+    const canSubmit = isUsernameValid && password !== "";
 
     // для улучшения пользовательского опыта (надо продумать как связать с FormTextInput)
     const [isUsernameTouched, setIsUsernameTouched] = useState(false);
 
-    useEffect(() => {
-        const isUsernameValid = checkIsValidUsername(username);
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        if (!canSubmit) return;
 
-        if (username !== "" && !isUsernameValid) setIsUsernameInvalid(true);
-        else setIsUsernameInvalid(false);
-
-        if (isUsernameValid) {
-            setCanSubmit(true);
-        } else {
-            setCanSubmit(false);
-        }
-    },[username])
-
-    const checkIsValidUsername = (username) => {
-        return username && username.match(/^[a-zA-Z0-9]{4,}$/g);
-    }
-
-    const handleUsernameChange = (e) => {
-        setUsername(e.target.value);
-    }
-
-    const handlePasswordChange = (e) => {
-        setPassword(e.target.value);
+        submit(async () => {
+            await signIn(username, password);
+            navigate(redirectPath, {replace: true});
+        });
     };
 
     return (
         <div>
-            <form>
+            <form onSubmit={handleSubmit}>
                 <label>
                     Введите имя пользователя:<br/>
                     <input
                         value={username}
-                        onChange={(e) => {
-                            handleUsernameChange(e);
-                        }}
-                        onBlur={() => {
-                            setIsUsernameTouched(true);
-                        }}
+                        onChange={e => setUsername(e.target.value)}
+                        onBlur={() => setIsUsernameTouched(true)}
                         className="login-input"
                         type="text"
                     />
@@ -68,7 +47,7 @@ function SignInForm({ redirectPath, setIsSignedUpParentState }) {
                     Введите пароль:<br/>
                     <input
                         value={password}
-                        onChange={handlePasswordChange}
+                        onChange={e => setPassword(e.target.value)}
                         className="password-input"
                         type="password"
                     />
@@ -82,24 +61,8 @@ function SignInForm({ redirectPath, setIsSignedUpParentState }) {
                     responseError !== "" && <p style={{color: "red"}}>{responseError}</p>
                 }
 
-                <button disabled={(!canSubmit)} onClick={() => {
-                    event.preventDefault();
-
-                    signIn(
-                        username,
-                        password
-                    )
-                        .then(responseData => {
-                            if (responseData.status === "SUCCESS") {
-                                navigate(redirectPath, {replace: true})
-                            } else {
-                                setResponseError(responseData.details);
-                            }
-                        })
-                        .catch((error) => {
-                            console.error(error);
-                        })
-                }}>Sign In
+                <button type="submit" disabled={!canSubmit || isSubmitting}>
+                    Sign In
                 </button>
             </form>
             <br/>
@@ -108,6 +71,6 @@ function SignInForm({ redirectPath, setIsSignedUpParentState }) {
             }}>Sign Up</a>
         </div>
     )
-    }
+}
 
 export default SignInForm

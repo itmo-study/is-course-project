@@ -1,11 +1,13 @@
-export const BASE_URL = "/api";
+import {readSession} from "../session/session.js";
 
-async function request(method, path, { params, body, signal } = {}) {
+const BASE_URL = "/api";
+
+async function request(method, path, { params, body, signal, auth = true } = {}) {
     const query = new URLSearchParams(params).toString();
     const url = BASE_URL + path + (query ? `?${query}` : "");
     const headers = {};
-    const token = sessionStorage.getItem("session-token");
-    if (token && token !== "null") {
+    const token = auth ? readSession()?.token : null;
+    if (token) {
         headers.Authorization = `Bearer ${token}`;
     }
     if (body !== undefined) {

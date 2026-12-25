@@ -39,7 +39,7 @@ function NavigationBar() {
 
                 <div style={navigationActionsStyle}>
                     {
-                        (!isAuthenticated || sessionStorage.getItem("session-token") === null) &&
+                        !isAuthenticated &&
                         <button
                             className={styles.loginButton}
                             onClick={() => navigate("/auth")}
@@ -50,7 +50,7 @@ function NavigationBar() {
                     }
 
                     {
-                        (isAuthenticated && sessionStorage.getItem("session-token") !== null) &&
+                        isAuthenticated &&
                         <>
                             <NavLink
                                 to="/id"
@@ -64,7 +64,6 @@ function NavigationBar() {
                             <button
                                 className={styles.logoutButton}
                                 onClick={() => {
-                                    console.log(from)
                                     logout();
                                     navigate(from);
                                 }}

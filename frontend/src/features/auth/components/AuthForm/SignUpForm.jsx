@@ -1,19 +1,10 @@
-import {useAuth} from "../../../../shared/session/AuthContext.js";
-import {useEffect, useState} from "react";
+import {signUp} from "../../api/authApi.js";
+import {useState} from "react";
+import {useAuthForm} from "../../hooks/useAuthForm.js";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 
-function SignUpForm({ redirectPath, setIsSignedUpParentState }) {
-    const { signUp } = useAuth();
+function SignUpForm({ setIsSignedUpParentState }) {
     const { addNotification } = useNotification();
-
-    // ошибки, пришедшие в ответе с сервера
-    const [responseError, setResponseError] = useState("");
-
-    // ошибки клиентской валидации
-    const [isUsernameInvalid, setIsUsernameInvalid] = useState(false);
-    const [hasPasswordMismatch, setHasPasswordMismatch] = useState(false);
-
-    const [canSubmit, setCanSubmit] = useState(false);
 
     // считается хорошей практикой использовать хуки для обработки (иначе нарушается реактивность приложения)
     const [username, setUsername] = useState("");
@@ -27,68 +18,41 @@ function SignUpForm({ redirectPath, setIsSignedUpParentState }) {
     const [isPasswordTouched, setIsPasswordTouched] = useState(false);
     const [isConfirmPasswordTouched, setIsConfirmPasswordTouched] = useState(false);
 
-    useEffect(() => {
-        const isUsernameValid = checkIsValidUsername(username);
-        const isPasswordValid = comparePasswords(password, confirmPassword);
+    const { isUsernameValid, responseError, isSubmitting, submit } = useAuthForm(username);
 
-        if (username !== "" && !isUsernameValid) setIsUsernameInvalid(true);
-        else setIsUsernameInvalid(false);
+    // ошибки клиентской валидации
+    const isUsernameInvalid = username !== "" && !isUsernameValid;
+    const hasPasswordMismatch = password !== "" && confirmPassword !== "" && password !== confirmPassword;
+    const canSubmit = isUsernameValid && password !== "" && password === confirmPassword;
 
-        if (password !== "" && confirmPassword !== "" && !isPasswordValid) setHasPasswordMismatch(true);
-        else setHasPasswordMismatch(false);
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        if (!canSubmit) return;
 
-        if (isUsernameValid && isPasswordValid) {
-            setCanSubmit(true);
-        } else {
-            setCanSubmit(false);
-        }
-    },[username, password, confirmPassword])
-
-    const checkIsValidUsername = (username) => {
-        return username && username.match(/^[a-zA-Z0-9]{4,}$/g);
-    }
-
-    const handleUsernameChange = (e) => {
-        setUsername(e.target.value);
-    }
-
-    const handlePasswordChange = (e) => {
-        setPassword(e.target.value);
-    };
-
-    const handleConfirmPasswordChange = (e) => {
-        setConfirmPassword(e.target.value);
-    };
-
-    const comparePasswords = (password1, password2) => {
-        return password1 && password2 && password1 === password2
-    };
-
-    const handleAdminChange = (e) => {
-        setIsAdmin(!isAdmin);
+        submit(async () => {
+            await signUp(username, password, isAdmin);
+            addNotification(isAdmin ? "Запрос на регистрацию принят!" : "Успешная регистрация!", "success");
+            setIsSignedUpParentState(true);
+        });
     };
 
     return (
         <div>
-            <form>
+            <form onSubmit={handleSubmit}>
                 <label>
                     Введите имя пользователя:<br/>
                     <input
                         value={username}
-                        onChange={(e) => {
-                            handleUsernameChange(e);
-                        }}
-                        onBlur={() => {
-                            setIsUsernameTouched(true);
-                        }}
+                        onChange={e => setUsername(e.target.value)}
+                        onBlur={() => setIsUsernameTouched(true)}
                         className="login-input"
                         type="text"
                     />
                 </label><br/>
                 <label>
                     <input
-                        value={isAdmin}
-                        onChange={handleAdminChange}
+                        checked={isAdmin}
+                        onChange={e => setIsAdmin(e.target.checked)}
                         type="checkbox"
                     />
                     Администратор?<br/>
@@ -97,12 +61,8 @@ function SignUpForm({ redirectPath, setIsSignedUpParentState }) {
                     Введите пароль:<br/>
                     <input
                         value={password}
-                        onChange={(e) => {
-                            handlePasswordChange(e);
-                        }}
-                        onBlur={() => {
-                            setIsPasswordTouched(true);
-                        }}
+                        onChange={e => setPassword(e.target.value)}
+                        onBlur={() => setIsPasswordTouched(true)}
                         className="password-input"
                         type="password"
                     />
@@ -111,12 +71,8 @@ function SignUpForm({ redirectPath, setIsSignedUpParentState }) {
                     Повторите пароль:<br/>
                     <input
                         value={confirmPassword}
-                        onChange={(e) => {
-                            handleConfirmPasswordChange(e);
-                        }}
-                        onBlur={() => {
-                            setIsConfirmPasswordTouched(true);
-                        }}
+                        onChange={e => setConfirmPassword(e.target.value)}
+                        onBlur={() => setIsConfirmPasswordTouched(true)}
                         className="password-input"
                         type="password"
                     />
@@ -139,26 +95,8 @@ function SignUpForm({ redirectPath, setIsSignedUpParentState }) {
                         && <p style={{color: "red"}}>Пароли не совпадают!</p>
                 }
 
-                <button disabled={(!canSubmit)} onClick={() => {
-                    event.preventDefault();
-
-                    signUp(
-                        username,
-                        password,
-                        isAdmin
-                    )
-                        .then(response => response.json())
-                        .then(responseData => {
-                            if (responseData.status === "SUCCESS") {
-                                setIsSignedUpParentState((prev) => (!prev));
-                            } else {
-                                setResponseError(responseData.details);
-                            }
-                        })
-                        .catch((error) => {
-                            console.error(error);
-                        })
-                }}>Sign Up
+                <button type="submit" disabled={!canSubmit || isSubmitting}>
+                    Sign Up
                 </button>
             </form>
             <br/>

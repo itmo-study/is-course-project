@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
-import {BASE_URL, httpClient} from "../../../shared/api/httpClient.js";
+import {httpClient} from "../../../shared/api/httpClient.js";
 
 const DataContext = createContext();
 
@@ -29,7 +29,6 @@ export const DataProvider = ({ children }) => {
 
     return (
         <DataContext.Provider value={{
-            BASE_URL,
             dlcs,
             survivorPerks, killerPerks
         }}>
