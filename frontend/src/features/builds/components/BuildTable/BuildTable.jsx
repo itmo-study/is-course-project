@@ -1,10 +1,10 @@
 import {useState} from "react";
 import {crudReadMany} from "../../../../shared/api/crud.js";
+import {BASE_URL} from "../../../../shared/api/httpClient.js";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 import {useAuth} from "../../../../shared/session/AuthContext.js";
 import DataTable from "../../../../shared/ui/DataTable/DataTable.jsx";
-import {useData} from "../../../catalog/context/DataProvider.jsx";
-import {setBuildApproval} from "../../api/buildApi.js";
+import {buildsPath, favoriteBuildsPath, setBuildApproval} from "../../api/buildApi.js";
 import {useFavoriteBuilds} from "../../hooks/useFavoriteBuilds.js";
 import BuildDetailsModal from "../BuildDetailsModal/BuildDetailsModal.jsx";
 import styles from "./BuildTable.module.css";
@@ -13,23 +13,21 @@ const perkColumns = ["perk 1", "perk 2", "perk 3", "perk 4"];
 const columns = ["id", ...perkColumns, "rating", "usageCount", "approvedByAdmin", "favorite"];
 
 function BuildTable({ side, favoritesOnly = false }) {
-    const { BASE_URL } = useData();
     const { hasRole } = useAuth();
     const { addNotification } = useNotification();
     const isAdmin = hasRole("ROLE_ADMIN");
-    const buildsUrl = `${BASE_URL}/build/${side}`;
-    const favoritesUrl = `${BASE_URL}/favorites/build/${side}`;
+    const tablePath = favoritesOnly ? favoriteBuildsPath(side) : buildsPath(side);
 
     const [selectedBuild, setSelectedBuild] = useState(null);
     const [reload, setReload] = useState(false);
     const [isApproving, setIsApproving] = useState(false);
     const reloadTable = () => setReload(prev => !prev);
-    const favorites = useFavoriteBuilds(favoritesUrl, favoritesOnly, reloadTable);
+    const favorites = useFavoriteBuilds(side, favoritesOnly, reloadTable);
 
     const changeApproval = async (id, approved) => {
         setIsApproving(true);
         try {
-            await setBuildApproval(buildsUrl, id, approved);
+            await setBuildApproval(side, id, approved);
             reloadTable();
         } catch (error) {
             addNotification(error.message, "error");
@@ -89,7 +87,7 @@ function BuildTable({ side, favoritesOnly = false }) {
             <DataTable
                 header={favoritesOnly ? "Избранные сборки" : null}
                 fetchData={crudReadMany}
-                baseUrl={favoritesOnly ? favoritesUrl : buildsUrl}
+                baseUrl={BASE_URL + tablePath}
                 tableReloadParentState={reload}
                 setTableReloadParentState={setReload}
                 columns={columns}

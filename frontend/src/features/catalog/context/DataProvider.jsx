@@ -1,8 +1,7 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
+import {BASE_URL} from "../../../shared/api/httpClient.js";
 
 const DataContext = createContext();
-
-const BASE_URL = "/api";
 
 export const DataProvider = ({ children }) => {
     const [dlcs, setDlcs] = useState(null);

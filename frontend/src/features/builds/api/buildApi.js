@@ -1,29 +1,20 @@
-async function request(url, method, signal) {
-    const response = await fetch(url, {
-        method,
-        signal,
-        headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("session-token")}`
-        }
-    });
-    const result = await response.json();
-    if (!response.ok || result.status !== "SUCCESS") {
-        throw new Error(result.details || "Не удалось выполнить запрос");
-    }
-    return result.data;
+import {httpClient} from "../../../shared/api/httpClient.js";
+
+export const buildsPath = side => `/build/${side}`;
+export const favoriteBuildsPath = side => `/favorites/build/${side}`;
+
+export function getFavoriteBuilds(side, signal) {
+    return httpClient.get(favoriteBuildsPath(side), { signal });
 }
 
-export function getFavoriteBuilds(url, signal) {
-    return request(url, "GET", signal);
+export function setBuildFavorite(side, buildId, favorite) {
+    const path = `${favoriteBuildsPath(side)}/${buildId}`;
+    return favorite ? httpClient.post(path) : httpClient.delete(path);
 }
 
-export function setBuildFavorite(url, buildId, favorite) {
-    return request(`${url}/${buildId}`, favorite ? "POST" : "DELETE");
-}
-
-export function setBuildApproval(url, buildId, approved) {
+export function setBuildApproval(side, buildId, approved) {
     // оптимистичное обновление можно сделать ?
-    return request(`${url}/${buildId}/approve?approved=${approved}`, "PUT");
+    return httpClient.put(`${buildsPath(side)}/${buildId}/approve`, { params: { approved } });
 }
 
 // TODO: rating -> ratings при согласовании путей для личных оценок
