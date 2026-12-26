@@ -28,7 +28,7 @@ const CreateMatchPage = () => {
         try {
             await httpClient.post(`/match/${characterRole}`, {
                 body: {
-                    build: {perks: selectedPerks, id: -1}, // TODO: id -- костыль (long -> Long)
+                    build: {perks: selectedPerks.map(({id}) => ({id}))}, // TODO: id -- костыль (long -> Long)
                     won: matchResult === "win"
                 }
             });

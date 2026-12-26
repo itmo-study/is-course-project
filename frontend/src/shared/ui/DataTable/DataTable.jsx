@@ -1,64 +1,24 @@
-import React, { useState, useEffect, useRef } from 'react';
-import styles from './DataTable.module.css';
+import {useEffect, useState} from "react";
+import styles from './DataTable.module.css'; // Предполагаемый импорт стилей
 import Pagination from "../Pagination/Pagination.jsx";
-import {useNotification} from "../../notifications/NotificationProvider.jsx"; // Предполагаемый импорт стилей
 
-/**
- * @callback FetchTableData
- * @param {string} path Путь относительно /api.
- * @param {Object} options
- * @param {number} options.page Номер страницы, начиная с нуля.
- * @param {number} options.pageSize
- * @param {string} options.filterValue
- * @param {string} options.filterColumn
- * @param {string} options.sortBy
- * @param {"ASC"|"DESC"} options.sortDirection
- * @param {AbortSignal} options.signal Сигнал отмены устаревшего запроса.
- * @returns {Promise<Object[] | {content: Object[], totalPages: number}>}
- * Полный массив для пагинации на клиенте или одну страницу с общим числом страниц.
- */
-
-/**
- * @param {Object} props
- * @param {FetchTableData} [props.fetchData] Загрузчик данных, обязателен при отсутствии rows.
- */
 const DataTable = ({
-                         header=null,
-                         rows=null,
-
-                         path,
-                         wsUrl,
-
-                         columns, // Массив строк для заголовков таблицы (например, ['id', 'name', 'description'])
-                         columnLabels, // Объект для отображения читаемых названий колонок (например, { id: 'ID', name: 'Название' })
-                         renderRow, // Функция для рендеринга строки таблицы (опционально)
-
-                         fetchData,
-
-                         tableReloadParentState,
-                         setTableReloadParentState,
-
-                         setAlertMessageParentState,
-                         setAlertStatusParentState
-                     }) => {
-    const { addNotification } = useNotification();
-
-    const [data, setData] = useState([]);
+    header,
+    rows,
+    columns, // Массив строк для заголовков таблицы (например, ['id', 'name', 'description'])
+    columnLabels, // Объект для отображения читаемых названий колонок (например, { id: 'ID', name: 'Название' })
+    renderRow, // Функция для рендеринга строки таблицы (опционально)
+    pagination,
+    onRefresh,
+    isLoading = false,
+    error
+}) => {
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(10);
-    const [filterValue, setFilterValue] = useState("");
-    const [filterColumn, setFilterColumn] = useState("");
-    const [sortBy, setSortBy] = useState("id");
-    const [sortDirection, setSortDirection] = useState("ASC");
-    const [isLoading, setIsLoading] = useState(true);
 
-    // ------ пагинационный фикс
-    const [serverPageCount, setServerPageCount] = useState(null);
-    const totalPages = serverPageCount ?? Math.ceil(data.length / pageSize);
-    const visibleRows = serverPageCount === null
-        ? data.slice(page * pageSize, (page + 1) * pageSize)
-        : data;
-    // ------
+    useEffect(() => {
+        setPage(0);
+    }, [rows]);
 
     const handlePageSizeChange = (newPageSize) => {
         const firstRow = page * pageSize;
@@ -66,148 +26,45 @@ const DataTable = ({
         setPageSize(newPageSize);
     };
 
-    const handleSelectChange = (event, setFunction) => {
-        setFunction(event.target.value);
+    const visibleRows = pagination ? rows : rows.slice(page * pageSize, (page + 1) * pageSize);
+    const controls = pagination ?? {
+        page,
+        pageSize,
+        totalPages: Math.ceil(rows.length / pageSize),
+        onPageChange: setPage,
+        onPageSizeChange: handlePageSizeChange
     };
 
-    const handleSearch = () => {
-        setTableReloadParentState((prev) => !prev);
-    };
-
-    const handleResetFilters = () => {
-        setPage(0);
-        setPageSize(10);
-        setFilterValue("");
-        setFilterColumn("");
-        setSortBy("id");
-        setSortDirection("ASC");
-        handleSearch();
-    };
-
-    useEffect(() => {
-        const controller = new AbortController();
-        const { signal } = controller;
-        const loadData = async () => {
-            try {
-                const result = await fetchData(path, {
-                    page, pageSize, filterValue, filterColumn, sortBy, sortDirection, signal
-                });
-                if (signal.aborted) return;
-
-                const items = result.content ?? result; // TODO: пагинационный фикс
-                const pageCount = result.totalPages ?? Math.ceil(items.length / pageSize);
-                setData(items);
-                setServerPageCount(result.totalPages ?? null);
-                if (page >= pageCount) setPage(Math.max(0, pageCount - 1));
-            } catch (error) {
-                if (signal.aborted) return;
-                console.error("Error fetching data:", error);
-                addNotification(error.message, "error");
-            } finally {
-                // setTableReloadParentState(false); // TODO: пока не очень понятно но ладно
-                if (!signal.aborted) setIsLoading(false);
-            }
-        };
-
-        rows ? setData(rows) : loadData();
-        return () => controller.abort();
-    }, [fetchData, path, page, pageSize, tableReloadParentState]);
-
-/*
-    // WebSocket
-    const wsRef = useRef(null);
-    useEffect(() => {
-        wsRef.current = new WebSocket(wsUrl);
-        wsRef.current.onopen = () => console.log("[WS] Connection opened.");
-        wsRef.current.onmessage = (event) => {
-            console.log("[WS] Event: ", event.data);
-            setTableReloadParentState((prev) => !prev);
-        };
-        wsRef.current.onerror = (error) => console.log("[WS] Error: ", error);
-        return () => {
-            if (wsRef.current) {
-                wsRef.current.close();
-            }
-            console.log('[WS] Connection closed.');
-        };
-    }, [WS_URL]);
-*/
+    const message = isLoading ? "Загрузка данных..." : error;
 
     return (
         <>
-            {header && <h2>{header}</h2>}
-
-            {/* TODO: временная мера, пока фильтрация и сортировка отсутствуют */}
-{/*            <div className={styles.filterBlock}>
-                <div className={styles.filterBlockSection}>
-                    <label>
-                        Filter by column:
-                        <select value={filterColumn} onChange={(event) => handleSelectChange(event, setFilterColumn)}>
-                            <option value="" disabled>Select an option</option>
-                            {columns && columns.map((col, index) => (
-                                <option key={index} value={col}>
-                                    {columnLabels?.[col] || col}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label>
-                        <input
-                            value={filterValue}
-                            onChange={(e) => setFilterValue(e.target.value)}
-                            type="text"
-                            placeholder="key word"
-                        />
-                    </label>
+            {(header || onRefresh) && (
+                <div className={styles.header}>
+                    {header && <h2>{header}</h2>}
+                    {onRefresh && <button onClick={onRefresh} disabled={isLoading}>Обновить</button>}
                 </div>
-
-                <div className={styles.filterBlockSection}>
-                    <label>
-                        Sort by column:
-                        <select value={sortBy} onChange={(event) => handleSelectChange(event, setSortBy)}>
-                            <option value="id">id</option>
-                            {columns && columns.map((col, index) => (
-                                <option key={index} value={col}>
-                                    {columnLabels?.[col] || col}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label>
-                        <button onClick={() => setSortDirection((prev) => (prev === "ASC" ? "DESC" : "ASC"))}>
-                            {sortDirection}
-                        </button>
-                    </label>
-                </div>
-                <button onClick={handleSearch}>Find</button>
-                <button onClick={handleResetFilters}>Reset</button>
-            </div>*/}
+            )}
 
             <div className={styles.tableWrapper}>
                 <table className={styles.dataTable}>
                     <thead>
                     <tr>
-                        {columns && columns.map((col, index) => (
-                            <th key={index}>{columnLabels?.[col] || col}</th>
+                        {columns.map(col => (
+                            <th key={col}>{columnLabels?.[col] ?? col}</th>
                         ))}
                     </tr>
                     </thead>
                     <tbody>
-                    {isLoading && (
+                    {message || !rows.length ? (
                         <tr>
-                            <td colSpan={columns?.length || 1}>Загрузка данных...</td>
+                            <td colSpan={columns.length}>{message || "Данные отсутствуют"}</td>
                         </tr>
-                    )}
-                    {!isLoading && (!data || !data.length) && (
-                        <tr>
-                            <td colSpan={columns?.length || 1}>Данные отсутствуют</td>
-                        </tr>
-                    )}
-                    {visibleRows.map((item, rowIndex) => (
+                    ) : visibleRows.map((item, rowIndex) => (
                         renderRow ? renderRow(item, rowIndex) : (
-                            <tr key={item.id || rowIndex}>
-                                {columns.map((col, colIndex) => (
-                                    <td key={colIndex}>{item[col]}</td>
+                            <tr key={item.id ?? rowIndex}>
+                                {columns.map(col => (
+                                    <td key={col}>{item[col]}</td>
                                 ))}
                             </tr>
                         )
@@ -216,13 +73,7 @@ const DataTable = ({
                 </table>
             </div>
 
-            <Pagination
-                page={page}
-                pageSize={pageSize}
-                totalPages={totalPages}
-                onPageChange={setPage}
-                onPageSizeChange={handlePageSizeChange}
-            />
+            {!message && rows.length > 0 && <Pagination {...controls} />}
         </>
     );
 };

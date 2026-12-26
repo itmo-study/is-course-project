@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {fetchCollection} from "../../../../shared/api/collectionApi.js";
+import {useTableData} from "../../../../shared/hooks/useTableData.js";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
 import {useAuth} from "../../../../shared/session/AuthContext.js";
 import DataTable from "../../../../shared/ui/DataTable/DataTable.jsx";
@@ -9,7 +9,19 @@ import BuildDetailsModal from "../BuildDetailsModal/BuildDetailsModal.jsx";
 import styles from "./BuildTable.module.css";
 
 const perkColumns = ["perk 1", "perk 2", "perk 3", "perk 4"];
-const columns = ["id", ...perkColumns, "rating", "usageCount", "approvedByAdmin", "favorite"];
+const columns = ["id", ...perkColumns, "rating", "usageCount", "approvedByAdmin", "favorite", "actions"];
+const columnLabels = {
+    id: "ID",
+    "perk 1": "Перк 1",
+    "perk 2": "Перк 2",
+    "perk 3": "Перк 3",
+    "perk 4": "Перк 4",
+    rating: "Рейтинг",
+    usageCount: "Популярность",
+    approvedByAdmin: "Одобрено",
+    favorite: "Избранное",
+    actions: "Действия"
+};
 
 function BuildTable({ side, favoritesOnly = false }) {
     const { hasRole } = useAuth();
@@ -17,17 +29,17 @@ function BuildTable({ side, favoritesOnly = false }) {
     const isAdmin = hasRole("ROLE_ADMIN");
     const tablePath = favoritesOnly ? favoriteBuildsPath(side) : buildsPath(side);
 
-    const [selectedBuild, setSelectedBuild] = useState(null);
-    const [reload, setReload] = useState(false);
+    const {rows, isLoading, error, pagination, refresh} = useTableData(tablePath);
+    const [selectedBuildId, setSelectedBuildId] = useState(null);
+    const selectedBuild = rows.find(build => build.id === selectedBuildId);
     const [isApproving, setIsApproving] = useState(false);
-    const reloadTable = () => setReload(prev => !prev);
-    const favorites = useFavoriteBuilds(side, favoritesOnly, reloadTable);
+    const favorites = useFavoriteBuilds(side, favoritesOnly, refresh);
 
     const changeApproval = async (id, approved) => {
         setIsApproving(true);
         try {
             await setBuildApproval(side, id, approved);
-            reloadTable();
+            refresh();
         } catch (error) {
             addNotification(error.message, "error");
         } finally {
@@ -38,7 +50,7 @@ function BuildTable({ side, favoritesOnly = false }) {
     const renderRow = (build) => {
         const favorite = favorites.isFavorite(build.id);
         return (
-            <tr key={build.id} onClick={() => setSelectedBuild(build)}>
+            <tr key={build.id}>
                 <td>{build.id}</td>
                 {/* "perk 1" -> 0 */}
                 {perkColumns.map((column, index) => (
@@ -46,7 +58,7 @@ function BuildTable({ side, favoritesOnly = false }) {
                 ))}
                 <td>{build.rating}*</td>
                 <td>{build.usageCount}</td>
-                <td onClick={isAdmin ? event => event.stopPropagation() : undefined}>
+                <td>
                     {isAdmin ? (
                         <input
                             type="checkbox"
@@ -57,11 +69,11 @@ function BuildTable({ side, favoritesOnly = false }) {
                         />
                     ) : (
                         <b style={{color: build.approvedByAdmin ? "green" : "red"}}>
-                            {String(build.approvedByAdmin)}
+                            {build.approvedByAdmin ? "Да" : "Нет"}
                         </b>
                     )}
                 </td>
-                <td onClick={event => event.stopPropagation()}>
+                <td>
                     <button
                         className={favorite ? styles.inFavorite : styles.notInFavorite}
                         aria-label={favorite ? "Удалить из избранного" : "Добавить в избранное"}
@@ -70,6 +82,9 @@ function BuildTable({ side, favoritesOnly = false }) {
                     >
                         <i className={favorite ? "fas fa-heart" : "far fa-heart"}/>
                     </button>
+                </td>
+                <td>
+                    <button onClick={() => setSelectedBuildId(build.id)}>Открыть</button>
                 </td>
             </tr>
         );
@@ -85,19 +100,21 @@ function BuildTable({ side, favoritesOnly = false }) {
             )}
             <DataTable
                 header={favoritesOnly ? "Избранные сборки" : null}
-                fetchData={fetchCollection}
-                path={tablePath}
-                tableReloadParentState={reload}
-                setTableReloadParentState={setReload}
+                rows={rows}
+                isLoading={isLoading}
+                error={error}
+                pagination={pagination}
+                onRefresh={refresh}
                 columns={columns}
+                columnLabels={columnLabels}
                 renderRow={renderRow}
             />
             {selectedBuild && (
                 <BuildDetailsModal
                     build={selectedBuild}
                     side={side}
-                    onClose={() => setSelectedBuild(null)}
-                    onRatingChange={reloadTable}
+                    onClose={() => setSelectedBuildId(null)}
+                    onRatingChange={refresh}
                 />
             )}
         </>

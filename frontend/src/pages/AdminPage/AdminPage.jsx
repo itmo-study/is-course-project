@@ -2,15 +2,14 @@ import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./AdminPage.module.css";
 import React, {useEffect, useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
-import {fetchCollection} from "../../shared/api/collectionApi.js";
+import {useTableData} from "../../shared/hooks/useTableData.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 
 function AdminPage({ pageTitle }) {
 
     const [characterRole, setCharacterRole] = useState("killer");
 
-    const [reloadKillerLogTable, setReloadKillerLogTable] = useState(false);
-    const [reloadSurvivorLogTable, setReloadSurvivorLogTable] = useState(false);
+    const log = useTableData(`/approve-build/${characterRole}`);
 
     useEffect(() => {
         document.title = pageTitle;
@@ -33,10 +32,11 @@ function AdminPage({ pageTitle }) {
                 <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
                     <DataTable
                         header="Журнал изменений подтверждений"
-                        fetchData={fetchCollection}
-                        path={`/approve-build/${characterRole}`}
-                        tableReloadParentState={characterRole === "survivor" ? reloadSurvivorLogTable : reloadKillerLogTable}
-                        setTableReloadParentState={characterRole === "survivor" ? setReloadSurvivorLogTable : setReloadKillerLogTable}
+                        rows={log.rows}
+                        isLoading={log.isLoading}
+                        error={log.error}
+                        pagination={log.pagination}
+                        onRefresh={log.refresh}
                         columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"]}
 
                         renderRow={(item, rowIndex) => {

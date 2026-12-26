@@ -3,7 +3,7 @@ import styles from './CharacterCard.module.css';
 import PerkList from "../../../perks/components/PerkList/PerkList.jsx";
 
 const CharacterCard = ({ character, imageUrl }) => {
-    const { id, name, lore, perks } = character;
+    const { name, lore, perks } = character;
 
     return (
         <div className={styles.card}>
@@ -13,11 +13,8 @@ const CharacterCard = ({ character, imageUrl }) => {
                 )}
                 <div className={styles.header}>
                     <h2 className={styles.title}>{name}</h2>
-                    <p className={styles.id}>Character ID: {id}</p>
                 </div>
-                <p className={styles.description}>
-                    {lore || 'История отсутствует'}
-                </p>
+                {lore?.trim() && <p className={styles.description}>{lore}</p>}
             </div>
             <div className={styles.perksSection}>
                 <h3 className={styles.perksTitle}>Перки</h3>

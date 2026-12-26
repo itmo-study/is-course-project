@@ -3,7 +3,7 @@ import styles from "./ProfilePage.module.css";
 import React, {useEffect, useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {httpClient} from "../../shared/api/httpClient.js";
-import {fetchCollection} from "../../shared/api/collectionApi.js";
+import {useTableData} from "../../shared/hooks/useTableData.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useAuth} from "../../shared/session/AuthContext.js";
 import CollapseToggle from "../../shared/ui/CollapseToggle/CollapseToggle.jsx";
@@ -22,8 +22,7 @@ function ProfilePage({ pageTitle }) {
     const [isMatchHistoryCollapsed, setIsMatchHistoryCollapsed] = useState(true);
     const [matchCharacterRole, setMatchCharacterRole] = useState("killer");
     // ------
-    const [reloadKillerMatchTable, setReloadKillerMatchTable] = useState(false);
-    const [reloadSurvivorMatchTable, setReloadSurvivorMatchTable] = useState(false);
+    const history = useTableData(isMatchHistoryCollapsed ? null : `/match/${matchCharacterRole}`);
     // ------
     const [userSurvivorMatchStats, setUserSurvivorMatchStats] = useState(null);
     const [userKillerMatchStats, setUserKillerMatchStats] = useState(null);
@@ -127,10 +126,11 @@ function ProfilePage({ pageTitle }) {
                     <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
                         <DataTable
                             header="Добавленные матчи"
-                            fetchData={fetchCollection}
-                            path={`/match/${matchCharacterRole}`}
-                            tableReloadParentState={matchCharacterRole === "survivor" ? reloadSurvivorMatchTable : reloadKillerMatchTable}
-                            setTableReloadParentState={matchCharacterRole === "survivor" ? setReloadSurvivorMatchTable : setReloadKillerMatchTable}
+                            rows={history.rows}
+                            isLoading={history.isLoading}
+                            error={history.error}
+                            pagination={history.pagination}
+                            onRefresh={history.refresh}
                             columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "won", "createdAt"]}
 
                             renderRow={(item, rowIndex) => {

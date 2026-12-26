@@ -7,6 +7,10 @@ function hasPerkLists(characters) {
     return Array.isArray(characters) && characters.every(character => Array.isArray(character?.perks));
 }
 
+function getCharacterPerks(character) {
+    return character.perks.map(perk => ({...perk, characterName: character.name}));
+}
+
 export const DataProvider = ({ children }) => {
     const [catalog, setCatalog] = useState({status: "idle", dlcs: []});
     const {status, dlcs} = catalog;
@@ -42,9 +46,9 @@ export const DataProvider = ({ children }) => {
     }, [status]);
 
     const survivorPerks = useMemo(() =>
-        dlcs.flatMap(dlc => dlc.survivors.flatMap(survivor => survivor.perks)), [dlcs]);
+        dlcs.flatMap(dlc => dlc.survivors.flatMap(getCharacterPerks)), [dlcs]);
     const killerPerks = useMemo(() =>
-        dlcs.flatMap(dlc => dlc.killers.flatMap(killer => killer.perks)), [dlcs]);
+        dlcs.flatMap(dlc => dlc.killers.flatMap(getCharacterPerks)), [dlcs]);
 
     return (
         <DataContext.Provider value={{
