@@ -9,11 +9,7 @@ import {useAuth} from "../../shared/session/AuthContext.js";
 import CollapseToggle from "../../shared/ui/CollapseToggle/CollapseToggle.jsx";
 import BuildTable from "../../features/builds/components/BuildTable/BuildTable.jsx";
 
-function ProfilePage({ pageTitle }) {
-    useEffect(() => {
-        document.title = pageTitle;
-    })
-
+function ProfilePage() {
     const [isFavoritesCollapsed, setIsFavoritesCollapsed] = useState(true);
     const [favoriteCharacterRole, setFavoriteCharacterRole] = useState("killer");
     // ------
@@ -79,6 +75,7 @@ function ProfilePage({ pageTitle }) {
                     )}
                 </div>
                 <div className={styles.container + " " + styles.centerer}>
+                    <h2>Избранное</h2>
                     <div className={styles.switchContainer}>
                         <CollapseToggle
                             isOpen={isFavoritesCollapsed}
@@ -106,6 +103,7 @@ function ProfilePage({ pageTitle }) {
                 )}
 
                 <div className={styles.container + " " + styles.centerer}>
+                    <h2>История матчей</h2>
                     <div className={styles.switchContainer}>
                         <CollapseToggle
                             isOpen={isMatchHistoryCollapsed}
@@ -125,7 +123,6 @@ function ProfilePage({ pageTitle }) {
                 {!isMatchHistoryCollapsed && (
                     <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
                         <DataTable
-                            header="Добавленные матчи"
                             rows={history.rows}
                             isLoading={history.isLoading}
                             error={history.error}

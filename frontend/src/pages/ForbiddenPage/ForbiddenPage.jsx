@@ -1,12 +1,7 @@
-import {useEffect} from "react";
 import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./ForbiddenPage.module.css";
 
-function ForbiddenPage({ pageTitle }) {
-    useEffect(() => {
-        document.title = pageTitle;
-    })
-
+function ForbiddenPage() {
     return (
         <>
             <NavigationBar/>

@@ -1,19 +1,14 @@
 import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./AdminPage.module.css";
-import React, {useEffect, useState} from "react";
+import {useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {useTableData} from "../../shared/hooks/useTableData.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 
-function AdminPage({ pageTitle }) {
-
+function AdminPage() {
     const [characterRole, setCharacterRole] = useState("killer");
 
     const log = useTableData(`/approve-build/${characterRole}`);
-
-    useEffect(() => {
-        document.title = pageTitle;
-    })
 
     return (
         <>

@@ -1,15 +1,11 @@
 import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./CatalogPage.module.css";
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import PerkTable from "../../features/perks/components/PerkTable/PerkTable.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import BuildTable from "../../features/builds/components/BuildTable/BuildTable.jsx";
 
-function CatalogPage({ pageTitle }) {
-    useEffect(() => {
-        document.title = pageTitle;
-    })
-
+function CatalogPage() {
     const [characterRole, setCharacterRole] = useState("killer");
     const [catalogType, setCatalogType] = useState("build");
 

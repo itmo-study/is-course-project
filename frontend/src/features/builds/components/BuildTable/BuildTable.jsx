@@ -99,7 +99,6 @@ function BuildTable({ side, favoritesOnly = false }) {
                 </p>
             )}
             <DataTable
-                header={favoritesOnly ? "Избранные сборки" : null}
                 rows={rows}
                 isLoading={isLoading}
                 error={error}
