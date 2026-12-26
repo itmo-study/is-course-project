@@ -1,37 +1,54 @@
-import React, { createContext, useState, useEffect, useContext } from "react";
+import {createContext, useCallback, useContext, useEffect, useMemo, useState} from "react";
 import {httpClient} from "../../../shared/api/httpClient.js";
 
 const DataContext = createContext();
 
-export const DataProvider = ({ children }) => {
-    const [dlcs, setDlcs] = useState(null);
+function hasPerkLists(characters) {
+    return Array.isArray(characters) && characters.every(character => Array.isArray(character?.perks));
+}
 
-    const [survivorPerks, setSurvivorPerks] = useState([]);
-    const [killerPerks, setKillerPerks] = useState([]);
+export const DataProvider = ({ children }) => {
+    const [catalog, setCatalog] = useState({status: "idle", dlcs: []});
+    const {status, dlcs} = catalog;
+    const loadCatalog = useCallback(() => {
+        setCatalog({status: "loading", dlcs: []});
+    }, []);
 
     useEffect(() => {
+        if (status !== "loading") return;
+
         const controller = new AbortController();
         const { signal } = controller;
 
         const loadDlcs = async () => {
             try {
-                const items = await httpClient.get("/dlc", { signal });
+                const items = await httpClient.get("/dlc", {signal, auth: false});
                 if (signal.aborted) return;
-                setDlcs(items);
-                setSurvivorPerks(items.flatMap(dlc => dlc.survivors.flatMap(survivor => survivor.perks)));
-                setKillerPerks(items.flatMap(dlc => dlc.killers.flatMap(killer => killer.perks)));
+                if (!Array.isArray(items) || !items.every(dlc =>
+                    hasPerkLists(dlc?.survivors) && hasPerkLists(dlc?.killers)
+                )) {
+                    throw new Error("Сервер вернул некорректный каталог");
+                }
+                setCatalog({status: "ready", dlcs: items});
             } catch (error) {
-                if (!signal.aborted) console.error(error);
+                if (!signal.aborted) {
+                    setCatalog({status: "error", dlcs: [], error: error.message});
+                }
             }
         };
 
         loadDlcs();
         return () => controller.abort();
-    }, []);
+    }, [status]);
+
+    const survivorPerks = useMemo(() =>
+        dlcs.flatMap(dlc => dlc.survivors.flatMap(survivor => survivor.perks)), [dlcs]);
+    const killerPerks = useMemo(() =>
+        dlcs.flatMap(dlc => dlc.killers.flatMap(killer => killer.perks)), [dlcs]);
 
     return (
         <DataContext.Provider value={{
-            dlcs,
+            ...catalog, loadCatalog,
             survivorPerks, killerPerks
         }}>
             {children}
@@ -39,4 +56,13 @@ export const DataProvider = ({ children }) => {
     );
 };
 
-export const useData = () => useContext(DataContext);
+export const useData = () => {
+    const data = useContext(DataContext);
+    const {status, loadCatalog} = data;
+
+    useEffect(() => {
+        if (status === "idle") loadCatalog();
+    }, [status, loadCatalog]);
+
+    return {...data, isLoading: status === "idle" || status === "loading"};
+};

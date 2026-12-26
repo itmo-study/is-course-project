@@ -1,54 +1,9 @@
-import React, { useState, useEffect } from 'react';
 // import styles from './Text.module.css';
-import DlcCatalogContent from "./DlcCatalogContent.jsx";
-import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
+import DlcList from "../DlcList/DlcList.jsx";
+import {useData} from "../../../catalog/context/DataProvider.jsx";
 
-const DlcCatalog = ({
-                              dynamicData=null,
-
-                              path,
-                              wsUrl,
-
-                              tags,
-
-                              fetchData,
-
-                              contentReloadParentState,
-                              setContentReloadParentState,
-
-                              setAlertMessageParentState,
-                              setAlertStatusParentState
-                          }) => {
-    const { addNotification } = useNotification();
-
-    const [data, setData] = useState([]);
-
-    const [isLoading, setIsLoading] = useState(true);
-    const [errorMessage, setErrorMessage] = useState("");
-
-    useEffect(() => {
-        const controller = new AbortController();
-        const { signal } = controller;
-        const loadData = async () => {
-            try {
-                const items = await fetchData(path, { signal });
-                if (!signal.aborted) setData(items);
-            } catch (error) {
-                if (signal.aborted) return;
-                setErrorMessage(error.message);
-                console.error("Error fetching data:", error);
-                addNotification(error.message, "error");
-            } finally {
-                if (!signal.aborted) {
-                    setContentReloadParentState(false);
-                    setIsLoading(false);
-                }
-            }
-        };
-
-        dynamicData ? setData(dynamicData) : loadData();
-        return () => controller.abort();
-    }, [fetchData, path, contentReloadParentState]);
+const DlcCatalog = () => {
+    const {dlcs, isLoading, error, loadCatalog} = useData();
 
     /*
         // WebSocket
@@ -70,19 +25,18 @@ const DlcCatalog = ({
         }, [WS_URL]);
     */
 
+    if (isLoading) return <p>Загрузка данных...</p>;
+    if (error) {
+        return (
+            <p>
+                Не удалось загрузить каталог. {error}{" "}
+                <button onClick={loadCatalog}>Повторить</button>
+            </p>
+        );
+    }
+    if (dlcs.length === 0) return <p>Данные отсутствуют.</p>;
 
-    return (
-        <>
-            {isLoading && <p>Загрузка данных...</p>}
-            {!isLoading && data.length === 0 && (
-                <>
-                    <p>Данные отсутствуют.</p>
-                    {errorMessage && <p>{errorMessage}</p>}
-                </>
-            )}
-            {!isLoading && <DlcCatalogContent data={data}/>}
-        </>
-    );
+    return <DlcList dlcs={dlcs} />;
 };
 
 export default DlcCatalog;
