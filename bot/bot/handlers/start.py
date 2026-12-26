@@ -1,15 +1,14 @@
-import requests
 import logging
+import requests
+from bot.config import API_URL
 from telegram import Update
 from telegram.ext import (
-    Application,
     CommandHandler,
     MessageHandler,
     filters,
     ContextTypes,
     ConversationHandler,
 )
-from bot.config import API_URL
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

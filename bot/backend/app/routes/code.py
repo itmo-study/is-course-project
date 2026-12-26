@@ -1,11 +1,11 @@
-from flask import Blueprint, request, jsonify, current_app
+import logging
+import threading
 from backend.app.database import db
-from backend.app.models.session import Session
 from backend.app.models.code import Code
+from backend.app.models.session import Session
 from backend.app.models.user import User
 from backend.app.tasks.code import send_codes
-import threading
-import logging
+from flask import Blueprint, request, jsonify, current_app
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

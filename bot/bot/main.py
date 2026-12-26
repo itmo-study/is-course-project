@@ -1,8 +1,7 @@
 import logging
-from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters
-from bot.config import TELEGRAM_TOKEN, API_URL
+from bot.config import TELEGRAM_TOKEN
 from bot.handlers.start import conv_handler
-from bot.handlers.test import echo
+from telegram.ext import ApplicationBuilder
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

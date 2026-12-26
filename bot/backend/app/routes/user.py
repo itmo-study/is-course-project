@@ -1,8 +1,8 @@
-from flask import Blueprint, request, jsonify, current_app
+import logging
+import requests
 from backend.app.database import db
 from backend.app.models.user import User
-import requests
-import logging
+from flask import Blueprint, request, jsonify, current_app
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

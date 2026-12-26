@@ -1,8 +1,9 @@
 from flask import Flask
+
 from .config import Config
 from .database import db
-from .routes.user import user_bp
 from .routes.code import code_bp
+from .routes.user import user_bp
 
 
 def create_app():

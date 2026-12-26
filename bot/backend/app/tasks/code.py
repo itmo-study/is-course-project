@@ -1,12 +1,11 @@
-import random
-import string
-import threading
-import time
-import requests
-from backend.app.database import db
-from backend.app.models.session import Session
-from backend.app.models.code import Code
 import logging
+import random
+import requests
+import string
+import time
+from backend.app.database import db
+from backend.app.models.code import Code
+from backend.app.models.session import Session
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
