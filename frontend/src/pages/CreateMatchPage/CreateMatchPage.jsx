@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {httpClient} from "../../shared/api/httpClient.js";
 import Modal from "../../shared/ui/Modal/Modal.jsx";
 import PerkSelector from "../../features/perks/components/PerkSelector/PerkSelector.jsx";
+import {toPerkRefs} from "../../features/perks/perkSlots.js";
 import styles from "./CreateMatchPage.module.css";
 import perkImage from "../../assets/images/perk-placeholder.png";
 import { useData } from "../../features/catalog/context/DataProvider.jsx";
@@ -14,27 +15,36 @@ const CreateMatchPage = () => {
 
     const [selectedPerks, setSelectedPerks] = useState([]);
     const [isPerkSelectorOpen, setIsPerkSelectorOpen] = useState(false);
-
-    const handleSelect = (selectedPerks) => {
-        setSelectedPerks(selectedPerks);
-    };
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const {killerPerks, survivorPerks, isLoading, error, loadCatalog} = useData();
 
     const [characterRole, setCharacterRole] = useState("killer");
     const [matchResult, setMatchResult] = useState("win");
+    const isBusy = isSubmitting || isPerkSelectorOpen;
+    const canSubmit = !isBusy && !isLoading && !error;
+
+    const changeRole = (role) => {
+        if (role === characterRole) return;
+        setCharacterRole(role);
+        setSelectedPerks([]);
+    };
 
     const submitMatch = async () => {
+        if (!canSubmit) return;
+        setIsSubmitting(true);
         try {
             await httpClient.post(`/match/${characterRole}`, {
                 body: {
-                    build: {perks: selectedPerks.map(({id}) => ({id}))}, // TODO: id -- костыль (long -> Long)
+                    build: {perks: toPerkRefs(selectedPerks)}, // TODO: id -- костыль (long -> Long)
                     won: matchResult === "win"
                 }
             });
             addNotification("Успешно добавлены результаты матча!", "success");
         } catch (error) {
             addNotification("Ошибка при добавлении результатов матча!\n" + error.message, "error");
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -57,7 +67,8 @@ const CreateMatchPage = () => {
                             {label: "Survivor", value: "survivor"}
                         ]}
                         selected={characterRole}
-                        onChange={setCharacterRole}
+                        onChange={changeRole}
+                        disabled={isBusy}
                     />
                     <ToggleSwitch
                         options={[
@@ -66,8 +77,10 @@ const CreateMatchPage = () => {
                         ]}
                         selected={matchResult}
                         onChange={setMatchResult}
+                        disabled={isBusy}
                     />
                     <div className={styles.selectedPerks}>
+                        {selectedPerks.length === 0 && <span>Без перков</span>}
                         {selectedPerks.map(perk => (
                             <div key={perk.id} className={styles.perkItem}>
                                 <img src={perkImage} alt={perk.name}/>
@@ -78,30 +91,30 @@ const CreateMatchPage = () => {
                     <button
                         className={styles.selectButton}
                         onClick={() => setIsPerkSelectorOpen(true)}
-                        disabled={isLoading || !!error}
+                        disabled={!canSubmit}
                     >
-                        Выбрать перк
+                        Выбрать перки
                     </button>
                     <button
                         className={styles.selectButton}
                         onClick={submitMatch}
-                        disabled={isLoading || !!error}
+                        disabled={!canSubmit}
                     >
-                        Отправить
+                        {isSubmitting ? "Отправка..." : "Отправить"}
                     </button>
                 </div>
-                <Modal
-                    isOpen={isPerkSelectorOpen}
-                    setIsOpen={setIsPerkSelectorOpen}
-                >
-                    <h2>Выберите перки</h2>
-                    <PerkSelector
-                        onSelect={handleSelect}
-                        closeModal={() => setIsPerkSelectorOpen(false)}
-                        allPerks={characterRole === "killer" ? killerPerks : survivorPerks}
-                    />
-                    <button onClick={() => setIsPerkSelectorOpen(false)}>Закрыть</button>
-                </Modal>
+                {isPerkSelectorOpen && (
+                    <Modal isOpen setIsOpen={setIsPerkSelectorOpen}>
+                        <h2>Выберите перки</h2>
+                        <PerkSelector
+                            initialPerks={selectedPerks}
+                            onSelect={setSelectedPerks}
+                            closeModal={() => setIsPerkSelectorOpen(false)}
+                            allPerks={characterRole === "killer" ? killerPerks : survivorPerks}
+                        />
+                        <button onClick={() => setIsPerkSelectorOpen(false)}>Закрыть</button>
+                    </Modal>
+                )}
             </div>
         </>
     );

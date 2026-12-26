@@ -74,7 +74,12 @@
     transition: background-color 0.2s ease-in-out;
 }
 
-.selectButton:hover {
+.selectButton:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.selectButton:enabled:hover {
     background-color: var(--hover-color); /* Более темный оттенок для hover */
 }
 

@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import {useState} from 'react';
+import {perkSlotCount} from "../../perkSlots.js";
 import styles from './PerkSelector.module.css';
 import perkImage from '../../../../assets/images/perk-placeholder.png';
 
-const PerkSelector = ({ onSelect, closeModal, allPerks }) => {
+const PerkSelector = ({ initialPerks, onSelect, closeModal, allPerks }) => {
     const [searchTerm, setSearchTerm] = useState('');
-    const [selectedPerks, setSelectedPerks] = useState([]);
+    const [selectedPerks, setSelectedPerks] = useState(initialPerks);
+    const isSelected = perk => selectedPerks.some(selected => selected.id === perk.id);
 
     // Фильтрация перков по поисковому запросу
     const filteredPerks = allPerks.filter(perk =>
@@ -12,25 +14,18 @@ const PerkSelector = ({ onSelect, closeModal, allPerks }) => {
     );
 
     const handleSelect = (perk) => {
-        if (selectedPerks.includes(perk)) {
+        if (isSelected(perk)) {
             // Если перк уже выбран, удаляем его
-            const newSelected = selectedPerks.filter(p => p.id !== perk.id);
-            setSelectedPerks(newSelected);
-            onSelect(newSelected); // Передаем обновленный список в родительский компонент
-        } else if (selectedPerks.length < 4) {
+            setSelectedPerks(selectedPerks.filter(p => p.id !== perk.id));
+        } else if (selectedPerks.length < perkSlotCount) {
             // Если перк не выбран и есть место, добавляем его
-            const newSelected = [...selectedPerks, perk];
-            setSelectedPerks(newSelected);
-            onSelect(newSelected); // Передаем обновленный список в родительский компонент
+            setSelectedPerks([...selectedPerks, perk]);
         }
     };
 
     const handleConfirm = () => {
-        if (selectedPerks.length === 4) {
-            closeModal(); // Закрываем модальное окно только после подтверждения
-        } else {
-            alert('Пожалуйста, выберите ровно 4 перка.');
-        }
+        onSelect(selectedPerks); // Передаем обновленный список в родительский компонент
+        closeModal(); // Закрываем модальное окно только после подтверждения
     };
 
     return (
@@ -47,12 +42,12 @@ const PerkSelector = ({ onSelect, closeModal, allPerks }) => {
                         key={perk.id}
                         onClick={() => handleSelect(perk)}
                         className={`${styles.perkItem} ${
-                            selectedPerks.includes(perk) ? styles.selected : ''
+                            isSelected(perk) ? styles.selected : ''
                         }`}
                     >
                         <div className={styles.perkWrapper}>
                             <img src={perkImage} alt={perk.name} />
-                            {selectedPerks.includes(perk) && (
+                            {isSelected(perk) && (
                                 <span
                                     className={styles.removeIcon}
                                     onClick={(e) => {
@@ -71,9 +66,8 @@ const PerkSelector = ({ onSelect, closeModal, allPerks }) => {
             <button
                 className={styles.confirmButton}
                 onClick={handleConfirm}
-                disabled={selectedPerks.length !== 4}
             >
-                Подтвердить выбор ({selectedPerks.length}/4)
+                Подтвердить выбор ({selectedPerks.length}/{perkSlotCount})
             </button>
         </div>
     );
