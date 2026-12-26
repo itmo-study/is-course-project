@@ -29,12 +29,10 @@ public class FavoriteBuildService {
     @TransactionAttribute
     public List<?> getFavorites(Side side, Long userId) {
         return switch (side) {
-            // пока не работает корректно
             case SURVIVOR ->
                 userRepository.getFavoriteSurvivorBuilds(userId).stream()
                         .map(SurvivorBuildDto::fromEntity)
                         .toList();
-            // пока не работает корректно
             case KILLER ->
                 userRepository.getFavoriteKillerBuilds(userId).stream()
                         .map(KillerBuildDto::fromEntity)

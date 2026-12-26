@@ -31,7 +31,6 @@ public class KillerPerkDto {
         perk.setId(this.id);
         perk.setName(this.name);
         perk.setDescription(this.description);
-        // killer устанавливается отдельно через сервис
         return perk;
     }
 }

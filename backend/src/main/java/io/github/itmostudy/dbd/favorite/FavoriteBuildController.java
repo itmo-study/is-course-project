@@ -35,7 +35,6 @@ public class FavoriteBuildController {
             @PathParam("side") Side side,
             @PathParam("buildId") Long buildId,
             @Context SecurityContext securityContext) {
-        // пока не работает корректно
         favoriteBuildService.addFavorite(side, userId(securityContext), buildId);
         return ApiResponse.success();
     }

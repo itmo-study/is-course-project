@@ -9,7 +9,7 @@ const ToggleSwitch = ({ options, selected, onChange, disabled = false }) => {
                 <button
                     key={option.value}
                     disabled={disabled}
-                    className={`${styles.toggleOption} ${selected === option.value ? styles.active : ''}`}//`toggle-option ${selected === option.value ? 'active' : ''}`
+                    className={`${styles.toggleOption} ${selected === option.value ? styles.active : ''}`}
                     onClick={() => onChange(option.value)}
                 >
                     {option.label}

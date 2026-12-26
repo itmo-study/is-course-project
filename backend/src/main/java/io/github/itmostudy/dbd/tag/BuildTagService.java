@@ -81,7 +81,6 @@ public class BuildTagService {
             case SURVIVOR -> {
                 // получаем managed
                 SurvivorBuild build = requireBuild(survivorBuildRepository, buildId);
-                // обновляем тег
                 SurvivorBuildTag tag = new SurvivorBuildTag(0, build, user, label);
                 // обновляем теги у юзера и самого юзера
                 user.addSurvivorBuildTag(tag);
@@ -92,7 +91,6 @@ public class BuildTagService {
             case KILLER -> {
                 // получаем managed
                 KillerBuild build = requireBuild(killerBuildRepository, buildId);
-                // обновляем тег
                 KillerBuildTag tag = new KillerBuildTag(0, build, user, label);
                 // обновляем теги у юзера и самого юзера
                 user.addKillerBuildTag(tag);

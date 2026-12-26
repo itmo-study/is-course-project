@@ -73,7 +73,6 @@ public class BuildController {
             @PathParam("id") long buildId,
             @QueryParam("rating") int rating,
             @Context SecurityContext securityContext) {
-        // TODO: попробовать через триггеры считать среднее, чтоб было за один запрос (пока некорректно работает)
         buildService.updateRating(side, userId(securityContext), buildId, rating);
         return ApiResponse.success();
     }

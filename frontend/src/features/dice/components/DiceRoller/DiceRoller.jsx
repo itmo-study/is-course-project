@@ -6,8 +6,6 @@ import {httpClient} from "../../../../shared/api/httpClient.js";
 const minRollDurationMs = 1000;
 
 const DiceRoller = () => {
-    // const BASE_URL = "http://localhost:25000/is-course-project-1.0-SNAPSHOT/api";
-
     const { addNotification } = useNotification();
 
     const [isRolling, setIsRolling] = useState(false);

@@ -25,7 +25,6 @@ import lombok.Setter;
 @Table(name = "killer")
 public class Killer implements GameCharacter {
     @Id
-    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     private String name;

@@ -31,7 +31,6 @@ public class SurvivorPerkDto {
         perk.setId(this.id);
         perk.setName(this.name);
         perk.setDescription(this.description);
-        // survivor устанавливается отдельно через сервис
         return perk;
     }
 }

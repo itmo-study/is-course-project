@@ -27,7 +27,6 @@ public class MatchService {
             case SURVIVOR -> {
                 // получаем managed
                 SurvivorBuild savedBuild = buildService.saveSurvivorBuild(perkIds);
-                // обновляем match
                 SurvivorMatch match = new SurvivorMatch(0, savedBuild, user, dto.won());
                 // обновляем матчи у юзера и самого юзера
                 user.addSurvivorMatch(match);
@@ -35,13 +34,11 @@ public class MatchService {
             case KILLER -> {
                 // получаем managed
                 KillerBuild savedBuild = buildService.saveKillerBuild(perkIds);
-                // обновляем match
                 KillerMatch match = new KillerMatch(0, savedBuild, user, dto.won());
                 // обновляем матчи у юзера и самого юзера
                 user.addKillerMatch(match);
             }
         }
-        // TODO: отдельно обновить билд + вспомнить про методы
         userRepository.update(user);
     }
 

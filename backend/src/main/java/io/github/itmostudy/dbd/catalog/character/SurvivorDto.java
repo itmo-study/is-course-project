@@ -39,7 +39,6 @@ public class SurvivorDto {
         if (this.perks != null) {
             survivor.setPerks(this.perks.stream().map(SurvivorPerkDto::toEntity).collect(Collectors.toList()));
         }
-        // dlc устанавливается отдельно через сервис
         return survivor;
     }
 }

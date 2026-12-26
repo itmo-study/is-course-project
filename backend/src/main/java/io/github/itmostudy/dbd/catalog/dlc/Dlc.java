@@ -23,7 +23,6 @@ import lombok.Setter;
 @Table(name = "dlc")
 public class Dlc {
     @Id
-    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     private String name;

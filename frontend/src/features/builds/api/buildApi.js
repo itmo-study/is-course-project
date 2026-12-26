@@ -13,11 +13,9 @@ export function setBuildFavorite(side, buildId, favorite) {
 }
 
 export function setBuildApproval(side, buildId, approved) {
-    // оптимистичное обновление можно сделать ?
     return httpClient.put(`${buildsPath(side)}/${buildId}/approve`, { params: { approved } });
 }
 
-// TODO: rating -> ratings при согласовании путей для личных оценок
 export function getUserBuildRating(side, buildId, signal) {
     return httpClient.get(`${buildsPath(side)}/rating`, { params: { build: buildId }, signal });
 }

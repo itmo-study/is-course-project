@@ -19,7 +19,6 @@ import lombok.Setter;
 @Table(name = "addon")
 public class KillerAddon {
     @Id
-    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     private String name;

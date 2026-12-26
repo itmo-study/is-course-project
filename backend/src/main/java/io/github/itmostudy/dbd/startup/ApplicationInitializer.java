@@ -13,12 +13,6 @@ import jakarta.ejb.Startup;
 public class ApplicationInitializer {
 
     // До V3 каталог загружался из JSON при старте приложения.
-    // TOOD: локалка
-    // private static final String PATH =
-    // "C:\\Users\\danis\\Desktop\\is-course-project\\is-course-project\\src\\main\\resources\\json\\final-output.json";
-    // try (FileInputStream fis = new FileInputStream(filePath); // TODO: ЛОКАЛКА
-    // TODO: докер
-    // private static final String PATH = "json/final-output.json";
 
     @EJB
     private PerkCache perkCache;

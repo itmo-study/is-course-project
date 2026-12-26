@@ -17,7 +17,6 @@ function SignInForm({ redirectPath, onSignUp }) {
     const isUsernameInvalid = username !== "" && !isUsernameValid;
     const canSubmit = isUsernameValid && password !== "";
 
-    // для улучшения пользовательского опыта (надо продумать как связать с FormTextInput)
     const [isUsernameTouched, setIsUsernameTouched] = useState(false);
 
     const handleSubmit = (event) => {

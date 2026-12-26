@@ -21,7 +21,7 @@ import java.util.Set;
 
 @ApplicationScoped
 public class JwtService {
-    private static final Duration TOKEN_LIFETIME = Duration.ofHours(1); // 1 час = 3_600_000, 1 минута = 60_000
+    private static final Duration TOKEN_LIFETIME = Duration.ofHours(1);
     private static final String INVALID_TOKEN = "Invalid or expired token";
 
     private Algorithm algorithm;
@@ -39,7 +39,6 @@ public class JwtService {
 
     public String issue(User user) {
         String[] roles = user.getRoles().stream().map(UserRole::name).toArray(String[]::new);
-        // TODO: стоит добавлять в JWT еще и id
         return JWT.create()
                 .withSubject(user.getUsername())
                 .withClaim("id", user.getId())

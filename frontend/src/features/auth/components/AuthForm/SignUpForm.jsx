@@ -12,7 +12,6 @@ function SignUpForm({ onSignIn }) {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [isAdmin, setIsAdmin] = useState(false);
 
-    // для улучшения пользовательского опыта (надо продумать как связать с FormTextInput)
     // TODO: кстати, валидацию можно осуществлять так же в onBlur (относится и к SignInForm)
     const [isUsernameTouched, setIsUsernameTouched] = useState(false);
     const [isPasswordTouched, setIsPasswordTouched] = useState(false);

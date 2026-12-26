@@ -33,7 +33,7 @@ function Modal({ isOpen, setIsOpen, children }) {
         }
         // удаляем изменение при размонтировании компонента
         return () => {
-            //  заменить на удаление стилей, когда будет такая необходимость
+            //  todo: заменить на удаление стилей
             document.body.removeAttribute('style');
             window.scrollTo(0, topOffset);
         };

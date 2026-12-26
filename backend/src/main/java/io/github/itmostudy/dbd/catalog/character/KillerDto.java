@@ -46,7 +46,6 @@ public class KillerDto {
         if (this.addons != null) {
             killer.setAddon(this.addons.stream().map(KillerAddonDto::toEntity).collect(Collectors.toList()));
         }
-        // dlc устанавливается отдельно через сервис
         return killer;
     }
 }

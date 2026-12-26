@@ -49,14 +49,6 @@ function App() {
                       : page;
                   return <Route key={path} path={path} element={content} />;
               })}
-
-
-{/*                      <Route path="/main" element={<CatalogPage pageTitle="Главная" />} />
-              <Route path="/character/:text" element={<CharacterPage pageTitle="Персонаж" />} />
-              <Route path="/add-match" element={<CreateMatchPage />} />
-              <Route path="/generate-build" element={<BuildGeneratorPage />} />
-              <Route path="/roll-dice" element={<DiceRollerPage />} />
-              <Route path="/id" element={<ProfilePage />} />*/}
           </Routes>
       </HashRouter>
   )

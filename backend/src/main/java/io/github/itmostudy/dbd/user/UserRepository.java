@@ -33,28 +33,4 @@ public class UserRepository extends BaseRepository<User, Long> {
                 .setParameter("userId", userId)
                 .getResultList();
     }
-
-    /*    // решение мне не нравится, но это одно из самых понятных
-    // TODO: отменить транзацкии
-    @TransactionAttribute
-    public List<KillerMatch> getKillerMatches(Long userId) {
-        try {
-
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Error fetching killer matches for user with ID " + userId, e);
-        }
-    }
-
-    @TransactionAttribute
-    public List<SurvivorMatch> getSurvivorMatches(Long userId) {
-        try {
-            List<SurvivorBuild> builds = getEm()
-                    .createQuery("SELECT b FROM User u JOIN u.favoriteSurvivorBuilds b JOIN FETCH b.perks p JOIN FETCH p.survivor WHERE u.id = :userId", SurvivorBuild.class)
-                    .setParameter("userId", userId)
-                    .getResultList();
-            return builds != null ? builds : new ArrayList<>();
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Error fetching survivor matches for user with ID " + userId, e);
-        }
-    }*/
 }

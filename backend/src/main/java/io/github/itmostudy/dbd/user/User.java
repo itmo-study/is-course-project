@@ -33,7 +33,7 @@ public class User extends TimestampedEntity {
     @Column(nullable = false)
     private String username;
 
-    @Column() // nullable = false
+    @Column()
     private String email;
 
     @Column(nullable = false)
@@ -113,15 +113,14 @@ public class User extends TimestampedEntity {
     // учитывают и обратную связь в SurvivorMatch // TODO: начиная с этого методы и в первом, и во втором
     public void addSurvivorMatch(SurvivorMatch match) {
         survivorMatches.add(match);
-        match.setUser(this); // TODO: неправильно!!!
+        match.setUser(this);
     }
 
     public void addKillerMatch(KillerMatch match) {
         killerMatches.add(match);
-        match.setUser(this); // TODO: неправильно!!!
+        match.setUser(this);
     }
 
-    // учитывают и обратную связь в SurvivorBuildTag
     public void addSurvivorBuildTag(SurvivorBuildTag tag) {
         survivorBuildTags.add(tag);
     }

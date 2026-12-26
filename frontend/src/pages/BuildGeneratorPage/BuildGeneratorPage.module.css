@@ -16,7 +16,6 @@
     margin-top: 10vh;           /* для фиксированной панели NavigationBar */
 }
 
-/* Кнопка "Выбрать перк" */
 .selectButton {
     display: block;
     width: 100%;

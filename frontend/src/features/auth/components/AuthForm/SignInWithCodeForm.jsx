@@ -20,7 +20,6 @@ function SignInWithCodeForm({ redirectPath, onSignUp }) {
     const isUsernameInvalid = username !== "" && !isUsernameValid;
     const canSubmit = isUsernameValid && (!isCodeRequested || signInCode !== "");
 
-    // для улучшения пользовательского опыта (надо продумать как связать с FormTextInput)
     const [isUsernameTouched, setIsUsernameTouched] = useState(false);
 
     const cancelRequest = () => submit(async () => {

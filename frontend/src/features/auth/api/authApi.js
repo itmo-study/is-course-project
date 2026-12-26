@@ -15,7 +15,6 @@ export function signUp(name, password, isAdmin) {
     return postAuth("sign-up", new AuthRequest(name, password, String(isAdmin)));
 }
 
-// метод для входа в систему
 export function requestSignInCode(name) {
     return postAuth("sign-in-via-code", new AuthRequest(name));
 }

@@ -20,7 +20,6 @@ import lombok.Setter;
 @Table(name = "killer_perk")
 public class KillerPerk implements Perk {
     @Id
-    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     private String name;

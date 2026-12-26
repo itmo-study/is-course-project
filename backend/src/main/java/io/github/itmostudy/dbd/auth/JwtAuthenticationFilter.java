@@ -28,7 +28,6 @@ public class JwtAuthenticationFilter implements ContainerRequestFilter {
 
     @Override
     public void filter(ContainerRequestContext requestContext) {
-        // не учитывается начало эндпоинта api (одинаков для всего приложения)
         if (resourceInfo.getResourceMethod().isAnnotationPresent(PublicEndpoint.class)) {
             return;
         }

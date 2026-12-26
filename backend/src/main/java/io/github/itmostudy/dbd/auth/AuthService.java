@@ -33,15 +33,6 @@ public class AuthService {
     @Transactional
     public String signUp(AuthRequest request) {
         String username = request.getName();
-        // TODO: отсутствует проверочка
-        /*        User mUser = getUserByName(user.getUsername());
-        AdminRegistrationRequest mAdminRegistrationRequest = getAdminRegistrationRequestByName(user.getUsername());
-
-        if (mUser != null || mAdminRegistrationRequest != null) {
-            System.out.println("meow1: " + mUser == null ? "null" : mUser.toString());
-            System.out.println("meow2: " + mAdminRegistrationRequest == null ? "null" : mAdminRegistrationRequest.toString());
-            return "User already exists";
-        }*/
 
         if (findUserByName(username).isPresent()) {
             throw new ResourceConflictException("User already exists");

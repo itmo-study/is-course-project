@@ -16,8 +16,6 @@
     margin-top: 10vh;           /* для фиксированной панели NavigationBar */
 }
 
-/* Стили для контейнера уже заданы в .wrapper, поэтому их не трогаем */
-
 /* Заголовок */
 .title {
     font-size: 28px;
@@ -59,7 +57,6 @@
     max-width: 80px;
 }
 
-/* Кнопка "Выбрать перк" */
 .selectButton {
     display: block;
     width: 100%;
