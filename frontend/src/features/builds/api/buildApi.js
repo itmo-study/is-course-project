@@ -34,7 +34,7 @@ export function addBuildTag(side, buildId, tag) {
     return httpClient.post(`/tag/build/${side}`, { body: { build: { id: buildId }, tag } });
 }
 
-export function getRandomBuild(side, selection) {
+export function getRandomBuild(side, selection, signal) {
     const path = `${buildsPath(side)}/random`;
-    return httpClient.get(selection ? `${path}/${selection}` : path);
+    return httpClient.get(selection ? `${path}/${selection}` : path, {signal});
 }

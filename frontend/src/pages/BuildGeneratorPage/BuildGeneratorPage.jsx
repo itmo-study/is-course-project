@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 import style from "./BuildGeneratorPage.module.css";
 import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
@@ -15,7 +15,7 @@ const BuildGeneratorPage = () => {
     const [generatedBuild, setGeneratedBuild] = useState(null);
 
     const [characterRole, setCharacterRole] = useState("killer");
-    const [generatedBuildRole, setGeneratedBuildRole] = useState(characterRole);
+    const request = useRef(null);
 
     const buildSelectionOptions = [
         {label: "top-rated", value: "top-rated"},
@@ -24,13 +24,45 @@ const BuildGeneratorPage = () => {
     ]
     const [selectedBuildOption, setSelectedBuildOption] = useState(buildSelectionOptions[0]);
 
+    useEffect(() => {
+        return () => request.current?.abort();
+    }, []);
+
+    const resetBuild = () => {
+        request.current?.abort();
+        setGeneratedBuild(null);
+    };
+
+    const changeRole = (role) => {
+        if (role === characterRole) return;
+        resetBuild();
+        setCharacterRole(role);
+    };
+
+    const changeSelection = (option) => {
+        if (option.value === selectedBuildOption.value) return;
+        resetBuild();
+        setSelectedBuildOption(option);
+    };
+
     const generateBuild = async (selection) => {
+        resetBuild();
+        const controller = new AbortController();
+        request.current = controller;
+        const {signal} = controller;
+
         try {
-            const build = await getRandomBuild(characterRole, selection);
-            setGeneratedBuild(build);
-            setGeneratedBuildRole(characterRole);
+            const build = await getRandomBuild(characterRole, selection, signal);
+            if (!signal.aborted) setGeneratedBuild(build);
         } catch (error) {
-            addNotification(error.message, "error");
+            if (signal.aborted) return;
+            if (selection && error.status === 404) {
+                addNotification("Подходящих билдов нет. Попробуйте другой фильтр.", "info");
+            } else {
+                addNotification(error.message, "error");
+            }
+        } finally {
+            if (!signal.aborted) request.current = null;
         }
     };
 
@@ -39,7 +71,7 @@ const BuildGeneratorPage = () => {
             <NavigationBar/>
             <div className={style.wrapper}>
                 {
-                    generatedBuild && <BuildCard build={generatedBuild} characterRole={generatedBuildRole} />
+                    generatedBuild && <BuildCard build={generatedBuild} characterRole={characterRole} />
                 }
                 <div className={styles.container + " " + styles.centerer}>
                     <ToggleSwitch
@@ -48,7 +80,7 @@ const BuildGeneratorPage = () => {
                             {label: "Survivor", value: "survivor"}
                         ]}
                         selected={characterRole}
-                        onChange={setCharacterRole}
+                        onChange={changeRole}
                     />
                     <button
                         className={style.selectButton}
@@ -58,7 +90,7 @@ const BuildGeneratorPage = () => {
                     </button>
                     <SelectButton
                         selected={selectedBuildOption}
-                        onChange={setSelectedBuildOption}
+                        onChange={changeSelection}
                         options={buildSelectionOptions}
                         onButtonClick={selected => generateBuild(selected.value)}
                     />
