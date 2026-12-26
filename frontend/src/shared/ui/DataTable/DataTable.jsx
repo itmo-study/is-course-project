@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './DataTable.module.css';
+import Pagination from "../Pagination/Pagination.jsx";
 import {useNotification} from "../../notifications/NotificationProvider.jsx"; // Предполагаемый импорт стилей
 
 /**
@@ -59,8 +60,10 @@ const DataTable = ({
         : data;
     // ------
 
-    const handlePageChange = (direction) => {
-        setPage((prevPage) => prevPage + direction);
+    const handlePageSizeChange = (newPageSize) => {
+        const firstRow = page * pageSize;
+        setPage(Math.floor(firstRow / newPageSize));
+        setPageSize(newPageSize);
     };
 
     const handleSelectChange = (event, setFunction) => {
@@ -213,53 +216,13 @@ const DataTable = ({
                 </table>
             </div>
 
-            <div className={styles.buttonBlock}>
-                <button
-                    className={styles.turnPage}
-                    onClick={() => setPage(0)}
-                    disabled={page === 0}
-                >&lt;&lt;</button>
-                <button
-                    className={styles.turnPage}
-                    onClick={() => handlePageChange(-1)}
-                    disabled={page === 0}
-                >&lt;</button>
-                <p>{page + 1}</p>
-                <button
-                    className={styles.turnPage}
-                    onClick={() => handlePageChange(1)}
-                    disabled={page + 1 >= totalPages}
-                >&gt;</button>
-                <button
-                    className={styles.turnPage}
-                    onClick={() => setPage(totalPages - 1)}
-                    disabled={page + 1 >= totalPages}
-                >&gt;&gt;</button>
-            </div>
-
-            <div className={styles.buttonBlock}>
-                <a style={{textDecoration: pageSize === 10 ? "underline" : ""}} onClick={() => {
-                    const newPageSize = 10;
-                    setPageSize(newPageSize);
-                    totalPages === 0 ? setPage(0) : setPage(
-                        Math.floor(page * pageSize / newPageSize)
-                    );
-                }}>10</a>
-                <a style={{textDecoration: pageSize === 50 ? "underline" : ""}} onClick={() => {
-                    const newPageSize = 50;
-                    setPageSize(newPageSize);
-                    totalPages === 0 ? setPage(0) : setPage(
-                        Math.floor(page * pageSize / newPageSize)
-                    );
-                }}>50</a>
-                <a style={{textDecoration: pageSize === 100 ? "underline" : ""}} onClick={() => {
-                    const newPageSize = 100;
-                    setPageSize(newPageSize);
-                    totalPages === 0 ? setPage(0) : setPage(
-                        Math.floor(page * pageSize / newPageSize)
-                    );
-                }}>100</a>
-            </div>
+            <Pagination
+                page={page}
+                pageSize={pageSize}
+                totalPages={totalPages}
+                onPageChange={setPage}
+                onPageSizeChange={handlePageSizeChange}
+            />
         </>
     );
 };

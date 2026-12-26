@@ -29,28 +29,9 @@
     text-align: center;
 }
 
-button.turnPage {
-    background-color: #f0f0f0;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    padding: 10px 20px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-button.turnPage:disabled {
-    cursor: initial;
-}
-
 tr:nth-child(even) {
     background-color: #f2f2f2;
 }
 tbody tr:hover {
     background-color: #e1e5f2;
-}
-
-.buttonBlock {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
 }
