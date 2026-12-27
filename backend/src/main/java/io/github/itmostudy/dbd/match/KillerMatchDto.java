@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.match;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
+import io.github.itmostudy.dbd.build.dto.BuildDto;
 import io.github.itmostudy.dbd.user.UserDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -19,7 +19,7 @@ public class KillerMatchDto {
 
     @NotNull
     @Valid
-    private KillerBuildDto build;
+    private BuildDto build;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private UserDto user;
@@ -33,21 +33,10 @@ public class KillerMatchDto {
             return null;
         }
 
-        KillerBuildDto buildDto = match.getBuild() != null ? KillerBuildDto.fromEntity(match.getBuild()) : null;
+        BuildDto buildDto = match.getBuild() != null ? BuildDto.fromEntity(match.getBuild()) : null;
         UserDto userDto = match.getUser() != null ? UserDto.fromEntity(match.getUser()) : null;
 
         return new KillerMatchDto(
                 match.getId(), buildDto, userDto, match.isWon(), match.getCreatedAt(), match.getUpdatedAt());
-    }
-
-    public KillerMatch toEntity() {
-        KillerMatch match = new KillerMatch();
-        match.setId(this.id);
-        match.setBuild(this.build != null ? this.build.toEntity() : null);
-        match.setUser(this.user != null ? this.user.toEntity() : null);
-        match.setWon(this.won);
-        match.setCreatedAt(this.createdAt);
-        match.setUpdatedAt(this.updatedAt);
-        return match;
     }
 }

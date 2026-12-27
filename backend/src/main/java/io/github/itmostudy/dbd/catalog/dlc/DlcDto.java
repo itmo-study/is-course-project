@@ -31,19 +31,4 @@ public class DlcDto {
         return new DlcDto(
                 dlc.getId(), dlc.getName(), dlc.getDescription(), dlc.getReleaseDate(), survivorDtos, killerDtos);
     }
-
-    public Dlc toEntity() {
-        Dlc dlc = new Dlc();
-        dlc.setId(this.id);
-        dlc.setName(this.name);
-        dlc.setDescription(this.description);
-        dlc.setReleaseDate(this.releaseDate);
-        if (this.survivors != null) {
-            dlc.setSurvivors(this.survivors.stream().map(SurvivorDto::toEntity).collect(Collectors.toList()));
-        }
-        if (this.killers != null) {
-            dlc.setKillers(this.killers.stream().map(KillerDto::toEntity).collect(Collectors.toList()));
-        }
-        return dlc;
-    }
 }

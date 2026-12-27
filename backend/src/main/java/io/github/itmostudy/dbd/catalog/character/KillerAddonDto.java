@@ -22,15 +22,4 @@ public class KillerAddonDto {
                 addon.getDescription(),
                 addon.getKiller() != null ? KillerDto.fromEntity(addon.getKiller()) : null);
     }
-
-    public KillerAddon toEntity() {
-        KillerAddon addon = new KillerAddon();
-        addon.setId(this.id);
-        addon.setName(this.name);
-        addon.setDescription(this.description);
-        if (this.killer != null) {
-            addon.setKiller(this.killer.toEntity());
-        }
-        return addon;
-    }
 }

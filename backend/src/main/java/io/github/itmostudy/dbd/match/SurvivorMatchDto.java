@@ -1,7 +1,7 @@
 package io.github.itmostudy.dbd.match;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
+import io.github.itmostudy.dbd.build.dto.BuildDto;
 import io.github.itmostudy.dbd.user.UserDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -19,7 +19,7 @@ public class SurvivorMatchDto {
 
     @NotNull
     @Valid
-    private SurvivorBuildDto build;
+    private BuildDto build;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private UserDto user;
@@ -33,21 +33,10 @@ public class SurvivorMatchDto {
             return null;
         }
 
-        SurvivorBuildDto buildDto = match.getBuild() != null ? SurvivorBuildDto.fromEntity(match.getBuild()) : null;
+        BuildDto buildDto = match.getBuild() != null ? BuildDto.fromEntity(match.getBuild()) : null;
         UserDto userDto = match.getUser() != null ? UserDto.fromEntity(match.getUser()) : null;
 
         return new SurvivorMatchDto(
                 match.getId(), buildDto, userDto, match.isWon(), match.getCreatedAt(), match.getUpdatedAt());
-    }
-
-    public SurvivorMatch toEntity() {
-        SurvivorMatch match = new SurvivorMatch();
-        match.setId(this.id);
-        match.setBuild(this.build != null ? this.build.toEntity() : null);
-        match.setUser(this.user != null ? this.user.toEntity() : null);
-        match.setWon(this.won);
-        match.setCreatedAt(this.createdAt);
-        match.setUpdatedAt(this.updatedAt);
-        return match;
     }
 }

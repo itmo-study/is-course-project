@@ -1,6 +1,6 @@
 package io.github.itmostudy.dbd.catalog.character;
 
-import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkDto;
+import io.github.itmostudy.dbd.catalog.perk.PerkDto;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
@@ -16,12 +16,12 @@ public class SurvivorDto {
     private Long id;
     private String name;
     private String lore;
-    private List<SurvivorPerkDto> perks; // Полные объекты SurvivorPerkDto
+    private List<PerkDto> perks; // Полные объекты PerkDto
     private Long dlcId; // Только ID для избежания цикла
 
     public static SurvivorDto fromEntity(Survivor survivor) {
-        List<SurvivorPerkDto> perkDtos =
-                survivor.getPerks().stream().map(SurvivorPerkDto::fromEntity).collect(Collectors.toList());
+        List<PerkDto> perkDtos =
+                survivor.getPerks().stream().map(PerkDto::fromEntity).collect(Collectors.toList());
 
         return new SurvivorDto(
                 survivor.getId(),
@@ -29,16 +29,5 @@ public class SurvivorDto {
                 survivor.getLore(),
                 perkDtos,
                 survivor.getDlc() != null ? survivor.getDlc().getId() : null);
-    }
-
-    public Survivor toEntity() {
-        Survivor survivor = new Survivor();
-        survivor.setId(this.id);
-        survivor.setName(this.name);
-        survivor.setLore(this.lore);
-        if (this.perks != null) {
-            survivor.setPerks(this.perks.stream().map(SurvivorPerkDto::toEntity).collect(Collectors.toList()));
-        }
-        return survivor;
     }
 }

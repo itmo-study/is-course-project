@@ -2,8 +2,7 @@ package io.github.itmostudy.dbd.favorite;
 
 import io.github.itmostudy.dbd.build.KillerBuildRepository;
 import io.github.itmostudy.dbd.build.SurvivorBuildRepository;
-import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
-import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
+import io.github.itmostudy.dbd.build.dto.BuildDto;
 import io.github.itmostudy.dbd.build.model.Build;
 import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
@@ -27,15 +26,15 @@ public class FavoriteBuildService {
     private KillerBuildRepository killerBuildRepository;
 
     @TransactionAttribute
-    public List<?> getFavorites(Side side, Long userId) {
+    public List<BuildDto> getFavorites(Side side, Long userId) {
         return switch (side) {
             case SURVIVOR ->
                 userRepository.getFavoriteSurvivorBuilds(userId).stream()
-                        .map(SurvivorBuildDto::fromEntity)
+                        .map(BuildDto::fromEntity)
                         .toList();
             case KILLER ->
                 userRepository.getFavoriteKillerBuilds(userId).stream()
-                        .map(KillerBuildDto::fromEntity)
+                        .map(BuildDto::fromEntity)
                         .toList();
         };
     }

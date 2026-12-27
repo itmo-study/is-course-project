@@ -13,15 +13,15 @@ public class PerkService {
     @EJB
     private KillerPerkRepository killerPerkRepository;
 
-    public List<?> getPerks(Side side) {
+    public List<PerkDto> getPerks(Side side) {
         return switch (side) {
             case SURVIVOR ->
                 survivorPerkRepository.findAll().stream()
-                        .map(SurvivorPerkDto::fromEntity)
+                        .map(PerkDto::fromEntity)
                         .toList();
             case KILLER ->
                 killerPerkRepository.findAll().stream()
-                        .map(KillerPerkDto::fromEntity)
+                        .map(PerkDto::fromEntity)
                         .toList();
         };
     }

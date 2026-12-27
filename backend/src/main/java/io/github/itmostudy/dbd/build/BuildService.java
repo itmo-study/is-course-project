@@ -1,8 +1,7 @@
 package io.github.itmostudy.dbd.build;
 
+import io.github.itmostudy.dbd.build.dto.BuildDto;
 import io.github.itmostudy.dbd.build.dto.CreateBuildDto;
-import io.github.itmostudy.dbd.build.dto.KillerBuildDto;
-import io.github.itmostudy.dbd.build.dto.SurvivorBuildDto;
 import io.github.itmostudy.dbd.build.model.Build;
 import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
@@ -53,15 +52,15 @@ public class BuildService {
     @EJB
     private RandomBuildGenerator randomBuildGenerator;
 
-    public List<?> getBuilds(Side side) {
+    public List<BuildDto> getBuilds(Side side) {
         return switch (side) {
             case SURVIVOR ->
                 survivorBuildRepository.findAll().stream()
-                        .map(SurvivorBuildDto::fromEntity)
+                        .map(BuildDto::fromEntity)
                         .toList();
             case KILLER ->
                 killerBuildRepository.findAll().stream()
-                        .map(KillerBuildDto::fromEntity)
+                        .map(BuildDto::fromEntity)
                         .toList();
         };
     }
@@ -152,15 +151,15 @@ public class BuildService {
         }
     }
 
-    public Object generateRandomBuild(Side side) {
+    public BuildDto generateRandomBuild(Side side) {
         return switch (side) {
             case SURVIVOR -> {
                 var perks = perkCache.getSurvivorPerks();
-                yield SurvivorBuildDto.fromEntity(randomBuildGenerator.generateRandomSurvivorBuild(perks));
+                yield BuildDto.fromEntity(randomBuildGenerator.generateRandomSurvivorBuild(perks));
             }
             case KILLER -> {
                 var perks = perkCache.getKillerPerks();
-                yield KillerBuildDto.fromEntity(randomBuildGenerator.generateRandomKillerBuild(perks));
+                yield BuildDto.fromEntity(randomBuildGenerator.generateRandomKillerBuild(perks));
             }
         };
     }
@@ -168,7 +167,7 @@ public class BuildService {
     // ------
 
     // 1. Случайный билд из лучших по rating (топ-10)
-    public Object findRandomTopRatedBuild(Side side) {
+    public BuildDto findRandomTopRatedBuild(Side side) {
         return randomBuild(
                 side,
                 survivorBuildRepository::findRandomTopRatedBuild,
@@ -177,7 +176,7 @@ public class BuildService {
     }
 
     // 2. Случайный билд из самых популярных по usageCount (топ-10)
-    public Object findRandomMostPopularBuild(Side side) {
+    public BuildDto findRandomMostPopularBuild(Side side) {
         return randomBuild(
                 side,
                 survivorBuildRepository::findRandomMostPopularBuild,
@@ -186,7 +185,7 @@ public class BuildService {
     }
 
     // 3. Случайный билд с approvedByAdmin == true
-    public Object findRandomApprovedBuild(Side side) {
+    public BuildDto findRandomApprovedBuild(Side side) {
         return randomBuild(
                 side,
                 survivorBuildRepository::findRandomApprovedBuild,
@@ -194,14 +193,14 @@ public class BuildService {
                 "No approved builds found");
     }
 
-    private Object randomBuild(
+    private BuildDto randomBuild(
             Side side,
             Supplier<Optional<SurvivorBuild>> survivor,
             Supplier<Optional<KillerBuild>> killer,
             String message) {
-        Optional<?> build = switch (side) {
-            case SURVIVOR -> survivor.get().map(SurvivorBuildDto::fromEntity);
-            case KILLER -> killer.get().map(KillerBuildDto::fromEntity);
+        Optional<BuildDto> build = switch (side) {
+            case SURVIVOR -> survivor.get().map(BuildDto::fromEntity);
+            case KILLER -> killer.get().map(BuildDto::fromEntity);
         };
         return build.orElseThrow(() -> new ResourceNotFoundException(message));
     }
