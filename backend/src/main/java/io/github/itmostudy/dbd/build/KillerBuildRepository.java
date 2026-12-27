@@ -15,6 +15,17 @@ public class KillerBuildRepository extends BaseRepository<KillerBuild, Long> {
         super(KillerBuild.class);
     }
 
+    public List<KillerBuild> findWithPerksByIds(List<Long> ids) {
+        String jpql = """
+                SELECT b FROM KillerBuild b
+                LEFT JOIN FETCH b.perks p
+                LEFT JOIN FETCH p.killer
+                WHERE b.id IN :ids
+                ORDER BY b.id DESC
+                """;
+        return em.createQuery(jpql, KillerBuild.class).setParameter("ids", ids).getResultList();
+    }
+
     @Override
     public KillerBuild create(KillerBuild entity) {
         if (entity == null || entity.getPerks() == null || entity.getPerks().size() != 4) {

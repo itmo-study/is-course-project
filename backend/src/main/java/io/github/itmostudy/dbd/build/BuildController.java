@@ -6,12 +6,17 @@ import io.github.itmostudy.dbd.build.dto.BuildDto;
 import io.github.itmostudy.dbd.build.dto.CreateBuildDto;
 import io.github.itmostudy.dbd.build.rating.UserBuildRatingDto;
 import io.github.itmostudy.dbd.common.Side;
+import io.github.itmostudy.dbd.common.pagination.PageDto;
+import io.github.itmostudy.dbd.common.pagination.PageRequest;
 import io.github.itmostudy.dbd.common.response.ApiResponse;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
@@ -33,8 +38,11 @@ public class BuildController {
     private BuildService buildService;
 
     @GET
-    public ApiResponse<List<BuildDto>> getBuilds(@PathParam("side") Side side) {
-        return ApiResponse.success(buildService.getBuilds(side));
+    public ApiResponse<PageDto<BuildDto>> getBuilds(
+            @PathParam("side") Side side,
+            @DefaultValue("0") @QueryParam("page") @Min(0) int page,
+            @DefaultValue("10") @QueryParam("size") @Min(1) @Max(100) int size) {
+        return ApiResponse.success(buildService.getBuilds(side, new PageRequest(page, size)));
     }
 
     @POST

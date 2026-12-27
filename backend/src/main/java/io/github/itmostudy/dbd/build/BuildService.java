@@ -14,6 +14,8 @@ import io.github.itmostudy.dbd.catalog.perk.KillerPerkRepository;
 import io.github.itmostudy.dbd.catalog.perk.SurvivorPerkRepository;
 import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
+import io.github.itmostudy.dbd.common.pagination.PageDto;
+import io.github.itmostudy.dbd.common.pagination.PageRequest;
 import io.github.itmostudy.dbd.startup.PerkCache;
 import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRepository;
@@ -52,17 +54,29 @@ public class BuildService {
     @EJB
     private RandomBuildGenerator randomBuildGenerator;
 
-    public List<BuildDto> getBuilds(Side side) {
-        return switch (side) {
+    public PageDto<BuildDto> getBuilds(Side side, PageRequest request) {
+        var repository = side == Side.SURVIVOR ? survivorBuildRepository : killerBuildRepository;
+        long total = repository.count();
+        if (request.offset() >= total) {
+            return new PageDto<>(List.of(), request, total);
+        }
+
+        List<Long> ids = repository.findPageIds(request, Long.class);
+        if (ids.isEmpty()) {
+            return new PageDto<>(List.of(), request, total);
+        }
+
+        List<BuildDto> builds = switch (side) {
             case SURVIVOR ->
-                survivorBuildRepository.findAll().stream()
+                survivorBuildRepository.findWithPerksByIds(ids).stream()
                         .map(BuildDto::fromEntity)
                         .toList();
             case KILLER ->
-                killerBuildRepository.findAll().stream()
+                killerBuildRepository.findWithPerksByIds(ids).stream()
                         .map(BuildDto::fromEntity)
                         .toList();
         };
+        return new PageDto<>(builds, request, total);
     }
 
     public void addBuild(Side side, CreateBuildDto dto) {

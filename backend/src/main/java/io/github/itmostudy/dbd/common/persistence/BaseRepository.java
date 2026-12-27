@@ -1,8 +1,10 @@
 package io.github.itmostudy.dbd.common.persistence;
 
+import io.github.itmostudy.dbd.common.pagination.PageRequest;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Path;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -39,6 +41,24 @@ public abstract class BaseRepository<T, ID> {
         CriteriaQuery<T> cq = em.getCriteriaBuilder().createQuery(entityClass);
         cq.select(cq.from(entityClass));
         return em.createQuery(cq).getResultList();
+    }
+
+    public long count() {
+        var builder = em.getCriteriaBuilder();
+        var query = builder.createQuery(Long.class);
+        query.select(builder.count(query.from(entityClass)));
+        return em.createQuery(query).getSingleResult();
+    }
+
+    public List<ID> findPageIds(PageRequest request, Class<ID> idClass) {
+        var builder = em.getCriteriaBuilder();
+        var query = builder.createQuery(idClass);
+        Path<ID> id = query.from(entityClass).get("id");
+        query.select(id).orderBy(builder.desc(id));
+        return em.createQuery(query)
+                .setFirstResult(request.offset())
+                .setMaxResults(request.size())
+                .getResultList();
     }
 
     public T create(T entity) {

@@ -15,6 +15,17 @@ public class SurvivorBuildRepository extends BaseRepository<SurvivorBuild, Long>
         super(SurvivorBuild.class);
     }
 
+    public List<SurvivorBuild> findWithPerksByIds(List<Long> ids) {
+        String jpql = """
+                SELECT b FROM SurvivorBuild b
+                LEFT JOIN FETCH b.perks p
+                LEFT JOIN FETCH p.survivor
+                WHERE b.id IN :ids
+                ORDER BY b.id DESC
+                """;
+        return em.createQuery(jpql, SurvivorBuild.class).setParameter("ids", ids).getResultList();
+    }
+
     @Override
     public SurvivorBuild create(SurvivorBuild entity) {
         if (entity == null || entity.getPerks() == null || entity.getPerks().size() != 4) {
