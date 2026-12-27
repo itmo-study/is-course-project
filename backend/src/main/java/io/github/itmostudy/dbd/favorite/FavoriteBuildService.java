@@ -6,6 +6,8 @@ import io.github.itmostudy.dbd.build.dto.BuildDto;
 import io.github.itmostudy.dbd.build.model.Build;
 import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
+import io.github.itmostudy.dbd.common.pagination.PageDto;
+import io.github.itmostudy.dbd.common.pagination.PageRequest;
 import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRepository;
 import jakarta.ejb.EJB;
@@ -26,17 +28,32 @@ public class FavoriteBuildService {
     private KillerBuildRepository killerBuildRepository;
 
     @TransactionAttribute
-    public List<BuildDto> getFavorites(Side side, Long userId) {
-        return switch (side) {
+    public PageDto<BuildDto> getFavorites(Side side, Long userId, PageRequest request) {
+        long total = userRepository.countFavoriteBuilds(side, userId);
+        if (request.offset() >= total) {
+            return new PageDto<>(List.of(), request, total);
+        }
+
+        List<Long> ids = userRepository.findFavoriteBuildPageIds(side, userId, request);
+        if (ids.isEmpty()) {
+            return new PageDto<>(List.of(), request, total);
+        }
+
+        List<BuildDto> builds = switch (side) {
             case SURVIVOR ->
-                userRepository.getFavoriteSurvivorBuilds(userId).stream()
+                survivorBuildRepository.findWithPerksByIds(ids).stream()
                         .map(BuildDto::fromEntity)
                         .toList();
             case KILLER ->
-                userRepository.getFavoriteKillerBuilds(userId).stream()
+                killerBuildRepository.findWithPerksByIds(ids).stream()
                         .map(BuildDto::fromEntity)
                         .toList();
         };
+        return new PageDto<>(builds, request, total);
+    }
+
+    public List<Long> getFavoriteBuildIds(Side side, Long userId) {
+        return userRepository.findFavoriteBuildIds(side, userId);
     }
 
     @TransactionAttribute

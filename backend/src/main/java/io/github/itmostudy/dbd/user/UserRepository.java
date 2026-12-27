@@ -1,10 +1,10 @@
 package io.github.itmostudy.dbd.user;
 
-import io.github.itmostudy.dbd.build.model.KillerBuild;
-import io.github.itmostudy.dbd.build.model.SurvivorBuild;
+import io.github.itmostudy.dbd.common.Side;
+import io.github.itmostudy.dbd.common.pagination.PageRequest;
 import io.github.itmostudy.dbd.common.persistence.BaseRepository;
 import jakarta.ejb.Stateless;
-import jakarta.ejb.TransactionAttribute;
+import jakarta.persistence.TypedQuery;
 import java.util.List;
 
 @Stateless
@@ -14,23 +14,40 @@ public class UserRepository extends BaseRepository<User, Long> {
     }
 
     // решение мне не нравится, но это одно из самых понятных
-    // TODO: отменить транзацкии
-    @TransactionAttribute
-    public List<KillerBuild> getFavoriteKillerBuilds(Long userId) {
-        // TODO: getEm() -> em
-        return getEm().createQuery(
-                        "SELECT b FROM User u JOIN u.favoriteKillerBuilds b JOIN FETCH b.perks p JOIN FETCH p.killer WHERE u.id = :userId",
-                        KillerBuild.class)
-                .setParameter("userId", userId)
+    public long countFavoriteBuilds(Side side, Long userId) {
+        String jpql = switch (side) {
+            case SURVIVOR ->
+                "SELECT COUNT(DISTINCT b.id) FROM User u JOIN u.favoriteSurvivorBuilds b WHERE u.id = :userId";
+            case KILLER ->
+                "SELECT COUNT(DISTINCT b.id) FROM User u JOIN u.favoriteKillerBuilds b WHERE u.id = :userId";
+        };
+        return getEm().createQuery(jpql, Long.class).setParameter("userId", userId).getSingleResult();
+    }
+
+    public List<Long> findFavoriteBuildPageIds(Side side, Long userId, PageRequest request) {
+        return favoriteBuildIdsQuery(side, userId)
+                .setFirstResult(request.offset())
+                .setMaxResults(request.size())
                 .getResultList();
     }
 
-    @TransactionAttribute
-    public List<SurvivorBuild> getFavoriteSurvivorBuilds(Long userId) {
-        return getEm().createQuery(
-                        "SELECT b FROM User u JOIN u.favoriteSurvivorBuilds b JOIN FETCH b.perks p JOIN FETCH p.survivor WHERE u.id = :userId",
-                        SurvivorBuild.class)
-                .setParameter("userId", userId)
-                .getResultList();
+    public List<Long> findFavoriteBuildIds(Side side, Long userId) {
+        return favoriteBuildIdsQuery(side, userId).getResultList();
+    }
+
+    private TypedQuery<Long> favoriteBuildIdsQuery(Side side, Long userId) {
+        String jpql = switch (side) {
+            case SURVIVOR -> """
+                    SELECT DISTINCT b.id FROM User u JOIN u.favoriteSurvivorBuilds b
+                    WHERE u.id = :userId
+                    ORDER BY b.id DESC
+                    """;
+            case KILLER -> """
+                    SELECT DISTINCT b.id FROM User u JOIN u.favoriteKillerBuilds b
+                    WHERE u.id = :userId
+                    ORDER BY b.id DESC
+                    """;
+        };
+        return getEm().createQuery(jpql, Long.class).setParameter("userId", userId);
     }
 }

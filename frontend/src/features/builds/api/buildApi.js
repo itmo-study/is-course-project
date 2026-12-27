@@ -3,8 +3,8 @@ import {httpClient} from "../../../shared/api/httpClient.js";
 export const buildsPath = side => `/build/${side}`;
 export const favoriteBuildsPath = side => `/favorites/build/${side}`;
 
-export function getFavoriteBuilds(side, signal) {
-    return httpClient.get(favoriteBuildsPath(side), { signal });
+export function getFavoriteBuildIds(side, signal) {
+    return httpClient.get(`${favoriteBuildsPath(side)}/ids`, { signal });
 }
 
 export function setBuildFavorite(side, buildId, favorite) {

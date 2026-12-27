@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {useNotification} from "../../../shared/notifications/NotificationProvider.jsx";
-import {getFavoriteBuilds, setBuildFavorite} from "../api/buildApi.js";
+import {getFavoriteBuildIds, setBuildFavorite} from "../api/buildApi.js";
 
 export function useFavoriteBuilds(side, favoritesOnly, reloadTable) {
     const { addNotification } = useNotification();
@@ -15,8 +15,8 @@ export function useFavoriteBuilds(side, favoritesOnly, reloadTable) {
         const { signal } = controller;
         const loadFavorites = async () => {
             try {
-                const builds = await getFavoriteBuilds(side, signal);
-                if (!signal.aborted) setFavoriteIds(builds.map(build => build.id));
+                const ids = await getFavoriteBuildIds(side, signal);
+                if (!signal.aborted) setFavoriteIds(ids);
             } catch {
                 if (!signal.aborted) setLoadFailed(true);
             }
