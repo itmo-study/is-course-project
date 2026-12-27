@@ -8,7 +8,6 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Stateless
 public class KillerBuildRepository extends BaseRepository<KillerBuild, Long> {
@@ -22,35 +21,36 @@ public class KillerBuildRepository extends BaseRepository<KillerBuild, Long> {
             throw new InvalidInputException("KillerBuild must have exactly 4 perks");
         }
 
-        // сортировка (иначе ломается, такое правило)
-        List<Long> newPerkIds =
-                entity.getPerks().stream().map(KillerPerk::getId).sorted().collect(Collectors.toList());
+        List<Long> perkIds = entity.getPerks().stream().map(KillerPerk::getId).toList();
+        Optional<KillerBuild> existingBuild = findByPerkIds(perkIds);
 
-        List<KillerBuild> allBuilds = em.createQuery(
-                        "SELECT kb FROM KillerBuild kb JOIN FETCH kb.perks p", KillerBuild.class)
-                .getResultList();
-
-        KillerBuild existingBuild = allBuilds.stream()
-                .filter(kb -> {
-                    List<Long> existingPerkIds = kb.getPerks().stream()
-                            .map(KillerPerk::getId)
-                            .sorted()
-                            .collect(Collectors.toList());
-                    return existingPerkIds.equals(newPerkIds);
-                })
-                .findFirst()
-                .orElse(null);
-
-        if (existingBuild != null) {
+        if (existingBuild.isPresent()) {
             // билд существует -- увеличиваем usage_count
-            existingBuild.setUsageCount(existingBuild.getUsageCount() + 1);
-            em.merge(existingBuild);
-            return existingBuild;
-        } else {
-            // билда нет -- сохраняем новый
-            em.persist(entity);
-            return entity;
+            KillerBuild build = existingBuild.get();
+            build.setUsageCount(build.getUsageCount() + 1);
+            return build;
         }
+
+        // билда нет -- сохраняем новый
+        return super.create(entity);
+    }
+
+    private Optional<KillerBuild> findByPerkIds(List<Long> perkIds) {
+        // SIZE для общего количества перков билда без фильтрации (следует из m2m)
+        String jpql = """
+                SELECT b
+                FROM KillerBuild b
+                JOIN b.perks p
+                WHERE p.id IN :perkIds AND SIZE(b.perks) = 4
+                GROUP BY b
+                HAVING COUNT(p.id) = 4
+                """;
+        return em.createQuery(jpql, KillerBuild.class)
+                .setParameter("perkIds", perkIds)
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 
     // 1. Случайный билд из лучших по rating (топ-10)

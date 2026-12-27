@@ -67,7 +67,7 @@ public class BuildService {
     }
 
     public void addBuild(Side side, CreateBuildDto dto) {
-        List<Long> perkIds = dto.perkIds().stream().sorted().toList();
+        List<Long> perkIds = dto.perkIds();
         switch (side) {
             case SURVIVOR -> saveSurvivorBuild(perkIds);
             case KILLER -> saveKillerBuild(perkIds);

@@ -8,7 +8,6 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Stateless
 public class SurvivorBuildRepository extends BaseRepository<SurvivorBuild, Long> {
@@ -22,35 +21,35 @@ public class SurvivorBuildRepository extends BaseRepository<SurvivorBuild, Long>
             throw new InvalidInputException("SurvivorBuild must have exactly 4 perks");
         }
 
-        // сортировка (иначе ломается, такое правило)
-        List<Long> newPerkIds =
-                entity.getPerks().stream().map(SurvivorPerk::getId).sorted().collect(Collectors.toList());
+        List<Long> perkIds = entity.getPerks().stream().map(SurvivorPerk::getId).toList();
+        Optional<SurvivorBuild> existingBuild = findByPerkIds(perkIds);
 
-        List<SurvivorBuild> allBuilds = em.createQuery(
-                        "SELECT kb FROM SurvivorBuild kb JOIN FETCH kb.perks p", SurvivorBuild.class)
-                .getResultList();
-
-        SurvivorBuild existingBuild = allBuilds.stream()
-                .filter(kb -> {
-                    List<Long> existingPerkIds = kb.getPerks().stream()
-                            .map(SurvivorPerk::getId)
-                            .sorted()
-                            .collect(Collectors.toList());
-                    return existingPerkIds.equals(newPerkIds);
-                })
-                .findFirst()
-                .orElse(null);
-
-        if (existingBuild != null) {
+        if (existingBuild.isPresent()) {
             // билд существует -- увеличиваем usage_count
-            existingBuild.setUsageCount(existingBuild.getUsageCount() + 1);
-            em.merge(existingBuild);
-            return existingBuild;
-        } else {
-            // билда нет -- сохраняем новый
-            em.persist(entity);
-            return entity;
+            SurvivorBuild build = existingBuild.get();
+            build.setUsageCount(build.getUsageCount() + 1);
+            return build;
         }
+
+        // билда нет -- сохраняем новый
+        return super.create(entity);
+    }
+
+    private Optional<SurvivorBuild> findByPerkIds(List<Long> perkIds) {
+        String jpql = """
+                SELECT b
+                FROM SurvivorBuild b
+                JOIN b.perks p
+                WHERE p.id IN :perkIds AND SIZE(b.perks) = 4
+                GROUP BY b
+                HAVING COUNT(p.id) = 4
+                """;
+        return em.createQuery(jpql, SurvivorBuild.class)
+                .setParameter("perkIds", perkIds)
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 
     // 1. Случайный билд из лучших по rating (топ-10)
