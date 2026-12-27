@@ -24,7 +24,7 @@ public class DlcController {
     @PublicEndpoint
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    public ApiResponse getDlc(@PathParam("id") long id) {
+    public ApiResponse<DlcDto> getDlc(@PathParam("id") long id) {
         Dlc dlc = dlcService.getDlc(id);
         DlcDto dlcDto = DlcDto.fromEntity(dlc);
         return ApiResponse.success(dlcDto);
@@ -33,7 +33,7 @@ public class DlcController {
     @GET
     @PublicEndpoint
     @Produces(MediaType.APPLICATION_JSON)
-    public ApiResponse getAllDlc() {
+    public ApiResponse<List<DlcDto>> getAllDlc() {
         List<Dlc> dlcs = dlcService.findAll();
         List<DlcDto> dlcDtos = new ArrayList<>();
         for (Dlc dlc : dlcs) {

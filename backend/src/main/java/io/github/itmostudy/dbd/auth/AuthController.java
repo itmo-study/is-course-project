@@ -22,14 +22,14 @@ public class AuthController {
     @POST
     @Path("/sign-in")
     @PublicEndpoint
-    public ApiResponse signIn(@NotNull @Valid AuthRequest request) {
+    public ApiResponse<SignInResponse> signIn(@NotNull @Valid AuthRequest request) {
         return ApiResponse.success("User successfully signed in", authService.signIn(request));
     }
 
     @POST
     @Path("/sign-up")
     @PublicEndpoint
-    public ApiResponse signUp(@NotNull @Valid AuthRequest request) {
+    public ApiResponse<Void> signUp(@NotNull @Valid AuthRequest request) {
         return ApiResponse.success(authService.signUp(request), null);
     }
 }

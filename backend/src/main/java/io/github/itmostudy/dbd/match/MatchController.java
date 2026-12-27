@@ -16,6 +16,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
+import java.util.List;
 
 @Stateless
 @Path("/match/{side:survivor|killer}")
@@ -26,7 +27,7 @@ public class MatchController {
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public ApiResponse addMatch(
+    public ApiResponse<Void> addMatch(
             @PathParam("side") Side side,
             @NotNull @Valid CreateMatchDto dto,
             @Context SecurityContext securityContext) {
@@ -35,7 +36,8 @@ public class MatchController {
     }
 
     @GET
-    public ApiResponse getMatches(@PathParam("side") Side side, @Context SecurityContext securityContext) {
+    public ApiResponse<List<MatchDto>> getMatches(
+            @PathParam("side") Side side, @Context SecurityContext securityContext) {
         return ApiResponse.success(matchService.getMatches(side, userId(securityContext)));
     }
 

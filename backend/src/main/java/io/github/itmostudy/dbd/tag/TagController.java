@@ -18,6 +18,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
+import java.util.List;
 
 @Stateless
 @Path("/tag/build/{side:survivor|killer}")
@@ -27,7 +28,7 @@ public class TagController {
     private BuildTagService buildTagService;
 
     @GET
-    public ApiResponse getTags(
+    public ApiResponse<List<BuildTagDto>> getTags(
             @PathParam("side") Side side,
             @DefaultValue("-1") @QueryParam("build") long buildId,
             @DefaultValue("false") @QueryParam("all") boolean all,
@@ -38,7 +39,7 @@ public class TagController {
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public ApiResponse addTag(
+    public ApiResponse<Void> addTag(
             @PathParam("side") Side side, CreateBuildTagDto dto, @Context SecurityContext securityContext) {
         if (dto == null || dto.build() == null || dto.build().id() == null || dto.tag() == null) {
             throw new InvalidInputException("Build ID and tag are required");
@@ -50,7 +51,7 @@ public class TagController {
     @DELETE
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
-    public ApiResponse removeTag(
+    public ApiResponse<Void> removeTag(
             @PathParam("side") Side side, @PathParam("id") long tagId, @Context SecurityContext securityContext) {
         buildTagService.removeTag(side, userId(securityContext), tagId);
         return ApiResponse.success();

@@ -9,6 +9,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import java.util.List;
 
 @Stateless
 @Path("/perk")
@@ -21,7 +22,7 @@ public class PerkController {
     @GET
     @Path("/{side:survivor|killer}")
     @Produces(MediaType.APPLICATION_JSON)
-    public ApiResponse getPerks(@PathParam("side") Side side) {
+    public ApiResponse<List<PerkDto>> getPerks(@PathParam("side") Side side) {
         return ApiResponse.success(perkService.getPerks(side));
     }
 }

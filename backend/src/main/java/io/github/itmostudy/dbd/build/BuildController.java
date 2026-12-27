@@ -2,7 +2,9 @@ package io.github.itmostudy.dbd.build;
 
 import io.github.itmostudy.dbd.auth.AdminOnly;
 import io.github.itmostudy.dbd.auth.UserPrincipal;
+import io.github.itmostudy.dbd.build.dto.BuildDto;
 import io.github.itmostudy.dbd.build.dto.CreateBuildDto;
+import io.github.itmostudy.dbd.build.rating.UserBuildRatingDto;
 import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.response.ApiResponse;
 import jakarta.ejb.EJB;
@@ -21,6 +23,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
+import java.util.List;
 
 @Stateless
 @Path("/build/{side:survivor|killer}")
@@ -30,13 +33,13 @@ public class BuildController {
     private BuildService buildService;
 
     @GET
-    public ApiResponse getBuilds(@PathParam("side") Side side) {
+    public ApiResponse<List<BuildDto>> getBuilds(@PathParam("side") Side side) {
         return ApiResponse.success(buildService.getBuilds(side));
     }
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public ApiResponse addBuild(@PathParam("side") Side side, @NotNull @Valid CreateBuildDto dto) {
+    public ApiResponse<Void> addBuild(@PathParam("side") Side side, @NotNull @Valid CreateBuildDto dto) {
         buildService.addBuild(side, dto);
         return ApiResponse.success();
     }
@@ -44,7 +47,7 @@ public class BuildController {
     @PUT
     @Path("/{id}/approve")
     @AdminOnly
-    public ApiResponse approveBuild(
+    public ApiResponse<Void> approveBuild(
             @PathParam("side") Side side, @PathParam("id") long buildId, @QueryParam("approved") boolean approved) {
         // проверка на админа
         buildService.approveBuild(side, buildId, approved);
@@ -53,7 +56,7 @@ public class BuildController {
 
     @GET
     @Path("/rating")
-    public ApiResponse getRating(
+    public ApiResponse<UserBuildRatingDto> getRating(
             @PathParam("side") Side side,
             @QueryParam("build") @NotNull Long buildId, // TODO: разбить на два эндпоинта
             @Context SecurityContext securityContext) {
@@ -62,13 +65,14 @@ public class BuildController {
 
     @GET
     @Path("/ratings")
-    public ApiResponse getRatings(@PathParam("side") Side side, @Context SecurityContext securityContext) {
+    public ApiResponse<List<UserBuildRatingDto>> getRatings(
+            @PathParam("side") Side side, @Context SecurityContext securityContext) {
         return ApiResponse.success(buildService.getRatings(side, userId(securityContext)));
     }
 
     @PATCH
     @Path("/{id}/rating")
-    public ApiResponse updateRating(
+    public ApiResponse<Void> updateRating(
             @PathParam("side") Side side,
             @PathParam("id") long buildId,
             @QueryParam("rating") int rating,
@@ -82,28 +86,28 @@ public class BuildController {
     // не происходит никаких create, update и delete событий
     @GET
     @Path("/random")
-    public ApiResponse getRandomBuild(@PathParam("side") Side side) {
+    public ApiResponse<BuildDto> getRandomBuild(@PathParam("side") Side side) {
         return ApiResponse.success(buildService.generateRandomBuild(side));
     }
 
     // 1. Случайный билд из лучших по rating (топ-10)
     @GET
     @Path("/random/top-rated")
-    public ApiResponse findRandomTopRatedBuild(@PathParam("side") Side side) {
+    public ApiResponse<BuildDto> findRandomTopRatedBuild(@PathParam("side") Side side) {
         return ApiResponse.success(buildService.findRandomTopRatedBuild(side));
     }
 
     // 2. Случайный билд из самых популярных по usageCount (топ-10)
     @GET
     @Path("/random/most-popular")
-    public ApiResponse findRandomMostPopularBuild(@PathParam("side") Side side) {
+    public ApiResponse<BuildDto> findRandomMostPopularBuild(@PathParam("side") Side side) {
         return ApiResponse.success(buildService.findRandomMostPopularBuild(side));
     }
 
     // 3. Случайный билд с approvedByAdmin == true
     @GET
     @Path("/random/approved")
-    public ApiResponse findRandomApprovedBuild(@PathParam("side") Side side) {
+    public ApiResponse<BuildDto> findRandomApprovedBuild(@PathParam("side") Side side) {
         return ApiResponse.success(buildService.findRandomApprovedBuild(side));
     }
 

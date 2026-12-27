@@ -1,6 +1,7 @@
 package io.github.itmostudy.dbd.favorite;
 
 import io.github.itmostudy.dbd.auth.UserPrincipal;
+import io.github.itmostudy.dbd.build.dto.BuildDto;
 import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.response.ApiResponse;
 import jakarta.ejb.EJB;
@@ -15,6 +16,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
+import java.util.List;
 
 @Stateless
 @Path("/favorites/build/{side:survivor|killer}")
@@ -25,13 +27,14 @@ public class FavoriteBuildController {
     private FavoriteBuildService favoriteBuildService;
 
     @GET
-    public ApiResponse getFavorites(@PathParam("side") Side side, @Context SecurityContext securityContext) {
+    public ApiResponse<List<BuildDto>> getFavorites(
+            @PathParam("side") Side side, @Context SecurityContext securityContext) {
         return ApiResponse.success(favoriteBuildService.getFavorites(side, userId(securityContext)));
     }
 
     @POST
     @Path("/{buildId}")
-    public ApiResponse addFavorite(
+    public ApiResponse<Void> addFavorite(
             @PathParam("side") Side side,
             @PathParam("buildId") Long buildId,
             @Context SecurityContext securityContext) {
@@ -41,7 +44,7 @@ public class FavoriteBuildController {
 
     @DELETE
     @Path("/{buildId}")
-    public ApiResponse removeFavorite(
+    public ApiResponse<Void> removeFavorite(
             @PathParam("side") Side side,
             @PathParam("buildId") Long buildId,
             @Context SecurityContext securityContext) {

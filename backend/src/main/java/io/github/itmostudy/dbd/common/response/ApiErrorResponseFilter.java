@@ -12,7 +12,7 @@ import jakarta.ws.rs.ext.Provider;
 public class ApiErrorResponseFilter implements ContainerResponseFilter {
     @Override
     public void filter(ContainerRequestContext request, ContainerResponseContext response) {
-        if (response.getStatus() < 400 || response.getEntity() instanceof ApiResponse) {
+        if (response.getStatus() < 400 || response.getEntity() instanceof ApiResponse<?>) {
             return;
         }
         if (request.getUriInfo().getPath().matches("/?health/?")) {

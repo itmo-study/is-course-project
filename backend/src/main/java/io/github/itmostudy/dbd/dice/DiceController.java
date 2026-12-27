@@ -18,7 +18,8 @@ public class DiceController {
     @GET
     @Path("/roll-dice")
     @Produces(MediaType.APPLICATION_JSON)
-    public ApiResponse rollDice(@QueryParam("amount") int amount, @QueryParam("max-value") int maxValue) {
+    public ApiResponse<DiceRollResponse> rollDice(
+            @QueryParam("amount") int amount, @QueryParam("max-value") int maxValue) {
         // пока не работает корректно
         DiceRollResponse dice = diceService.rollDice(amount, maxValue);
         return ApiResponse.success(dice);
