@@ -34,7 +34,7 @@ public class BuildTagService {
     @EJB
     private KillerBuildTagRepository killerTagRepository;
 
-    public List<?> getTags(Side side, long userId, long buildId, boolean all) {
+    public List<BuildTagDto> getTags(Side side, long userId, long buildId, boolean all) {
         if (all && buildId != -1) {
             throw new InvalidInputException("Cannot combine all=true with a build ID");
         }
@@ -47,7 +47,7 @@ public class BuildTagService {
                         () -> requireUser(userId).getSurvivorBuildTags(),
                         () -> requireBuild(survivorBuildRepository, buildId).getTags(),
                         survivorTagRepository::findAll);
-                yield tags.stream().map(SurvivorBuildTagDto::fromEntity).toList();
+                yield tags.stream().map(BuildTagDto::fromEntity).toList();
             }
             case KILLER -> {
                 List<KillerBuildTag> tags = selectTags(
@@ -56,7 +56,7 @@ public class BuildTagService {
                         () -> requireUser(userId).getKillerBuildTags(),
                         () -> requireBuild(killerBuildRepository, buildId).getTags(),
                         killerTagRepository::findAll);
-                yield tags.stream().map(KillerBuildTagDto::fromEntity).toList();
+                yield tags.stream().map(BuildTagDto::fromEntity).toList();
             }
         };
     }

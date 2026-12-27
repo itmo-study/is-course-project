@@ -42,15 +42,13 @@ public class MatchService {
         userRepository.update(user);
     }
 
-    public List<?> getMatches(Side side, long userId) {
+    public List<MatchDto> getMatches(Side side, long userId) {
         User user = requireUser(userId);
         return switch (side) {
             case SURVIVOR ->
-                user.getSurvivorMatches().stream()
-                        .map(SurvivorMatchDto::fromEntity)
-                        .toList();
+                user.getSurvivorMatches().stream().map(MatchDto::fromEntity).toList();
             case KILLER ->
-                user.getKillerMatches().stream().map(KillerMatchDto::fromEntity).toList();
+                user.getKillerMatches().stream().map(MatchDto::fromEntity).toList();
         };
     }
 
