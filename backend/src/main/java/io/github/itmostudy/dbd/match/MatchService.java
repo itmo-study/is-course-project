@@ -5,6 +5,8 @@ import io.github.itmostudy.dbd.build.model.KillerBuild;
 import io.github.itmostudy.dbd.build.model.SurvivorBuild;
 import io.github.itmostudy.dbd.common.Side;
 import io.github.itmostudy.dbd.common.exception.ResourceNotFoundException;
+import io.github.itmostudy.dbd.common.pagination.PageDto;
+import io.github.itmostudy.dbd.common.pagination.PageRequest;
 import io.github.itmostudy.dbd.user.User;
 import io.github.itmostudy.dbd.user.UserRepository;
 import jakarta.ejb.EJB;
@@ -18,6 +20,12 @@ public class MatchService {
 
     @EJB
     private BuildService buildService;
+
+    @EJB
+    private SurvivorMatchRepository survivorMatchRepository;
+
+    @EJB
+    private KillerMatchRepository killerMatchRepository;
 
     public void addMatch(Side side, long userId, CreateMatchDto dto) {
         // получаем managed
@@ -42,14 +50,35 @@ public class MatchService {
         userRepository.update(user);
     }
 
-    public List<MatchDto> getMatches(Side side, long userId) {
-        User user = requireUser(userId);
-        return switch (side) {
-            case SURVIVOR ->
-                user.getSurvivorMatches().stream().map(MatchDto::fromEntity).toList();
-            case KILLER ->
-                user.getKillerMatches().stream().map(MatchDto::fromEntity).toList();
+    public PageDto<MatchDto> getMatches(Side side, long userId, PageRequest request) {
+        requireUser(userId);
+        long total = switch (side) {
+            case SURVIVOR -> survivorMatchRepository.countByUserId(userId);
+            case KILLER -> killerMatchRepository.countByUserId(userId);
         };
+        if (request.offset() >= total) {
+            return new PageDto<>(List.of(), request, total);
+        }
+
+        List<Long> ids = switch (side) {
+            case SURVIVOR -> survivorMatchRepository.findPageIdsByUserId(userId, request);
+            case KILLER -> killerMatchRepository.findPageIdsByUserId(userId, request);
+        };
+        if (ids.isEmpty()) {
+            return new PageDto<>(List.of(), request, total);
+        }
+
+        List<MatchDto> matches = switch (side) {
+            case SURVIVOR ->
+                survivorMatchRepository.findWithBuildsByIds(userId, ids).stream()
+                        .map(MatchDto::fromEntity)
+                        .toList();
+            case KILLER ->
+                killerMatchRepository.findWithBuildsByIds(userId, ids).stream()
+                        .map(MatchDto::fromEntity)
+                        .toList();
+        };
+        return new PageDto<>(matches, request, total);
     }
 
     private User requireUser(long userId) {
