@@ -17,16 +17,9 @@ const DataTable = ({
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(10);
 
-    const canRefresh = Boolean(onRefresh);
-    const totalPages = Math.ceil(rows.length / pageSize);
-
     useEffect(() => {
-        if (!canRefresh) setPage(0);
-    }, [rows, canRefresh]);
-
-    useEffect(() => {
-        setPage(current => Math.min(current, Math.max(0, totalPages - 1)));
-    }, [totalPages]);
+        setPage(0);
+    }, [rows]);
 
     const handlePageSizeChange = (newPageSize) => {
         const firstRow = page * pageSize;
@@ -38,7 +31,7 @@ const DataTable = ({
     const controls = pagination ?? {
         page,
         pageSize,
-        totalPages,
+        totalPages: Math.ceil(rows.length / pageSize),
         onPageChange: setPage,
         onPageSizeChange: handlePageSizeChange
     };
