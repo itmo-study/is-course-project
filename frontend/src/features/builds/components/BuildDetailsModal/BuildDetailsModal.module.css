@@ -31,6 +31,14 @@
     border-color: var(--primary-color);
 }
 
+.ratings button[aria-disabled="true"] {
+    cursor: default;
+}
+
+.ratings[aria-busy="true"] button {
+    cursor: progress;
+}
+
 .tagForm {
     display: flex;
     flex-wrap: wrap;
@@ -48,6 +56,7 @@
 }
 
 .error {
+    overflow-wrap: anywhere;
     color: #a32d25;
 }
 

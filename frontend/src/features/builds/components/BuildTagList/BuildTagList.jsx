@@ -1,8 +1,8 @@
 import styles from './BuildTagList.module.css'; // Подключим стили
 
-function BuildTagList({buildTags, onAddTag, disabled}) {
+function BuildTagList({tags, onAddTag, pendingTags}) {
     const counts = new Map();
-    for (const {tag} of buildTags) {
+    for (const tag of tags) {
         counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }
 
@@ -10,12 +10,12 @@ function BuildTagList({buildTags, onAddTag, disabled}) {
         <div className={styles.tagList}>
             {Array.from(counts, ([tag, count]) => (
                 <div key={tag} className={styles.tag}>
-                    <span className={styles.tagText}>{tag}</span>
                     <span className={styles.tagCount}>{count}</span>
+                    <span className={styles.tagText}>{tag}</span>
                     <button
                         type="button"
                         aria-label={`Добавить ещё один тег «${tag}»`}
-                        disabled={disabled}
+                        disabled={pendingTags.includes(tag)}
                         onClick={() => onAddTag(tag)}
                     >
                         +1

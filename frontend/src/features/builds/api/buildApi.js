@@ -16,16 +16,18 @@ export function setBuildApproval(side, buildId, approved) {
     return httpClient.put(`${buildsPath(side)}/${buildId}/approve`, { params: { approved } });
 }
 
-export function getUserBuildRating(side, buildId, signal) {
-    return httpClient.get(`${buildsPath(side)}/rating`, { params: { build: buildId }, signal });
+export async function getUserBuildRating(side, buildId, signal) {
+    const data = await httpClient.get(`${buildsPath(side)}/rating`, { params: { build: buildId }, signal });
+    return data?.rating ?? null;
 }
 
 export function updateUserBuildRating(side, buildId, rating) {
     return httpClient.patch(`${buildsPath(side)}/${buildId}/rating`, { params: { rating } });
 }
 
-export function getBuildTags(side, buildId, signal) {
-    return httpClient.get(`/tag/build/${side}`, { params: { build: buildId }, signal });
+export async function getBuildTags(side, buildId, signal) {
+    const tags = await httpClient.get(`/tag/build/${side}`, { params: { build: buildId }, signal });
+    return tags.map(item => item.tag);
 }
 
 export function addBuildTag(side, buildId, tag) {

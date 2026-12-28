@@ -19,17 +19,17 @@ function BuildTable({ side, favoritesOnly = false, filters }) {
     const isAdmin = hasRole("ROLE_ADMIN");
     const tablePath = favoritesOnly ? favoriteBuildsPath(side) : buildsPath(side);
 
-    const {rows, isLoading, error, pagination, refresh, refreshCurrentPage} = useTableData(tablePath);
+    const {rows, isLoading, error, pagination, refreshCurrentPage} = useTableData(tablePath);
     const [openedBuild, setOpenedBuild] = useState(null);
     const selectedBuild = openedBuild && (rows.find(build => build.id === openedBuild.id) ?? openedBuild);
     const [isApproving, setIsApproving] = useState(false);
-    const favorites = useFavoriteBuilds(side, favoritesOnly, refresh);
+    const favorites = useFavoriteBuilds(side, favoritesOnly, refreshCurrentPage);
 
     const changeApproval = async (id, approved) => {
         setIsApproving(true);
         try {
             await setBuildApproval(side, id, approved);
-            refresh();
+            refreshCurrentPage();
         } catch (error) {
             addNotification(error.message, "error");
         } finally {
@@ -66,7 +66,7 @@ function BuildTable({ side, favoritesOnly = false, filters }) {
                             className={styles.favorite}
                             aria-pressed={favorite}
                             aria-label={favorite ? "Удалить из избранного" : "Добавить в избранное"}
-                            disabled={favorites.disabled}
+                            disabled={favorites.isDisabled(build.id)}
                             onClick={() => favorites.toggleFavorite(build.id)}
                         >
                             <i className={favorite ? "fas fa-heart" : "far fa-heart"} aria-hidden="true" />
@@ -92,7 +92,7 @@ function BuildTable({ side, favoritesOnly = false, filters }) {
                 isLoading={isLoading}
                 error={error}
                 pagination={pagination}
-                onRefresh={refresh}
+                onRefresh={refreshCurrentPage}
                 columns={columns}
                 renderRow={renderRow}
             />

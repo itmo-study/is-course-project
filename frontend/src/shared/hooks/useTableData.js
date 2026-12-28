@@ -63,6 +63,8 @@ export function useTableData(path, {fetchData = fetchCollection} = {}) {
     }, [path, request, fetchData]);
 
     const sameSource = result.request?.path === path;
+    const samePage = sameSource && result.request?.page === request.page
+        && result.request?.pageSize === request.pageSize;
     const isLoading = Boolean(path) && (!sameSource || result.request !== request);
     const page = request.page ?? 0;
     const pageSize = result.pageSize ?? request.pageSize;
@@ -75,7 +77,7 @@ export function useTableData(path, {fetchData = fetchCollection} = {}) {
     };
 
     return {
-        rows: sameSource ? result.rows : [],
+        rows: samePage ? result.rows : [],
         isLoading,
         error: sameSource && !isLoading ? result.error : null,
         pagination,

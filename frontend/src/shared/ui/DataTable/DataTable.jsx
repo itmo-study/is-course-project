@@ -17,9 +17,16 @@ const DataTable = ({
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(10);
 
+    const canRefresh = Boolean(onRefresh);
+    const totalPages = Math.ceil(rows.length / pageSize);
+
     useEffect(() => {
-        setPage(0);
-    }, [rows]);
+        if (!canRefresh) setPage(0);
+    }, [rows, canRefresh]);
+
+    useEffect(() => {
+        setPage(current => Math.min(current, Math.max(0, totalPages - 1)));
+    }, [totalPages]);
 
     const handlePageSizeChange = (newPageSize) => {
         const firstRow = page * pageSize;
@@ -31,12 +38,12 @@ const DataTable = ({
     const controls = pagination ?? {
         page,
         pageSize,
-        totalPages: Math.ceil(rows.length / pageSize),
+        totalPages,
         onPageChange: setPage,
         onPageSizeChange: handlePageSizeChange
     };
 
-    const message = isLoading ? "Загрузка данных..." : error;
+    const message = isLoading && !rows.length ? "Загрузка данных..." : error;
 
     return (
         <>

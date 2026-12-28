@@ -5,11 +5,11 @@ import {getFavoriteBuildIds, setBuildFavorite} from "../api/buildApi.js";
 export function useFavoriteBuilds(side, favoritesOnly, reloadTable) {
     const { addNotification } = useNotification();
     const [favoriteIds, setFavoriteIds] = useState(null);
-    const [isSaving, setIsSaving] = useState(false);
+    const [pendingIds, setPendingIds] = useState([]);
     const [loadFailed, setLoadFailed] = useState(false);
 
     useEffect(() => {
-        if (favoritesOnly || favoriteIds !== null || loadFailed) return;
+        if (favoritesOnly || favoriteIds !== null || loadFailed || pendingIds.length) return;
 
         const controller = new AbortController();
         const { signal } = controller;
@@ -24,17 +24,22 @@ export function useFavoriteBuilds(side, favoritesOnly, reloadTable) {
 
         loadFavorites();
         return () => controller.abort();
-    }, [side, favoritesOnly, favoriteIds, loadFailed]);
+    }, [side, favoritesOnly, favoriteIds, loadFailed, pendingIds.length]);
 
     const isFavorite = (id) => favoritesOnly || favoriteIds?.includes(id);
+    const isDisabled = (id) => pendingIds.includes(id) || (!favoritesOnly && favoriteIds === null);
 
     const toggleFavorite = async (id) => {
+        if (isDisabled(id)) return;
         const favorite = !isFavorite(id);
-        setIsSaving(true);
+        setPendingIds(ids => [...ids, id]);
         try {
             await setBuildFavorite(side, id, favorite);
             if (!favoritesOnly) {
-                setFavoriteIds(ids => favorite ? [...ids, id] : ids.filter(value => value !== id));
+                setFavoriteIds(ids => {
+                    if (ids === null) return null;
+                    return favorite ? [...ids, id] : ids.filter(value => value !== id);
+                });
             }
         } catch (error) {
             addNotification(error.message, "error");
@@ -42,14 +47,14 @@ export function useFavoriteBuilds(side, favoritesOnly, reloadTable) {
             if (!favoritesOnly) setFavoriteIds(null);
         } finally {
             if (favoritesOnly) reloadTable();
-            setIsSaving(false);
+            setPendingIds(ids => ids.filter(value => value !== id));
         }
     };
 
     return {
         isFavorite,
         toggleFavorite,
-        disabled: isSaving || (!favoritesOnly && favoriteIds === null),
+        isDisabled,
         loadFailed,
         retry: () => setLoadFailed(false)
     };

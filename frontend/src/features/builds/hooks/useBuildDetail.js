@@ -1,26 +1,27 @@
 import {useEffect, useState} from "react";
 
 export function useBuildDetail(load, side, buildId) {
-    const [result, setResult] = useState({isLoading: true});
+    const [data, setData] = useState();
+    const [error, setError] = useState(null);
     const [revision, setRevision] = useState(0);
 
     useEffect(() => {
         const controller = new AbortController();
         const {signal} = controller;
 
-        load(side, buildId, signal).then(data => {
-            if (!signal.aborted) setResult({data});
+        load(side, buildId, signal).then(value => {
+            if (!signal.aborted) setData(value);
         }).catch(error => {
-            if (!signal.aborted) setResult({error: error.message});
+            if (!signal.aborted) setError(error.message);
         });
 
         return () => controller.abort();
     }, [load, side, buildId, revision]);
 
-    const reload = () => {
-        setResult(previous => ({data: previous.data, isLoading: true}));
+    const retry = () => {
+        setError(null);
         setRevision(value => value + 1);
     };
 
-    return {...result, reload, setData: data => setResult({data})};
+    return {data, setData, error, retry, isLoading: data === undefined && !error};
 }

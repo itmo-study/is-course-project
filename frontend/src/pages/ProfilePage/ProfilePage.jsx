@@ -129,7 +129,7 @@ function ProfilePage() {
                         isLoading={history.isLoading}
                         error={history.error}
                         pagination={history.pagination}
-                        onRefresh={history.refresh}
+                        onRefresh={history.refreshCurrentPage}
                         columns={columns}
                         columnLabels={columnLabels}
 

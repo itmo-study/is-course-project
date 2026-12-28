@@ -35,7 +35,7 @@ function AdminPage() {
                     isLoading={log.isLoading}
                     error={log.error}
                     pagination={log.pagination}
-                    onRefresh={log.refresh}
+                    onRefresh={log.refreshCurrentPage}
                     columns={columns}
                     columnLabels={columnLabels}
 
