@@ -14,7 +14,7 @@ function MenuLink({to, icon, children, active = false}) {
 
 function NavigationBar() {
     const {isAuthenticated, username, logout, hasRole} = useAuth();
-    const characterPage = useMatch("/character/*");
+    const characterPage = useMatch("/character/:side/:id");
 
     return (
         <aside className={styles.sidebar}>

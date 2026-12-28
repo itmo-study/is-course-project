@@ -32,7 +32,6 @@ const routes = [
     {path: "/admin", title: "Панель управления", element: <AdminPage />, requiredRoles: ["ROLE_ADMIN"]},
     {path: "/main", title: "Билды", element: <BuildsPage />, requiredRoles: ["ROLE_USER"]},
     {path: "/character/:side/:id", title: "Персонаж", element: <CharacterPage />},
-    {path: "/character/:text", title: "Персонаж", element: <CharacterPage />},
     {path: "/add-match", title: "Добавление матча", element: <CreateMatchPage />, requiredRoles: ["ROLE_USER"]},
     {path: "/generate-build", title: "Генератор билдов", element: <BuildGeneratorPage />, requiredRoles: ["ROLE_USER"]},
     {path: "/roll-dice", title: "Бросок кубика", element: <DiceRollerPage />, requiredRoles: ["ROLE_USER"]},

@@ -6,7 +6,7 @@ import survivorImage from "../../assets/images/survivor-placeholder.png";
 import styles from "./CharacterPage.module.css";
 
 function CharacterPage() {
-    const {side, id, text} = useParams();
+    const {side, id} = useParams();
     const {killers, survivors, isLoading, error, loadCatalog} = useData();
 
     if (isLoading) return <p>Загрузка персонажа…</p>;
@@ -19,28 +19,13 @@ function CharacterPage() {
         );
     }
 
-    const killer = text
-        ? killers.find(item => item.name === text)
-        : side === "killer" && killers.find(item => String(item.id) === id);
-    const survivor = text
-        ? survivors.find(item => item.name === text)
-        : side === "survivor" && survivors.find(item => String(item.id) === id);
-
-    if (killer && survivor) {
-        return (
-            <p>
-                Выберите сторону: <Link to={`/character/killer/${killer.id}`}>Убийца</Link>
-                {" или "}<Link to={`/character/survivor/${survivor.id}`}>Выживший</Link>
-            </p>
-        );
-    }
-
-    const character = killer || survivor;
+    const characters = side === "killer" ? killers : side === "survivor" ? survivors : [];
+    const character = characters.find(item => String(item.id) === id);
     if (!character) return <p>Персонаж не найден. <Link to="/">Вернуться в каталог</Link></p>;
 
     return (
         <div className={styles.wrapper}>
-            <CharacterCard character={character} imageUrl={killer ? killerImage : survivorImage} />
+            <CharacterCard character={character} imageUrl={side === "killer" ? killerImage : survivorImage} />
         </div>
     );
 }
