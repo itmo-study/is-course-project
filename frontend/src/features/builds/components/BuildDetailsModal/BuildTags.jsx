@@ -6,9 +6,14 @@ import styles from "./BuildDetailsModal.module.css";
 
 const maxTagLength = 255;
 
+async function loadTags(side, buildId, signal) {
+    const tags = await getBuildTags(side, buildId, signal);
+    return tags.map(item => item.tag);
+}
+
 function BuildTags({side, buildId}) {
     const {data: tags, setData: setTags, isLoading, error, retry} =
-        useBuildDetail(getBuildTags, side, buildId);
+        useBuildDetail(loadTags, side, buildId);
     const [tagInput, setTagInput] = useState("");
     const [pendingTags, setPendingTags] = useState([]);
     const [saveError, setSaveError] = useState("");

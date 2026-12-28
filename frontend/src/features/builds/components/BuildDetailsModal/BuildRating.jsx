@@ -5,9 +5,14 @@ import styles from "./BuildDetailsModal.module.css";
 
 const ratings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
+async function loadRating(side, buildId, signal) {
+    const data = await getUserBuildRating(side, buildId, signal);
+    return data?.rating ?? null;
+}
+
 function BuildRating({side, buildId, onRatingChange}) {
     const {data: rating, setData: setRating, isLoading, error, retry} =
-        useBuildDetail(getUserBuildRating, side, buildId);
+        useBuildDetail(loadRating, side, buildId);
     const [isSaving, setIsSaving] = useState(false);
     const [saveError, setSaveError] = useState("");
 
