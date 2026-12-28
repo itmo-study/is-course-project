@@ -2,9 +2,8 @@ import {useState} from 'react';
 import {httpClient} from "../../shared/api/httpClient.js";
 import Modal from "../../shared/ui/Modal/Modal.jsx";
 import PerkSelector from "../../features/perks/components/PerkSelector/PerkSelector.jsx";
-import {toPerkRefs} from "../../features/perks/perkSlots.js";
+import {perkSlotCount, toPerkRefs} from "../../features/perks/perkSlots.js";
 import styles from "./CreateMatchPage.module.css";
-import perkImage from "../../assets/images/perk-placeholder.png";
 import { useData } from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {sideOptions} from "../../features/characters/sideOptions.js";
@@ -58,35 +57,39 @@ const CreateMatchPage = () => {
                     <button onClick={loadCatalog}>Повторить</button>
                 </p>
             )}
-            <ToggleSwitch
-                options={sideOptions}
-                selected={characterRole}
-                onChange={changeRole}
-                disabled={isBusy}
-            />
-            <ToggleSwitch
-                options={[
-                    {label: "Победа", value: "win"},
-                    {label: "Поражение", value: "loss"}
-                ]}
-                selected={matchResult}
-                onChange={setMatchResult}
-                disabled={isBusy}
-            />
-            <div className={styles.selectedPerks}>
-                {selectedPerks.length === 0 && <span>Без перков</span>}
-                {selectedPerks.map(perk => (
-                    <div key={perk.id} className={styles.perkItem}>
-                        <img src={perkImage} alt={perk.name}/>
-                        <p>{perk.name}</p>
-                    </div>
-                ))}
+            <div className={styles.field}>
+                <strong>Сторона</strong>
+                <ToggleSwitch
+                    options={sideOptions}
+                    selected={characterRole}
+                    onChange={changeRole}
+                    disabled={isBusy}
+                />
+            </div>
+            <div className={styles.field}>
+                <strong>Результат</strong>
+                <ToggleSwitch
+                    options={[
+                        {label: "Победа", value: "win"},
+                        {label: "Поражение", value: "loss"}
+                    ]}
+                    selected={matchResult}
+                    onChange={setMatchResult}
+                    disabled={isBusy}
+                />
+            </div>
+            <div className={styles.field}>
+                <strong>Перки ({selectedPerks.length} из {perkSlotCount})</strong>
+                <div className={styles.selectedPerks}>
+                    {selectedPerks.length === 0 && "Без перков"}
+                    {selectedPerks.map(perk => <div key={perk.id}>{perk.name}</div>)}
+                </div>
             </div>
             <button
                 onClick={() => setIsPerkSelectorOpen(true)}
                 disabled={!canSubmit}
             >
-                Выбрать перки
+                Изменить перки
             </button>
             <button
                 className="primaryButton"
@@ -97,14 +100,12 @@ const CreateMatchPage = () => {
             </button>
             {isPerkSelectorOpen && (
                 <Modal isOpen setIsOpen={setIsPerkSelectorOpen}>
-                    <h2>Выберите перки</h2>
                     <PerkSelector
                         initialPerks={selectedPerks}
                         onSelect={setSelectedPerks}
                         closeModal={() => setIsPerkSelectorOpen(false)}
                         allPerks={characterRole === "killer" ? killerPerks : survivorPerks}
                     />
-                    <button onClick={() => setIsPerkSelectorOpen(false)}>Закрыть</button>
                 </Modal>
             )}
         </div>
