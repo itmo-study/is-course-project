@@ -5,17 +5,17 @@ import {getPerkLabel} from "../../../perks/perkSlots.js";
 // Заглушка для изображения перка
 import placeholderImage from '../../../../assets/images/perk-placeholder.png';
 
-const BuildCard = ({ build, characterRole, isNew=true }) => {
+const BuildCard = ({ build, characterRole, compact = false, showStats = true }) => {
     const { perks, usageCount, rating, approvedByAdmin } = build;
 
     const title = characterRole === "killer" ? "Билд убийцы" : "Билд выжившего";
 
     return (
-        <div className={isNew ? styles.buildCard : styles.savedBuild}>
+        <div className={compact ? styles.compact : styles.buildCard}>
             {/* Заголовок карточки */}
             <div className={styles.cardHeader}>
                 <h3>{title}</h3>
-                {!isNew && (
+                {showStats && (
                     <div className={styles.buildMeta}>
                         <span>Средний рейтинг: {rating > 0 ? rating.toLocaleString("ru-RU", {maximumFractionDigits: 1}) : "—"}</span>
                         <span>Использований: {usageCount}</span>
@@ -30,10 +30,10 @@ const BuildCard = ({ build, characterRole, isNew=true }) => {
             <div className={styles.perksContainer}>
                 {perks.map((perk) => (
                     <div key={perk.id} className={styles.perkItem}>
-                        {isNew && (
+                        {!compact && (
                             <img
                                 src={placeholderImage}
-                                alt={getPerkLabel(perk)}
+                                alt=""
                                 className={styles.perkImage}
                             />
                         )}

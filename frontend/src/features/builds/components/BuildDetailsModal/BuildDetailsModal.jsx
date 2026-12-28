@@ -8,7 +8,7 @@ function BuildDetailsModal({build, side, onClose, onRatingChange, refreshError})
     return (
         <Modal isOpen setIsOpen={onClose}>
             <div className={styles.details}>
-                <BuildCard build={build} characterRole={side} isNew={false} />
+                <BuildCard build={build} characterRole={side} compact />
                 {refreshError && (
                     <p className={styles.error}>
                         Не удалось обновить статистику. <button onClick={onRatingChange}>Повторить</button>

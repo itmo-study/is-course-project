@@ -93,7 +93,7 @@ function BuildGeneratorPage() {
                     {isLoading ? "Генерация…" : "Сгенерировать"}
                 </button>
             </div>
-            {build && <BuildCard build={build} characterRole={side} isNew={!mode} />}
+            {build && <BuildCard build={build} characterRole={side} showStats={Boolean(mode)} />}
         </div>
     );
 }
