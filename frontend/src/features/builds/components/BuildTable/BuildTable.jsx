@@ -9,19 +9,11 @@ import BuildDetailsModal from "../BuildDetailsModal/BuildDetailsModal.jsx";
 import styles from "./BuildTable.module.css";
 import {getPerkLabel, perkColumnLabels} from "../../../perks/perkSlots.js";
 
-const perkColumns = Object.keys(perkColumnLabels);
-const columnLabels = {
-    id: "№",
-    ...perkColumnLabels,
-    rating: "Рейтинг",
-    usageCount: "Использований",
-    approvedByAdmin: "Одобрено",
-    favorite: "Избранное",
-    actions: "Действия"
-};
-const columns = Object.keys(columnLabels);
+const perkColumns = Object.values(perkColumnLabels);
+const columns = [...perkColumns, "Рейтинг", "Использований", "Статус", "Действия"];
+const ratingFormat = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 1});
 
-function BuildTable({ side, favoritesOnly = false }) {
+function BuildTable({ side, favoritesOnly = false, filters }) {
     const { hasRole } = useAuth();
     const { addNotification } = useNotification();
     const isAdmin = hasRole("ROLE_ADMIN");
@@ -49,12 +41,11 @@ function BuildTable({ side, favoritesOnly = false }) {
         const favorite = favorites.isFavorite(build.id);
         return (
             <tr key={build.id}>
-                <td>{build.id}</td>
                 {/* "perk 1" -> 0 */}
                 {perkColumns.map((column, index) => (
-                    <td key={column}>{getPerkLabel(build.perks[index])}</td>
+                    <td key={column}>{getPerkLabel(build.perks[index], "—")}</td>
                 ))}
-                <td>{build.rating.toLocaleString("ru-RU", {maximumFractionDigits: 1})}*</td>
+                <td>{build.rating > 0 ? ratingFormat.format(build.rating) : "—"}</td>
                 <td>{build.usageCount}</td>
                 <td>
                     {isAdmin ? (
@@ -65,24 +56,23 @@ function BuildTable({ side, favoritesOnly = false }) {
                             disabled={isApproving}
                             onChange={event => changeApproval(build.id, event.target.checked)}
                         />
-                    ) : (
-                        <b style={{color: build.approvedByAdmin ? "green" : "red"}}>
-                            {build.approvedByAdmin ? "Да" : "Нет"}
-                        </b>
-                    )}
+                    ) : build.approvedByAdmin ? (
+                        <span className={styles.approved}>✓ Одобрен</span>
+                    ) : "—"}
                 </td>
                 <td>
-                    <button
-                        className={favorite ? styles.inFavorite : styles.notInFavorite}
-                        aria-label={favorite ? "Удалить из избранного" : "Добавить в избранное"}
-                        disabled={favorites.disabled}
-                        onClick={() => favorites.toggleFavorite(build.id)}
-                    >
-                        <i className={favorite ? "fas fa-heart" : "far fa-heart"}/>
-                    </button>
-                </td>
-                <td>
-                    <button onClick={() => setSelectedBuildId(build.id)}>Открыть</button>
+                    <div className={styles.actions}>
+                        <button
+                            className={styles.favorite}
+                            aria-pressed={favorite}
+                            aria-label={favorite ? "Удалить из избранного" : "Добавить в избранное"}
+                            disabled={favorites.disabled}
+                            onClick={() => favorites.toggleFavorite(build.id)}
+                        >
+                            <i className={favorite ? "fas fa-heart" : "far fa-heart"} aria-hidden="true" />
+                        </button>
+                        <button onClick={() => setSelectedBuildId(build.id)}>Открыть</button>
+                    </div>
                 </td>
             </tr>
         );
@@ -97,13 +87,13 @@ function BuildTable({ side, favoritesOnly = false }) {
                 </p>
             )}
             <DataTable
+                filters={filters}
                 rows={rows}
                 isLoading={isLoading}
                 error={error}
                 pagination={pagination}
                 onRefresh={refresh}
                 columns={columns}
-                columnLabels={columnLabels}
                 renderRow={renderRow}
             />
             {selectedBuild && (

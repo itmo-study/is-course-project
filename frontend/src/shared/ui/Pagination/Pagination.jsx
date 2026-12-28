@@ -8,41 +8,43 @@ function Pagination({ page, pageSize, totalPages, onPageChange, onPageSizeChange
 
     return (
         <nav aria-label="Страницы таблицы">
-            <div className={styles.pages}>
-                <button
-                    type="button"
-                    aria-label="Первая страница"
-                    disabled={isFirstPage}
-                    onClick={() => onPageChange(0)}
-                >
-                    &lt;&lt;
-                </button>
-                <button
-                    type="button"
-                    aria-label="Предыдущая страница"
-                    disabled={isFirstPage}
-                    onClick={() => onPageChange(page - 1)}
-                >
-                    &lt;
-                </button>
-                <span aria-current="page">{page + 1}</span>
-                <button
-                    type="button"
-                    aria-label="Следующая страница"
-                    disabled={isLastPage}
-                    onClick={() => onPageChange(page + 1)}
-                >
-                    &gt;
-                </button>
-                <button
-                    type="button"
-                    aria-label="Последняя страница"
-                    disabled={isLastPage}
-                    onClick={() => onPageChange(totalPages - 1)}
-                >
-                    &gt;&gt;
-                </button>
-            </div>
+            {totalPages > 1 && (
+                <div className={styles.pages}>
+                    <button
+                        type="button"
+                        aria-label="Первая страница"
+                        disabled={isFirstPage}
+                        onClick={() => onPageChange(0)}
+                    >
+                        «
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Предыдущая страница"
+                        disabled={isFirstPage}
+                        onClick={() => onPageChange(page - 1)}
+                    >
+                        ‹
+                    </button>
+                    <span aria-current="page">{page + 1} из {totalPages}</span>
+                    <button
+                        type="button"
+                        aria-label="Следующая страница"
+                        disabled={isLastPage}
+                        onClick={() => onPageChange(page + 1)}
+                    >
+                        ›
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Последняя страница"
+                        disabled={isLastPage}
+                        onClick={() => onPageChange(totalPages - 1)}
+                    >
+                        »
+                    </button>
+                </div>
+            )}
             <div className={styles.sizes} role="group" aria-label="Строк на странице">
                 {pageSizes.map(size => (
                     <button

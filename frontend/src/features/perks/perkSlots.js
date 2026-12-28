@@ -13,8 +13,8 @@ export function isEmptySlot(perk) {
     return emptySlotIds.includes(perk.id);
 }
 
-export function getPerkLabel(perk) {
-    return !perk || isEmptySlot(perk) ? "Пустой слот" : perk.name;
+export function getPerkLabel(perk, emptyLabel = "Пустой слот") {
+    return !perk || isEmptySlot(perk) ? emptyLabel : perk.name;
 }
 
 export function toPerkRefs(selectedPerks) {

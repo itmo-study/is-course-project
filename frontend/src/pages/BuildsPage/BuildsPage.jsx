@@ -9,13 +9,13 @@ function BuildsPage() {
 
     return (
         <>
-            <div className={styles.header}>
-                <h1>Билды</h1>
-                <ToggleSwitch options={sideOptions} selected={side} onChange={setSide} />
-            </div>
+            <h1 className={styles.header}>Билды</h1>
 
-            {/* killer build table / survivor build table */}
-            <BuildTable key={side} side={side} />
+            <BuildTable
+                key={side}
+                side={side}
+                filters={<ToggleSwitch options={sideOptions} selected={side} onChange={setSide} />}
+            />
         </>
     );
 }

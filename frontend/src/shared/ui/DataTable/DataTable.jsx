@@ -4,6 +4,7 @@ import Pagination from "../Pagination/Pagination.jsx";
 
 const DataTable = ({
     header,
+    filters,
     rows,
     columns, // Массив строк для заголовков таблицы (например, ['id', 'name', 'description'])
     columnLabels, // Объект для отображения читаемых названий колонок (например, { id: 'ID', name: 'Название' })
@@ -39,9 +40,10 @@ const DataTable = ({
 
     return (
         <>
-            {(header || onRefresh) && (
+            {(header || filters || onRefresh) && (
                 <div className={styles.header}>
                     {header && <h2>{header}</h2>}
+                    {filters}
                     {onRefresh && <button onClick={onRefresh} disabled={isLoading}>Обновить</button>}
                 </div>
             )}
