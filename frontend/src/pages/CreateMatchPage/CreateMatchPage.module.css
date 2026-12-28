@@ -2,11 +2,6 @@
     max-width: 30rem;
 }
 
-/* Заголовок */
-.title {
-    color: var(--primary-color); /* Теплый коричнево-красный акцент, как в PerkSelector */
-}
-
 .field {
     display: flex;
     flex-direction: column;
@@ -14,12 +9,6 @@
     gap: 0.25rem;
 }
 
-/* Контейнер для выбранных перков */
-.selectedPerks {
+.selectedPerks > span {
     color: #686C5E; /* Цвет текста с главной страницы */
-}
-
-/* Элемент перка */
-.selectedPerks > div {
-    color: var(--primary-color); /* Такой же акцент, как в PerkSelector */
 }

@@ -4,7 +4,6 @@ import Modal from "../../shared/ui/Modal/Modal.jsx";
 import PerkSelector from "../../features/perks/components/PerkSelector/PerkSelector.jsx";
 import {perkSlotCount, toPerkRefs} from "../../features/perks/perkSlots.js";
 import styles from "./CreateMatchPage.module.css";
-import { useData } from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {sideOptions} from "../../features/characters/sideOptions.js";
 import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
@@ -16,12 +15,9 @@ const CreateMatchPage = () => {
     const [isPerkSelectorOpen, setIsPerkSelectorOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const {killerPerks, survivorPerks, isLoading, error, loadCatalog} = useData();
-
     const [characterRole, setCharacterRole] = useState("killer");
     const [matchResult, setMatchResult] = useState("win");
     const isBusy = isSubmitting || isPerkSelectorOpen;
-    const canSubmit = !isBusy && !isLoading && !error;
 
     const changeRole = (role) => {
         if (role === characterRole) return;
@@ -30,7 +26,7 @@ const CreateMatchPage = () => {
     };
 
     const submitMatch = async () => {
-        if (!canSubmit) return;
+        if (isBusy) return;
         setIsSubmitting(true);
         try {
             await httpClient.post(`/match/${characterRole}`, {
@@ -49,14 +45,7 @@ const CreateMatchPage = () => {
 
     return (
         <div className={`formPanel ${styles.wrapper}`}>
-            <h1 className={styles.title}>Добавление матча</h1>
-            {isLoading && <p>Загрузка перков...</p>}
-            {error && (
-                <p>
-                    Не удалось загрузить каталог. {error}{" "}
-                    <button onClick={loadCatalog}>Повторить</button>
-                </p>
-            )}
+            <h1>Добавление матча</h1>
             <div className={styles.field}>
                 <strong>Сторона</strong>
                 <ToggleSwitch
@@ -81,20 +70,20 @@ const CreateMatchPage = () => {
             <div className={styles.field}>
                 <strong>Перки ({selectedPerks.length} из {perkSlotCount})</strong>
                 <div className={styles.selectedPerks}>
-                    {selectedPerks.length === 0 && "Без перков"}
+                    {selectedPerks.length === 0 && <span>Без перков</span>}
                     {selectedPerks.map(perk => <div key={perk.id}>{perk.name}</div>)}
                 </div>
             </div>
             <button
                 onClick={() => setIsPerkSelectorOpen(true)}
-                disabled={!canSubmit}
+                disabled={isBusy}
             >
                 Изменить перки
             </button>
             <button
                 className="primaryButton"
                 onClick={submitMatch}
-                disabled={!canSubmit}
+                disabled={isBusy}
             >
                 {isSubmitting ? "Отправка..." : "Отправить"}
             </button>
@@ -104,7 +93,7 @@ const CreateMatchPage = () => {
                         initialPerks={selectedPerks}
                         onSelect={setSelectedPerks}
                         closeModal={() => setIsPerkSelectorOpen(false)}
-                        allPerks={characterRole === "killer" ? killerPerks : survivorPerks}
+                        side={characterRole}
                     />
                 </Modal>
             )}

@@ -1,17 +1,26 @@
-import {useState} from 'react';
+import {useMemo, useState} from 'react';
+import {useData} from "../../../catalog/context/DataProvider.jsx";
 import {perkSlotCount} from "../../perkSlots.js";
 import styles from './PerkSelector.module.css';
 
-const PerkSelector = ({ initialPerks, onSelect, closeModal, allPerks }) => {
+function comparePerks(a, b) {
+    return a.name.localeCompare(b.name, "en");
+}
+
+const PerkSelector = ({ initialPerks, onSelect, closeModal, side }) => {
+    const {killerPerks, survivorPerks, status, isLoading, error, loadCatalog} = useData();
+    const allPerks = side === "killer" ? killerPerks : survivorPerks;
+    const isReady = status === "ready";
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedPerks, setSelectedPerks] = useState(initialPerks);
     const isFull = selectedPerks.length >= perkSlotCount;
     const isSelected = perk => selectedPerks.some(selected => selected.id === perk.id);
 
     // Фильтрация перков по поисковому запросу
-    const filteredPerks = allPerks.filter(perk =>
-        perk.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredPerks = useMemo(() => {
+        const query = searchTerm.trim().toLowerCase();
+        return allPerks.filter(perk => perk.name.toLowerCase().includes(query)).sort(comparePerks);
+    }, [allPerks, searchTerm]);
 
     const handleSelect = (perk) => {
         if (isSelected(perk)) {
@@ -19,7 +28,7 @@ const PerkSelector = ({ initialPerks, onSelect, closeModal, allPerks }) => {
             setSelectedPerks(selectedPerks.filter(p => p.id !== perk.id));
         } else if (!isFull) {
             // Если перк не выбран и есть место, добавляем его
-            setSelectedPerks([...selectedPerks, perk]);
+            setSelectedPerks([...selectedPerks, perk].sort(comparePerks));
         }
     };
 
@@ -38,11 +47,19 @@ const PerkSelector = ({ initialPerks, onSelect, closeModal, allPerks }) => {
             <input
                 type="text"
                 placeholder="Поиск перков..."
+                disabled={!isReady}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
             />
             <div className={styles.perksContainer}>
-                {filteredPerks.length === 0 && "Перки не найдены"}
+                {isLoading && "Загрузка перков…"}
+                {status === "error" && (
+                    <div>
+                        Не удалось загрузить каталог. {error}{" "}
+                        <button onClick={loadCatalog}>Повторить</button>
+                    </div>
+                )}
+                {isReady && filteredPerks.length === 0 && "Перки не найдены"}
                 {filteredPerks.map(perk => {
                     const checked = isSelected(perk);
                     // Предотвращаем вызов handleSelect для пятого перка
@@ -62,7 +79,9 @@ const PerkSelector = ({ initialPerks, onSelect, closeModal, allPerks }) => {
             </div>
             <div className={styles.actions}>
                 <button onClick={closeModal}>Отмена</button>
-                <button className="primaryButton" onClick={handleConfirm}>Подтвердить</button>
+                <button className="primaryButton" onClick={handleConfirm} disabled={!isReady}>
+                    Подтвердить
+                </button>
             </div>
         </div>
     );
