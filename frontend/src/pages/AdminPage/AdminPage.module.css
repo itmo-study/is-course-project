@@ -1,47 +1,9 @@
-/* повторили DlcCatalogPage.module.css */
 .wrapper {
-    width: 80vw;
-    min-width: 320px;
-
-    background-color: #ffffff;
-
-    display: flex;
-    align-items: center;        /* align-content ? */
-    justify-content: center;    /* а точно ли эти два то же самое, что и place-items: center ? */
-    flex-direction: column;
-
-    padding: 2rem;
-
-    color: #686C5E;
-    height: auto;
-    margin-top: 10vh;           /* для фиксированной панели NavigationBar */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
 }
 
-.container {
-    background-color: #f5f5f5;
-    border-radius: 12px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    color: #686C5E;
-    font-family: 'Arial', sans-serif;
-
-    padding: 20px;
-    min-width: 400px;
-    margin: 0.5rem auto;
-    box-sizing: border-box;
-
-    width: 100%;
-}
-
-.centerer {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-.tableSpecial {
-    width: 100%;
-    box-sizing: border-box;
-    max-width: 100%;
-    overflow-x: auto;
+.wrapper > :first-child {
+    justify-self: center;
 }

@@ -1,14 +1,27 @@
-#root {
+.pageContent {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
 
-  max-width: 1280px;
-  /*margin: 0 auto;*/
+.panel, .formPanel {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
 
-  text-align: center;
-
+:where(.formPanel) {
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
   display: flex;
-  place-items: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
 
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-
-  min-height: 100vh; /* TODO: тоже костыль, чтоб не скакало */
+.formPanel > button {
+  width: min(100%, 14rem);
 }

@@ -1,112 +1,55 @@
-.navigationBar {
-    top: 0;
-    left: 0;
-    position: fixed;
-
-    background-color: #fff;
-    height: 10vh;
-    width: 100%;
-
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-
+.navigationBar, .actions, .profileContainer, .actions button {
     display: flex;
-    justify-content: space-evenly;
     align-items: center;
+    gap: 0.5rem;
+}
 
-    font-size: 2vh;
+.navigationBar, .actions {
+    flex-wrap: wrap;
+    justify-content: center;
+}
 
-    z-index: 10000;
+.navigationBar {
+    background: #fff;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 1rem;
+    gap: 0.5rem 1.5rem;
 }
 
 .navigationBar a {
-    color: #676b5d;
+    color: #52554d;
     text-decoration: none;
     text-transform: uppercase;
+    font-weight: 500;
+    font-size: 0.9375rem;
 }
 
-.navigationBar a:visited {
-    color: #676b5d;
-}
-
-.navigationBar a.active {
+.navigationBar a:hover, .navigationBar a.active {
+    color: var(--primary-color);
     text-decoration: underline;
-}
-
-.navigationBar button {
-    height: 50%;
-}
-
-.navigationBar :is(h1, h2, h3, h4, h5, h6) {
-    color: #686C5E;
-    margin: 0;
+    text-underline-offset: 0.3rem;
 }
 
 .profileContainer {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: inherit;
-    padding: 5px 10px;
-    border-radius: 8px;
-    transition: background-color 0.3s;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-.profileContainer:hover {
-    background-color: #f0f0f0;
-}
-
-.profileContainer.active {
-    background-color: #e0e0e0;
+.profileContainer h3 {
+    font-size: inherit;
 }
 
 .avatarCircleContainer {
-    width: 5vh;
-    height: 5vh;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
+    flex: none;
 }
 
 .avatarCircle {
-    width: 100%;
-    height: 100%;
+    width: 2rem;
+    height: 2rem;
     border-radius: 50%;
-    background: #ccc;
+    background: #ddd;
 }
 
-.loginButton {
-    padding: 8px 15px;
-    border: none;
-    border-radius: 5px;
-    background-color: #28a745;
-    color: white;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.loginButton:hover {
-    background-color: #218838;
-}
-
-.logoutButton {
-    padding: 8px 15px;
-    border: none;
-    border-radius: 5px;
-    background-color: #dc3545;
-    color: white;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.logoutButton:hover {
-    background-color: #c82333;
+.loginButton, .logoutButton {
+    font-size: 0.9375rem;
 }

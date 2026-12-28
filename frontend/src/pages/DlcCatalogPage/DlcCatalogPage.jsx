@@ -1,16 +1,11 @@
-import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./DlcCatalogPage.module.css";
 import DlcCatalog from "../../features/dlcs/components/DlcCatalog/DlcCatalog.jsx";
 
 function DlcCatalogPage() {
     return (
-        <>
-            <NavigationBar/>
-            <div className={styles.wrapper}>
-                {/* dlc content */}
-                <DlcCatalog />
-            </div>
-        </>
+        <div className={styles.wrapper}>
+            <DlcCatalog />
+        </div>
     )
 }
 

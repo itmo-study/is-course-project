@@ -52,7 +52,7 @@ const DiceRoller = () => {
     return (
         <div className={styles.diceRoller}>
             <h1>Roll the Dice!</h1>
-            <button className={styles.button} onClick={rollDice} disabled={isRolling}>
+            <button className="primaryButton" onClick={rollDice} disabled={isRolling}>
                 {isRolling ? 'Rolling...' : 'Roll'}
             </button>
             <div className={styles.diceContainer}>

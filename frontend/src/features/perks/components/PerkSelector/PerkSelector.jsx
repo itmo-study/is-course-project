@@ -64,7 +64,7 @@ const PerkSelector = ({ initialPerks, onSelect, closeModal, allPerks }) => {
                 ))}
             </div>
             <button
-                className={styles.confirmButton}
+                className={`primaryButton ${styles.confirmButton}`}
                 onClick={handleConfirm}
             >
                 Подтвердить выбор ({selectedPerks.length}/{perkSlotCount})

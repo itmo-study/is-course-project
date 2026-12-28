@@ -4,6 +4,7 @@ import {useEffect} from "react";
 import {HashRouter, Route, Routes} from "react-router-dom";
 
 import DlcCatalogPage from "../pages/DlcCatalogPage/DlcCatalogPage.jsx";
+import NavigationBar from "../layouts/NavigationBar/NavigationBar.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import AuthPage from "../pages/AuthPage/AuthPage.jsx";
 import AdminPage from "../pages/AdminPage/AdminPage.jsx";
@@ -41,15 +42,18 @@ const routes = [
 function App() {
   return (
       <HashRouter>
-          <Routes>
-              {routes.map(({path, title, element, requiredRoles}) => {
-                  const page = <Page title={title}>{element}</Page>;
-                  const content = requiredRoles
-                      ? <ProtectedRoute requiredRoles={requiredRoles}>{page}</ProtectedRoute>
-                      : page;
-                  return <Route key={path} path={path} element={content} />;
-              })}
-          </Routes>
+          <NavigationBar />
+          <main className="pageContent">
+              <Routes>
+                  {routes.map(({path, title, element, requiredRoles}) => {
+                      const page = <Page title={title}>{element}</Page>;
+                      const content = requiredRoles
+                          ? <ProtectedRoute requiredRoles={requiredRoles}>{page}</ProtectedRoute>
+                          : page;
+                      return <Route key={path} path={path} element={content} />;
+                  })}
+              </Routes>
+          </main>
       </HashRouter>
   )
 }

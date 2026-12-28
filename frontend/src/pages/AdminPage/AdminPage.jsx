@@ -1,4 +1,3 @@
-import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./AdminPage.module.css";
 import {useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
@@ -11,62 +10,58 @@ function AdminPage() {
     const log = useTableData(`/approve-build/${characterRole}`);
 
     return (
-        <>
-            <NavigationBar/>
-            <div className={styles.wrapper}>
+        <div className={styles.wrapper}>
+            <ToggleSwitch
+                options={[
+                    {label: "Killer", value: "killer"},
+                    {label: "Survivor", value: "survivor"}
+                ]}
+                selected={characterRole}
+                onChange={setCharacterRole}
+            />
 
-                <ToggleSwitch
-                    options={[
-                        {label: "Killer", value: "killer"},
-                        {label: "Survivor", value: "survivor"}
-                    ]}
-                    selected={characterRole}
-                    onChange={setCharacterRole}
-                />
+            <div className="panel">
+                <DataTable
+                    header="Журнал изменений подтверждений"
+                    rows={log.rows}
+                    isLoading={log.isLoading}
+                    error={log.error}
+                    pagination={log.pagination}
+                    onRefresh={log.refresh}
+                    columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"]}
 
-                <div className={styles.container + " " + styles.centerer + " " + styles.tableSpecial}>
-                    <DataTable
-                        header="Журнал изменений подтверждений"
-                        rows={log.rows}
-                        isLoading={log.isLoading}
-                        error={log.error}
-                        pagination={log.pagination}
-                        onRefresh={log.refresh}
-                        columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"]}
+                    renderRow={(item, rowIndex) => {
+                        let columns = ["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"];
 
-                        renderRow={(item, rowIndex) => {
-                            let columns = ["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"];
-
-                            return (
-                                <tr
-                                    key={item.id || rowIndex}
-                                >
-                                    {columns.map((col, colIndex) => {
-                                        if (col.startsWith("perk")) {
-                                            const perkIndex = parseInt(col.split(" ")[1]) - 1; // "perk 1" -> 0
-                                            const perk = item.build.perks[perkIndex];
-                                            return <td key={colIndex}>{perk ? perk.name : "N/A"}</td>;
-                                        } else if (col === "currentValue") {
-                                            return (
-                                                <td key={colIndex}>
-                                                    <b>
-                                                        <span style={{
-                                                            color: item.currentValue ? "green" : "red"
-                                                        }}>{"" + item.currentValue}</span>
-                                                    </b>
-                                                </td>
-                                            )
-                                        } else {
-                                            return <td key={colIndex}>{"" + item[col]}</td>;
-                                        }
-                                    })}
-                                </tr>
-                            )
-                        }}
-                    ></DataTable>
-                </div>
+                        return (
+                            <tr
+                                key={item.id || rowIndex}
+                            >
+                                {columns.map((col, colIndex) => {
+                                    if (col.startsWith("perk")) {
+                                        const perkIndex = parseInt(col.split(" ")[1]) - 1; // "perk 1" -> 0
+                                        const perk = item.build.perks[perkIndex];
+                                        return <td key={colIndex}>{perk ? perk.name : "N/A"}</td>;
+                                    } else if (col === "currentValue") {
+                                        return (
+                                            <td key={colIndex}>
+                                                <b>
+                                                    <span style={{
+                                                        color: item.currentValue ? "green" : "red"
+                                                    }}>{"" + item.currentValue}</span>
+                                                </b>
+                                            </td>
+                                        )
+                                    } else {
+                                        return <td key={colIndex}>{"" + item[col]}</td>;
+                                    }
+                                })}
+                            </tr>
+                        )
+                    }}
+                ></DataTable>
             </div>
-        </>
+        </div>
     )
 }
 

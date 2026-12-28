@@ -1,4 +1,3 @@
-import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import {useState} from "react";
 import SignInForm from "../../features/auth/components/AuthForm/SignInForm.jsx";
 import SignUpForm from "../../features/auth/components/AuthForm/SignUpForm.jsx";
@@ -12,8 +11,7 @@ function AuthPage() {
     const redirectPath = location.state?.from?.pathname || "/";
 
     return (
-        <div className={styles.wrapper}>
-            <NavigationBar/>
+        <div className={`formPanel ${styles.wrapper}`}>
             {isSignInMode ? (
                 <SignInForm
                     redirectPath={redirectPath}

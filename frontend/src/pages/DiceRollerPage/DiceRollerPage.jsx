@@ -1,17 +1,11 @@
-import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./DiceRollerPage.module.css";
 import DiceRoller from "../../features/dice/components/DiceRoller/DiceRoller.jsx";
 
 function DiceRollerPage() {
     return (
-        <>
-            <NavigationBar/>
-            <div className={styles.wrapper}>
-                <div className={styles.container + " " + styles.centerer}>
-                    <DiceRoller />
-                </div>
-            </div>
-        </>
+        <div className={`formPanel ${styles.wrapper}`}>
+            <DiceRoller />
+        </div>
     )
 }
 

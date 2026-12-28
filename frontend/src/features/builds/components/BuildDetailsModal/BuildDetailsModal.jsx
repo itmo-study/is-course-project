@@ -93,7 +93,7 @@ const BuildDetailsModal = ({ build, side, onClose, onRatingChange }) => {
                         <input type="text" placeholder="от 3 до 10 символов" onChange={(e) => {
                             setTagInput(e.target.value);
                         }}/>
-                        <button onClick={() => postTag(tagInput)}>
+                        <button className="primaryButton" onClick={() => postTag(tagInput)}>
                             Отправить
                         </button>
                         <br/>

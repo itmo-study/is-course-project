@@ -6,7 +6,6 @@ import {toPerkRefs} from "../../features/perks/perkSlots.js";
 import styles from "./CreateMatchPage.module.css";
 import perkImage from "../../assets/images/perk-placeholder.png";
 import { useData } from "../../features/catalog/context/DataProvider.jsx";
-import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 
@@ -49,74 +48,68 @@ const CreateMatchPage = () => {
     };
 
     return (
-        <>
-            <NavigationBar />
-            <div className={styles.wrapper}>
-                <div className={styles.container + " " + styles.centerer}>
-                    <h1 className={styles.title}>Добавление матча</h1>
-                    {isLoading && <p>Загрузка перков...</p>}
-                    {error && (
-                        <p>
-                            Не удалось загрузить каталог. {error}{" "}
-                            <button onClick={loadCatalog}>Повторить</button>
-                        </p>
-                    )}
-                    <ToggleSwitch
-                        options={[
-                            {label: "Killer", value: "killer"},
-                            {label: "Survivor", value: "survivor"}
-                        ]}
-                        selected={characterRole}
-                        onChange={changeRole}
-                        disabled={isBusy}
-                    />
-                    <ToggleSwitch
-                        options={[
-                            {label: "Win", value: "win"},
-                            {label: "Loss", value: "loss"}
-                        ]}
-                        selected={matchResult}
-                        onChange={setMatchResult}
-                        disabled={isBusy}
-                    />
-                    <div className={styles.selectedPerks}>
-                        {selectedPerks.length === 0 && <span>Без перков</span>}
-                        {selectedPerks.map(perk => (
-                            <div key={perk.id} className={styles.perkItem}>
-                                <img src={perkImage} alt={perk.name}/>
-                                <p>{perk.name}</p>
-                            </div>
-                        ))}
+        <div className={`formPanel ${styles.wrapper}`}>
+            <h1 className={styles.title}>Добавление матча</h1>
+            {isLoading && <p>Загрузка перков...</p>}
+            {error && (
+                <p>
+                    Не удалось загрузить каталог. {error}{" "}
+                    <button onClick={loadCatalog}>Повторить</button>
+                </p>
+            )}
+            <ToggleSwitch
+                options={[
+                    {label: "Killer", value: "killer"},
+                    {label: "Survivor", value: "survivor"}
+                ]}
+                selected={characterRole}
+                onChange={changeRole}
+                disabled={isBusy}
+            />
+            <ToggleSwitch
+                options={[
+                    {label: "Win", value: "win"},
+                    {label: "Loss", value: "loss"}
+                ]}
+                selected={matchResult}
+                onChange={setMatchResult}
+                disabled={isBusy}
+            />
+            <div className={styles.selectedPerks}>
+                {selectedPerks.length === 0 && <span>Без перков</span>}
+                {selectedPerks.map(perk => (
+                    <div key={perk.id} className={styles.perkItem}>
+                        <img src={perkImage} alt={perk.name}/>
+                        <p>{perk.name}</p>
                     </div>
-                    <button
-                        className={styles.selectButton}
-                        onClick={() => setIsPerkSelectorOpen(true)}
-                        disabled={!canSubmit}
-                    >
-                        Выбрать перки
-                    </button>
-                    <button
-                        className={styles.selectButton}
-                        onClick={submitMatch}
-                        disabled={!canSubmit}
-                    >
-                        {isSubmitting ? "Отправка..." : "Отправить"}
-                    </button>
-                </div>
-                {isPerkSelectorOpen && (
-                    <Modal isOpen setIsOpen={setIsPerkSelectorOpen}>
-                        <h2>Выберите перки</h2>
-                        <PerkSelector
-                            initialPerks={selectedPerks}
-                            onSelect={setSelectedPerks}
-                            closeModal={() => setIsPerkSelectorOpen(false)}
-                            allPerks={characterRole === "killer" ? killerPerks : survivorPerks}
-                        />
-                        <button onClick={() => setIsPerkSelectorOpen(false)}>Закрыть</button>
-                    </Modal>
-                )}
+                ))}
             </div>
-        </>
+            <button
+                onClick={() => setIsPerkSelectorOpen(true)}
+                disabled={!canSubmit}
+            >
+                Выбрать перки
+            </button>
+            <button
+                className="primaryButton"
+                onClick={submitMatch}
+                disabled={!canSubmit}
+            >
+                {isSubmitting ? "Отправка..." : "Отправить"}
+            </button>
+            {isPerkSelectorOpen && (
+                <Modal isOpen setIsOpen={setIsPerkSelectorOpen}>
+                    <h2>Выберите перки</h2>
+                    <PerkSelector
+                        initialPerks={selectedPerks}
+                        onSelect={setSelectedPerks}
+                        closeModal={() => setIsPerkSelectorOpen(false)}
+                        allPerks={characterRole === "killer" ? killerPerks : survivorPerks}
+                    />
+                    <button onClick={() => setIsPerkSelectorOpen(false)}>Закрыть</button>
+                </Modal>
+            )}
+        </div>
     );
 };
 

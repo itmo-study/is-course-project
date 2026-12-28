@@ -1,13 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
 
-import style from "./BuildGeneratorPage.module.css";
-import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
+import styles from "./BuildGeneratorPage.module.css";
 import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import SelectButton from "../../shared/ui/SelectButton/SelectButton.jsx";
 import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 import {getRandomBuild} from "../../features/builds/api/buildApi.js";
-import styles from "../CreateMatchPage/CreateMatchPage.module.css";
 
 const BuildGeneratorPage = () => {
     const { addNotification } = useNotification();
@@ -67,36 +65,33 @@ const BuildGeneratorPage = () => {
     };
 
     return (
-        <>
-            <NavigationBar/>
-            <div className={style.wrapper}>
-                {
-                    generatedBuild && <BuildCard build={generatedBuild} characterRole={characterRole} />
-                }
-                <div className={styles.container + " " + styles.centerer}>
-                    <ToggleSwitch
-                        options={[
-                            {label: "Killer", value: "killer"},
-                            {label: "Survivor", value: "survivor"}
-                        ]}
-                        selected={characterRole}
-                        onChange={changeRole}
-                    />
-                    <button
-                        className={style.selectButton}
-                        onClick={() => generateBuild()}
-                    >
-                        Сгенерировать
-                    </button>
-                    <SelectButton
-                        selected={selectedBuildOption}
-                        onChange={changeSelection}
-                        options={buildSelectionOptions}
-                        onButtonClick={selected => generateBuild(selected.value)}
-                    />
-                </div>
+        <div className={styles.wrapper}>
+            {
+                generatedBuild && <BuildCard build={generatedBuild} characterRole={characterRole} />
+            }
+            <div className="formPanel">
+                <ToggleSwitch
+                    options={[
+                        {label: "Killer", value: "killer"},
+                        {label: "Survivor", value: "survivor"}
+                    ]}
+                    selected={characterRole}
+                    onChange={changeRole}
+                />
+                <button
+                    className="primaryButton"
+                    onClick={() => generateBuild()}
+                >
+                    Сгенерировать
+                </button>
+                <SelectButton
+                    selected={selectedBuildOption}
+                    onChange={changeSelection}
+                    options={buildSelectionOptions}
+                    onButtonClick={selected => generateBuild(selected.value)}
+                />
             </div>
-        </>
+        </div>
     );
 };
 

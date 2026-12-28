@@ -1,17 +1,8 @@
 .wrapper {
-    width: 80vw;
-    height: 100vh;
-    min-width: 320px;
+    max-width: 24rem;
+}
 
-    background-color: #ffffff;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-
-    padding-left: 2rem;
-    padding-right: 2rem;
-
-    color: #686C5E;
+.wrapper input:not([type="checkbox"]) {
+    width: 100%;
+    margin: 0.25rem 0 1rem;
 }

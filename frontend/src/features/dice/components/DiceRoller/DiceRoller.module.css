@@ -1,11 +1,12 @@
 .diceRoller {
     text-align: center;
-    font-family: Arial, sans-serif;
-    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
 }
 
 .diceContainer {
-    margin: 20px auto;
     width: 100px;
     height: 100px;
     position: relative;
@@ -36,22 +37,8 @@
     100% { transform: rotate(360deg); }
 }
 
-.button {
-    padding: 10px 20px;
-    font-size: 16px;
-    cursor: pointer;
-    background-color: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 5px;
-}
-
-.button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-}
-
 .result {
+    margin: 0;
     font-size: 24px;
     color: #333;
 }

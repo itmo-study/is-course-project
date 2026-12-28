@@ -1,4 +1,3 @@
-import NavigationBar from "../../layouts/NavigationBar/NavigationBar.jsx";
 import styles from "./CharacterPage.module.css";
 import {useLocation} from "react-router-dom";
 import CharacterCard from "../../features/characters/components/CharacterCard/CharacterCard.jsx";
@@ -11,12 +10,9 @@ function CharacterPage() {
     const characterImageStubUrl = state.who === "killer" ? killerImage : survivorImage;
 
     return (
-        <>
-            <NavigationBar/>
-            <div className={styles.wrapper}>
-                <CharacterCard character={state.character} imageUrl={characterImageStubUrl} />
-            </div>
-        </>
+        <div className={styles.wrapper}>
+            <CharacterCard character={state.character} imageUrl={characterImageStubUrl} />
+        </div>
     )
 }
 

@@ -7,7 +7,7 @@ const CharacterCard = ({ character, imageUrl }) => {
 
     return (
         <div className={styles.card}>
-            <div className={styles.container + " " + styles.centerer}>
+            <div className={styles.centerer}>
                 {imageUrl && (
                     <img src={imageUrl} alt={name} className={styles.image} />
                 )}

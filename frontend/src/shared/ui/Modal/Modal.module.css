@@ -25,8 +25,8 @@
     border-radius: 12px;
     background-color: #fff;
 
-    min-height: 400px;
-    min-width: 600px;
+    text-align: center;
+    min-width: min(600px, 90%);
     max-height: 80%;
     max-width: 90%;
     height: auto;
@@ -37,6 +37,15 @@
 
     transform: scale(0.5);
     transition: 0.4s all;
+}
+
+.modalContent > h2 {
+    margin-block: 1rem;
+}
+
+.modalContent > :is(button, input, select) {
+    margin: 0.25rem;
+    max-width: calc(100% - 0.5rem);
 }
 
 .modalContent.active {
