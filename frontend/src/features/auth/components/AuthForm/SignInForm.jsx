@@ -61,11 +61,11 @@ function SignInForm({ redirectPath, onSignUp }) {
                 }
 
                 <button type="submit" disabled={!canSubmit || isSubmitting}>
-                    Sign In
+                    Войти
                 </button>
             </form>
             <br/>
-            <button type="button" onClick={onSignUp} disabled={isSubmitting}>Sign Up</button>
+            <button type="button" onClick={onSignUp} disabled={isSubmitting}>Регистрация</button>
         </div>
     )
 }

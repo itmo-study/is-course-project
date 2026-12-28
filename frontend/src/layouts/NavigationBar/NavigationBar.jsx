@@ -11,20 +11,20 @@ function NavigationBar() {
 
     return (
         <nav className={styles.navigationBar}>
-            <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/">home</NavLink>
+            <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/">Каталог</NavLink>
             {
                 hasRole("ROLE_USER") && (
                     <>
-                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/main">main</NavLink>
-                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/add-match">add match</NavLink>
-                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/generate-build">generate build</NavLink>
-                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/roll-dice">roll dice</NavLink>
+                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/main">Билды и перки</NavLink>
+                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/add-match">Добавить матч</NavLink>
+                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/generate-build">Генератор</NavLink>
+                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/roll-dice">Кубик</NavLink>
                     </>
                 )
             }
 
             {
-                hasRole("ROLE_ADMIN") &&  <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/admin">admin</NavLink>
+                hasRole("ROLE_ADMIN") &&  <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/admin">Управление</NavLink>
             }
 
             <div className={styles.actions}>
@@ -35,7 +35,7 @@ function NavigationBar() {
                         onClick={() => navigate("/auth")}
                     >
                         <i className="fas fa-sign-in-alt"></i>
-                        Log In
+                        Войти
                     </button>
                 }
 
@@ -59,7 +59,7 @@ function NavigationBar() {
                             }}
                         >
                             <i className="fas fa-sign-out-alt"></i>
-                            Log Out
+                            Выйти
                         </button>
                     </>
                 }

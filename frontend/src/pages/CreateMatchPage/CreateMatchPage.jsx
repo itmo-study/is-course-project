@@ -7,6 +7,7 @@ import styles from "./CreateMatchPage.module.css";
 import perkImage from "../../assets/images/perk-placeholder.png";
 import { useData } from "../../features/catalog/context/DataProvider.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import {sideOptions} from "../../features/characters/sideOptions.js";
 import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 
 const CreateMatchPage = () => {
@@ -58,18 +59,15 @@ const CreateMatchPage = () => {
                 </p>
             )}
             <ToggleSwitch
-                options={[
-                    {label: "Killer", value: "killer"},
-                    {label: "Survivor", value: "survivor"}
-                ]}
+                options={sideOptions}
                 selected={characterRole}
                 onChange={changeRole}
                 disabled={isBusy}
             />
             <ToggleSwitch
                 options={[
-                    {label: "Win", value: "win"},
-                    {label: "Loss", value: "loss"}
+                    {label: "Победа", value: "win"},
+                    {label: "Поражение", value: "loss"}
                 ]}
                 selected={matchResult}
                 onChange={setMatchResult}

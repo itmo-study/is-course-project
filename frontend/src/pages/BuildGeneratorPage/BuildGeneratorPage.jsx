@@ -3,6 +3,7 @@ import {useEffect, useRef, useState} from 'react';
 import styles from "./BuildGeneratorPage.module.css";
 import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import {sideOptions} from "../../features/characters/sideOptions.js";
 import SelectButton from "../../shared/ui/SelectButton/SelectButton.jsx";
 import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 import {getRandomBuild} from "../../features/builds/api/buildApi.js";
@@ -16,9 +17,9 @@ const BuildGeneratorPage = () => {
     const request = useRef(null);
 
     const buildSelectionOptions = [
-        {label: "top-rated", value: "top-rated"},
-        {label: "approved", value: "approved"},
-        {label: "most-popular", value: "most-popular"}
+        {label: "С высоким рейтингом", value: "top-rated"},
+        {label: "Из одобренных", value: "approved"},
+        {label: "Из часто используемых", value: "most-popular"}
     ]
     const [selectedBuildOption, setSelectedBuildOption] = useState(buildSelectionOptions[0]);
 
@@ -71,10 +72,7 @@ const BuildGeneratorPage = () => {
             }
             <div className="formPanel">
                 <ToggleSwitch
-                    options={[
-                        {label: "Killer", value: "killer"},
-                        {label: "Survivor", value: "survivor"}
-                    ]}
+                    options={sideOptions}
                     selected={characterRole}
                     onChange={changeRole}
                 />

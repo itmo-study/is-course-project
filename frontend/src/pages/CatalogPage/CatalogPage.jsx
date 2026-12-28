@@ -2,6 +2,7 @@ import styles from "./CatalogPage.module.css";
 import {useState} from "react";
 import PerkTable from "../../features/perks/components/PerkTable/PerkTable.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import {sideOptions} from "../../features/characters/sideOptions.js";
 import BuildTable from "../../features/builds/components/BuildTable/BuildTable.jsx";
 
 function CatalogPage() {
@@ -12,18 +13,15 @@ function CatalogPage() {
         <>
             <div className={styles.filters}>
                 <ToggleSwitch
-                    options={[
-                        {label: "Killer", value: "killer"},
-                        {label: "Survivor", value: "survivor"}
-                    ]}
+                    options={sideOptions}
                     selected={characterRole}
                     onChange={setCharacterRole}
                 />
 
                 <ToggleSwitch
                     options={[
-                        {label: "Build", value: "build"},
-                        {label: "Perk", value: "perk"}
+                        {label: "Билды", value: "build"},
+                        {label: "Перки", value: "perk"}
                     ]}
                     selected={catalogType}
                     onChange={setCatalogType}

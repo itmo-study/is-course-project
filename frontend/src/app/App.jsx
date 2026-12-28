@@ -26,11 +26,11 @@ function Page({title, children}) {
 }
 
 const routes = [
-    {path: "/", element: <DlcCatalogPage />},
+    {path: "/", title: "Каталог дополнений", element: <DlcCatalogPage />},
     {path: "/forbidden", title: "Доступ запрещён", element: <ForbiddenPage />},
     {path: "/auth", title: "Вход и регистрация", element: <AuthPage />},
     {path: "/admin", title: "Панель управления", element: <AdminPage />, requiredRoles: ["ROLE_ADMIN"]},
-    {path: "/main", title: "Каталог билдов и перков", element: <CatalogPage />, requiredRoles: ["ROLE_USER"]},
+    {path: "/main", title: "Билды и перки", element: <CatalogPage />, requiredRoles: ["ROLE_USER"]},
     {path: "/character/:text", title: "Персонаж", element: <CharacterPage />},
     {path: "/add-match", title: "Добавление матча", element: <CreateMatchPage />, requiredRoles: ["ROLE_USER"]},
     {path: "/generate-build", title: "Генератор билдов", element: <BuildGeneratorPage />, requiredRoles: ["ROLE_USER"]},

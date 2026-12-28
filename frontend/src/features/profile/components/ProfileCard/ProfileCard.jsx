@@ -14,22 +14,22 @@ function ProfileCard() {
         navigate("/forbidden");
     };
 
-    const description = "This is a placeholder description for the user's profile. Add more details here about the user, such as their preferences or bio. This text is intentionally long to demonstrate the ellipsis effect.";
+    const description = "Пользователь пока не добавил описание.";
 
     return (
         <div className={styles.profileContainer}>
             <div className={styles.profilePhoto}></div>
             <div className={styles.profileInfo}>
-                <h2 className={styles.profileName}>{username || "Username"}</h2>
+                <h2 className={styles.profileName}>{username || "Пользователь"}</h2>
                 <div className={styles.profileDescription} title={description}>
                     {description}
                 </div>
                 <div className={styles.profileActions}>
                     <button className={styles.editButton} onClick={handleEditClick}>
-                        Edit Profile
+                        Изменить профиль
                     </button>
                     <button className={styles.statsButton} onClick={handleStatsClick}>
-                        View Stats
+                        Статистика
                     </button>
                 </div>
             </div>

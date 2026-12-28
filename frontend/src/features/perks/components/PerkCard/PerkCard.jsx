@@ -1,9 +1,11 @@
 import React from 'react';
 import styles from './PerkCard.module.css';
+import {getPerkLabel} from "../../perkSlots.js";
 import perkImage from '../../../../assets/images/perk-placeholder.png';
 
 const PerkCard = ({ perk }) => {
-    const { name, description } = perk;
+    const name = getPerkLabel(perk);
+    const {description} = perk;
 
     return (
         <div className={styles.card}>

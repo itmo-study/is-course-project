@@ -79,7 +79,7 @@ function SignInWithCodeForm({ redirectPath, onSignUp }) {
                 }
 
                 <button type="submit" disabled={!canSubmit || isSubmitting}>
-                    Sign In
+                    {isCodeRequested ? "Войти" : "Запросить код"}
                 </button>
             </form>
             <br/>
@@ -91,7 +91,7 @@ function SignInWithCodeForm({ redirectPath, onSignUp }) {
                     <br/>
                 </>
             )}
-            <button type="button" onClick={onSignUp} disabled={isSubmitting}>Sign Up</button>
+            <button type="button" onClick={onSignUp} disabled={isSubmitting}>Регистрация</button>
         </div>
     )
 }

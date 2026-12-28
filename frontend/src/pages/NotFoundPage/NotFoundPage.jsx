@@ -5,7 +5,7 @@ function NotFoundPage() {
     return (
         <div className={styles.wrapper}>
             <h2>404 — Страница не найдена</h2>
-            <Link to="/">Перейти в каталог DLC</Link>
+            <Link to="/">Перейти в каталог</Link>
         </div>
     );
 }

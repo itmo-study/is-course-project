@@ -7,21 +7,19 @@ import {buildsPath, favoriteBuildsPath, setBuildApproval} from "../../api/buildA
 import {useFavoriteBuilds} from "../../hooks/useFavoriteBuilds.js";
 import BuildDetailsModal from "../BuildDetailsModal/BuildDetailsModal.jsx";
 import styles from "./BuildTable.module.css";
+import {getPerkLabel, perkColumnLabels} from "../../../perks/perkSlots.js";
 
-const perkColumns = ["perk 1", "perk 2", "perk 3", "perk 4"];
-const columns = ["id", ...perkColumns, "rating", "usageCount", "approvedByAdmin", "favorite", "actions"];
+const perkColumns = Object.keys(perkColumnLabels);
 const columnLabels = {
-    id: "ID",
-    "perk 1": "Перк 1",
-    "perk 2": "Перк 2",
-    "perk 3": "Перк 3",
-    "perk 4": "Перк 4",
+    id: "№",
+    ...perkColumnLabels,
     rating: "Рейтинг",
-    usageCount: "Популярность",
+    usageCount: "Использований",
     approvedByAdmin: "Одобрено",
     favorite: "Избранное",
     actions: "Действия"
 };
+const columns = Object.keys(columnLabels);
 
 function BuildTable({ side, favoritesOnly = false }) {
     const { hasRole } = useAuth();
@@ -54,9 +52,9 @@ function BuildTable({ side, favoritesOnly = false }) {
                 <td>{build.id}</td>
                 {/* "perk 1" -> 0 */}
                 {perkColumns.map((column, index) => (
-                    <td key={column}>{build.perks[index]?.name ?? "N/A"}</td>
+                    <td key={column}>{getPerkLabel(build.perks[index])}</td>
                 ))}
-                <td>{build.rating}*</td>
+                <td>{build.rating.toLocaleString("ru-RU", {maximumFractionDigits: 1})}*</td>
                 <td>{build.usageCount}</td>
                 <td>
                     {isAdmin ? (

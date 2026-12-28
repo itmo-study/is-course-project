@@ -1,9 +1,11 @@
 import React from 'react';
 import styles from './CharacterCard.module.css';
 import PerkList from "../../../perks/components/PerkList/PerkList.jsx";
+import {getCharacterLabel} from "../../getCharacterLabel.js";
 
 const CharacterCard = ({ character, imageUrl }) => {
-    const { name, lore, perks } = character;
+    const { lore, perks } = character;
+    const name = getCharacterLabel(character);
 
     return (
         <div className={styles.card}>

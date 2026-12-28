@@ -95,11 +95,11 @@ function SignUpForm({ onSignIn }) {
                 }
 
                 <button type="submit" disabled={!canSubmit || isSubmitting}>
-                    Sign Up
+                    Зарегистрироваться
                 </button>
             </form>
             <br/>
-            <button type="button" onClick={onSignIn} disabled={isSubmitting}>Sign In</button>
+            <button type="button" onClick={onSignIn} disabled={isSubmitting}>Войти</button>
         </div>
     )
 }

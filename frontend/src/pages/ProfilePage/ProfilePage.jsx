@@ -4,9 +4,20 @@ import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {httpClient} from "../../shared/api/httpClient.js";
 import {useTableData} from "../../shared/hooks/useTableData.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import {sideOptions} from "../../features/characters/sideOptions.js";
 import {useAuth} from "../../shared/session/AuthContext.js";
 import CollapseToggle from "../../shared/ui/CollapseToggle/CollapseToggle.jsx";
 import BuildTable from "../../features/builds/components/BuildTable/BuildTable.jsx";
+import {getPerkLabel, perkColumnLabels} from "../../features/perks/perkSlots.js";
+import {formatDateTime} from "../../shared/formatDateTime.js";
+
+const columnLabels = {
+    id: "№",
+    ...perkColumnLabels,
+    won: "Результат",
+    createdAt: "Дата матча"
+};
+const columns = Object.keys(columnLabels);
 
 function ProfilePage() {
     const [isFavoritesCollapsed, setIsFavoritesCollapsed] = useState(true);
@@ -48,7 +59,7 @@ function ProfilePage() {
                     <>
                         <p>
                             Пользователь: <b>{username}</b><br/>
-                            Статус: <b>{hasRole("ROLE_ADMIN") ? "Администратор" : "Пользователь"}</b><br/>
+                            Роль: <b>{hasRole("ROLE_ADMIN") ? "Администратор" : "Пользователь"}</b><br/>
                         </p>
                     </>
                 )}
@@ -79,10 +90,7 @@ function ProfilePage() {
                         onToggle={() => setIsFavoritesCollapsed(!isFavoritesCollapsed)}
                     />
                     <ToggleSwitch
-                        options={[
-                            {label: "Killer", value: "killer"},
-                            {label: "Survivor", value: "survivor"}
-                        ]}
+                        options={sideOptions}
                         selected={favoriteCharacterRole}
                         onChange={setFavoriteCharacterRole}
                     />
@@ -107,10 +115,7 @@ function ProfilePage() {
                         onToggle={() => setIsMatchHistoryCollapsed(!isMatchHistoryCollapsed)}
                     />
                     <ToggleSwitch
-                        options={[
-                            {label: "Killer", value: "killer"},
-                            {label: "Survivor", value: "survivor"}
-                        ]}
+                        options={sideOptions}
                         selected={matchCharacterRole}
                         onChange={setMatchCharacterRole}
                     />
@@ -125,11 +130,10 @@ function ProfilePage() {
                         error={history.error}
                         pagination={history.pagination}
                         onRefresh={history.refresh}
-                        columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "won", "createdAt"]}
+                        columns={columns}
+                        columnLabels={columnLabels}
 
                         renderRow={(item, rowIndex) => {
-                            let columns= ["id", "perk 1", "perk 2", "perk 3", "perk 4", "won", "createdAt"];
-
                             return (
                                 <tr
                                     key={item.id || rowIndex}
@@ -137,10 +141,12 @@ function ProfilePage() {
                                     {columns.map((col, colIndex) => {
                                         if (col.startsWith("perk")) {
                                             const perkIndex = parseInt(col.split(" ")[1]) - 1; // "perk 1" -> 0
-                                            const perk = item.build.perks[perkIndex];
-                                            return <td key={colIndex}>{perk ? perk.name : "N/A"}</td>;
+                                            const perk = item.build?.perks[perkIndex];
+                                            return <td key={colIndex}>{getPerkLabel(perk)}</td>;
+                                        } else if (col === "won") {
+                                            return <td key={colIndex}>{item.won ? "Победа" : "Поражение"}</td>;
                                         } else {
-                                            return <td key={colIndex}>{"" + item[col]}</td>;
+                                            return <td key={colIndex}>{col === "id" ? item.id : formatDateTime(item[col])}</td>;
                                         }
                                     })}
                                 </tr>

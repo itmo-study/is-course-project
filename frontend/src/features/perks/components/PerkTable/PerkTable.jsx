@@ -2,7 +2,7 @@ import {useData} from "../../../catalog/context/DataProvider.jsx";
 import DataTable from "../../../../shared/ui/DataTable/DataTable.jsx";
 
 const columnLabels = {
-    id: "ID",
+    id: "№",
     name: "Название",
     description: "Описание",
     characterName: "Персонаж"

@@ -1,6 +1,7 @@
 import {createContext, useCallback, useContext, useEffect, useMemo, useState} from "react";
 import {httpClient} from "../../../shared/api/httpClient.js";
 import {isEmptySlot} from "../../perks/perkSlots.js";
+import {getCharacterLabel} from "../../characters/getCharacterLabel.js";
 
 const DataContext = createContext();
 
@@ -11,7 +12,7 @@ function hasPerkLists(characters) {
 function getCharacterPerks(character) {
     return character.perks
         .filter(perk => !isEmptySlot(perk))
-        .map(perk => ({...perk, characterName: character.name}));
+        .map(perk => ({...perk, characterName: getCharacterLabel(character)}));
 }
 
 export const DataProvider = ({ children }) => {

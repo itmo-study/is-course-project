@@ -3,6 +3,17 @@ import {useState} from "react";
 import DataTable from "../../shared/ui/DataTable/DataTable.jsx";
 import {useTableData} from "../../shared/hooks/useTableData.js";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import {sideOptions} from "../../features/characters/sideOptions.js";
+import {getPerkLabel, perkColumnLabels} from "../../features/perks/perkSlots.js";
+import {formatDateTime} from "../../shared/formatDateTime.js";
+
+const columnLabels = {
+    id: "№",
+    ...perkColumnLabels,
+    currentValue: "Одобрено",
+    updatedAt: "Дата изменения"
+};
+const columns = Object.keys(columnLabels);
 
 function AdminPage() {
     const [characterRole, setCharacterRole] = useState("killer");
@@ -12,27 +23,23 @@ function AdminPage() {
     return (
         <div className={styles.wrapper}>
             <ToggleSwitch
-                options={[
-                    {label: "Killer", value: "killer"},
-                    {label: "Survivor", value: "survivor"}
-                ]}
+                options={sideOptions}
                 selected={characterRole}
                 onChange={setCharacterRole}
             />
 
             <div className="panel">
                 <DataTable
-                    header="Журнал изменений подтверждений"
+                    header="История одобрения билдов"
                     rows={log.rows}
                     isLoading={log.isLoading}
                     error={log.error}
                     pagination={log.pagination}
                     onRefresh={log.refresh}
-                    columns={["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"]}
+                    columns={columns}
+                    columnLabels={columnLabels}
 
                     renderRow={(item, rowIndex) => {
-                        let columns = ["id", "perk 1", "perk 2", "perk 3", "perk 4", "currentValue", "updatedAt"];
-
                         return (
                             <tr
                                 key={item.id || rowIndex}
@@ -40,20 +47,20 @@ function AdminPage() {
                                 {columns.map((col, colIndex) => {
                                     if (col.startsWith("perk")) {
                                         const perkIndex = parseInt(col.split(" ")[1]) - 1; // "perk 1" -> 0
-                                        const perk = item.build.perks[perkIndex];
-                                        return <td key={colIndex}>{perk ? perk.name : "N/A"}</td>;
+                                        const perk = item.build?.perks[perkIndex];
+                                        return <td key={colIndex}>{getPerkLabel(perk)}</td>;
                                     } else if (col === "currentValue") {
                                         return (
                                             <td key={colIndex}>
                                                 <b>
                                                     <span style={{
                                                         color: item.currentValue ? "green" : "red"
-                                                    }}>{"" + item.currentValue}</span>
+                                                    }}>{item.currentValue ? "Да" : "Нет"}</span>
                                                 </b>
                                             </td>
                                         )
                                     } else {
-                                        return <td key={colIndex}>{"" + item[col]}</td>;
+                                        return <td key={colIndex}>{col === "id" ? item.id : formatDateTime(item[col])}</td>;
                                     }
                                 })}
                             </tr>
