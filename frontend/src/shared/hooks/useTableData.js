@@ -79,6 +79,7 @@ export function useTableData(path, {fetchData = fetchCollection} = {}) {
         isLoading,
         error: sameSource && !isLoading ? result.error : null,
         pagination,
+        refreshCurrentPage: () => setRequest(current => ({...current})),
         refresh: () => setRequest({path, page: 0, pageSize})
     };
 }

@@ -1,34 +1,29 @@
-import React, { useEffect, useState } from 'react';
 import styles from './BuildTagList.module.css'; // Подключим стили
 
-const BuildTagList = ({ buildTags, onTagClick }) => {
-    const [tagCounts, setTagCounts] = useState({});
-
-    useEffect(() => {
-        const counts = buildTags.reduce((acc, item) => {
-            const tag = item.tag;
-            acc[tag] = (acc[tag] || 0) + 1;
-            return acc;
-        }, {});
-        setTagCounts(counts);
-    }, [buildTags]);
+function BuildTagList({buildTags, onAddTag, disabled}) {
+    const counts = new Map();
+    for (const {tag} of buildTags) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
 
     return (
         <div className={styles.tagList}>
-            {
-                Object.entries(tagCounts).map(([tag, count]) => (
-                    <span
-                        key={tag}
-                        className={styles.tag}
-                        onClick={() => onTagClick(tag)}
+            {Array.from(counts, ([tag, count]) => (
+                <div key={tag} className={styles.tag}>
+                    <span className={styles.tagText}>{tag}</span>
+                    <span className={styles.tagCount}>{count}</span>
+                    <button
+                        type="button"
+                        aria-label={`Добавить ещё один тег «${tag}»`}
+                        disabled={disabled}
+                        onClick={() => onAddTag(tag)}
                     >
-                        <span className={styles.tagCount}>{count}</span>
-                        <span className={styles.tagText}>{tag}</span>
-                    </span>
-                ))
-            }
+                        +1
+                    </button>
+                </div>
+            ))}
         </div>
     );
-};
+}
 
 export default BuildTagList;

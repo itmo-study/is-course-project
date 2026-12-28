@@ -1,0 +1,62 @@
+.details, .details section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    text-align: left;
+}
+
+.details section {
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.details p {
+    margin: 0;
+}
+
+.ratings {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 0.5rem;
+}
+
+.ratings button {
+    padding-inline: 0;
+}
+
+.ratings button[aria-pressed="true"] {
+    color: white;
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.tagForm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tagForm input {
+    flex: 1;
+    min-width: 0;
+}
+
+.hint {
+    color: #62645e;
+    font-size: 0.875rem;
+}
+
+.error {
+    color: #a32d25;
+}
+
+.close {
+    align-self: flex-end;
+}
+
+@media (max-width: 32rem) {
+    .ratings {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}

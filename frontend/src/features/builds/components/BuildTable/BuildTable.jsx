@@ -19,9 +19,9 @@ function BuildTable({ side, favoritesOnly = false, filters }) {
     const isAdmin = hasRole("ROLE_ADMIN");
     const tablePath = favoritesOnly ? favoriteBuildsPath(side) : buildsPath(side);
 
-    const {rows, isLoading, error, pagination, refresh} = useTableData(tablePath);
-    const [selectedBuildId, setSelectedBuildId] = useState(null);
-    const selectedBuild = rows.find(build => build.id === selectedBuildId);
+    const {rows, isLoading, error, pagination, refresh, refreshCurrentPage} = useTableData(tablePath);
+    const [openedBuild, setOpenedBuild] = useState(null);
+    const selectedBuild = openedBuild && (rows.find(build => build.id === openedBuild.id) ?? openedBuild);
     const [isApproving, setIsApproving] = useState(false);
     const favorites = useFavoriteBuilds(side, favoritesOnly, refresh);
 
@@ -71,7 +71,7 @@ function BuildTable({ side, favoritesOnly = false, filters }) {
                         >
                             <i className={favorite ? "fas fa-heart" : "far fa-heart"} aria-hidden="true" />
                         </button>
-                        <button onClick={() => setSelectedBuildId(build.id)}>Открыть</button>
+                        <button onClick={() => setOpenedBuild(build)}>Открыть</button>
                     </div>
                 </td>
             </tr>
@@ -98,10 +98,12 @@ function BuildTable({ side, favoritesOnly = false, filters }) {
             />
             {selectedBuild && (
                 <BuildDetailsModal
+                    key={selectedBuild.id}
                     build={selectedBuild}
                     side={side}
-                    onClose={() => setSelectedBuildId(null)}
-                    onRatingChange={refresh}
+                    onClose={() => setOpenedBuild(null)}
+                    onRatingChange={refreshCurrentPage}
+                    refreshError={error}
                 />
             )}
         </>

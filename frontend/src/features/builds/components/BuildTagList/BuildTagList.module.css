@@ -7,6 +7,7 @@
 .tag {
     display: flex;
     align-items: center;
+    max-width: 100%;
     background-color: #e0e0e0; /* Светло-серый фон */
     border-radius: 16px; /* Закругленные углы */
     padding: 4px 8px; /* Внутренние отступы */
@@ -14,10 +15,12 @@
 }
 
 .tagCount {
-    background-color: #4caf50; /* Зеленый фон для числа */
+    background-color: #267342; /* Зеленый фон для числа */
     color: white;
-    border-radius: 50%; /* Круглый фон для числа */
-    width: 20px;
+    border-radius: 1rem; /* Круглый фон для числа */
+    min-width: 20px;
+    padding-inline: 0.25rem;
+    flex-shrink: 0;
     height: 20px;
     display: flex;
     align-items: center;
@@ -27,4 +30,13 @@
 
 .tagText {
     color: #333; /* Цвет текста тега */
+    margin-right: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.tag button {
+    padding: 0.125rem 0.5rem;
+    color: var(--primary-color);
+    font-weight: 600;
+    border-radius: inherit;
 }
