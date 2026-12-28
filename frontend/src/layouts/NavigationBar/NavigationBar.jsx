@@ -1,71 +1,54 @@
 // NavigationBar.jsx
-import styles from './NavigationBar.module.css'
-import {NavLink, useLocation, useNavigate} from "react-router-dom";
+import {NavLink, useMatch} from "react-router-dom";
 import {useAuth} from "../../shared/session/AuthContext.js";
+import styles from "./NavigationBar.module.css";
+
+function MenuLink({to, icon, children, active = false}) {
+    return (
+        <NavLink to={to} className={({isActive}) => isActive || active ? styles.active : undefined}>
+            <i className={`fas fa-fw fa-${icon}`} aria-hidden="true" />
+            <span>{children}</span>
+        </NavLink>
+    );
+}
 
 function NavigationBar() {
-    const { isAuthenticated, username, logout, hasRole } = useAuth();
-    const navigate = useNavigate();
-    const location = useLocation();
-    const from = location.pathname || "/"
+    const {isAuthenticated, username, logout, hasRole} = useAuth();
+    const characterPage = useMatch("/character/:text");
 
     return (
-        <nav className={styles.navigationBar}>
-            <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/">Каталог</NavLink>
-            {
-                hasRole("ROLE_USER") && (
+        <aside className={styles.sidebar}>
+            <strong className={styles.brand}>DBD Builds</strong>
+            <nav className={styles.links}>
+                <MenuLink to="/" icon="book" active={Boolean(characterPage)}>Каталог</MenuLink>
+                {hasRole("ROLE_USER") && (
                     <>
-                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/main">Билды и перки</NavLink>
-                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/add-match">Добавить матч</NavLink>
-                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/generate-build">Генератор</NavLink>
-                        <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/roll-dice">Кубик</NavLink>
+                        <MenuLink to="/main" icon="layer-group">Билды и перки</MenuLink>
+                        <MenuLink to="/add-match" icon="plus-circle">Добавить матч</MenuLink>
+                        <MenuLink to="/generate-build" icon="random">Генератор</MenuLink>
+                        <MenuLink to="/roll-dice" icon="dice">Кубик</MenuLink>
                     </>
-                )
-            }
+                )}
+                {hasRole("ROLE_ADMIN") && (
+                    <MenuLink to="/admin" icon="user-shield">Управление</MenuLink>
+                )}
+            </nav>
 
-            {
-                hasRole("ROLE_ADMIN") &&  <NavLink className={({isActive}) => isActive ? styles.active : ""} to="/admin">Управление</NavLink>
-            }
-
-            <div className={styles.actions}>
-                {
-                    !isAuthenticated &&
-                    <button
-                        className={styles.loginButton}
-                        onClick={() => navigate("/auth")}
-                    >
-                        <i className="fas fa-sign-in-alt"></i>
-                        Войти
-                    </button>
-                }
-
-                {
-                    isAuthenticated &&
+            <div className={styles.account}>
+                {isAuthenticated ? (
                     <>
-                        <NavLink
-                            to="/id"
-                            className={({isActive}) => `${styles.profileContainer} ${isActive ? styles.active : ''}`}
-                        >
-                            <div className={styles.avatarCircleContainer}>
-                                <div className={styles.avatarCircle}></div>
-                            </div>
-                            <h3>{username}</h3>
-                        </NavLink>
-                        <button
-                            className={styles.logoutButton}
-                            onClick={() => {
-                                logout();
-                                navigate(from);
-                            }}
-                        >
-                            <i className="fas fa-sign-out-alt"></i>
+                        <MenuLink to="/id" icon="user-circle">{username}</MenuLink>
+                        <button type="button" onClick={logout}>
+                            <i className="fas fa-fw fa-sign-out-alt" aria-hidden="true" />
                             Выйти
                         </button>
                     </>
-                }
+                ) : (
+                    <MenuLink to="/auth" icon="sign-in-alt">Войти</MenuLink>
+                )}
             </div>
-        </nav>
-    )
+        </aside>
+    );
 }
 
-export default NavigationBar
+export default NavigationBar;

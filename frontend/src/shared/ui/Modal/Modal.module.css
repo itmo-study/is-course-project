@@ -3,6 +3,7 @@
     width: 100%;
     background-color: rgba(0, 0, 0, 0.4);
     position: fixed;
+    z-index: 1;
     top: 0;
     left: 0;
 
@@ -26,11 +27,8 @@
     background-color: #fff;
 
     text-align: center;
-    min-width: min(600px, 90%);
+    width: min(40rem, 90%);
     max-height: 80%;
-    max-width: 90%;
-    height: auto;
-    width: auto;
 
     /* overflow не работает, если height и width стоят в auto без ограничений сверху */
     overflow: auto;

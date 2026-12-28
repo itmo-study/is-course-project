@@ -1,4 +1,16 @@
+.appLayout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+}
+
+@media (max-width: 60rem) {
+  .appLayout {
+    display: block;
+  }
+}
+
 .pageContent {
+  width: 100%;
   max-width: 80rem;
   margin-inline: auto;
   padding: clamp(1rem, 3vw, 2rem);

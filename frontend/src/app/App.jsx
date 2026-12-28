@@ -42,18 +42,20 @@ const routes = [
 function App() {
   return (
       <HashRouter>
-          <NavigationBar />
-          <main className="pageContent">
-              <Routes>
-                  {routes.map(({path, title, element, requiredRoles}) => {
-                      const page = <Page title={title}>{element}</Page>;
-                      const content = requiredRoles
-                          ? <ProtectedRoute requiredRoles={requiredRoles}>{page}</ProtectedRoute>
-                          : page;
-                      return <Route key={path} path={path} element={content} />;
-                  })}
-              </Routes>
-          </main>
+          <div className="appLayout">
+              <NavigationBar />
+              <main className="pageContent">
+                  <Routes>
+                      {routes.map(({path, title, element, requiredRoles}) => {
+                          const page = <Page title={title}>{element}</Page>;
+                          const content = requiredRoles
+                              ? <ProtectedRoute requiredRoles={requiredRoles}>{page}</ProtectedRoute>
+                              : page;
+                          return <Route key={path} path={path} element={content} />;
+                      })}
+                  </Routes>
+              </main>
+          </div>
       </HashRouter>
   )
 }
