@@ -1,44 +1,65 @@
-import styles from "./CatalogPage.module.css";
-import {useState} from "react";
-import PerkTable from "../../features/perks/components/PerkTable/PerkTable.jsx";
-import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import {useSearchParams} from "react-router-dom";
+import CatalogResults from "../../features/catalog/CatalogResults.jsx";
 import {sideOptions} from "../../features/characters/sideOptions.js";
-import BuildTable from "../../features/builds/components/BuildTable/BuildTable.jsx";
+import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import styles from "./CatalogPage.module.css";
+
+const tabs = [
+    {value: "perks", label: "Перки"},
+    {value: "characters", label: "Персонажи"},
+    {value: "dlcs", label: "Дополнения"}
+];
 
 function CatalogPage() {
-    const [characterRole, setCharacterRole] = useState("killer");
-    const [catalogType, setCatalogType] = useState("build");
+    const [params, setParams] = useSearchParams();
+    const tab = tabs.find(item => item.value === params.get("tab")) ?? tabs[0];
+    const side = params.get("side") === "survivor" ? "survivor" : "killer";
+    const query = params.get("q") ?? "";
+
+    const updateFilter = (key, value) => {
+        const next = new URLSearchParams(params);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        if (key === "tab" && value !== tab.value) next.delete("q");
+        setParams(next, {replace: true});
+    };
 
     return (
-        <>
-            <div className={styles.filters}>
-                <ToggleSwitch
-                    options={sideOptions}
-                    selected={characterRole}
-                    onChange={setCharacterRole}
-                />
+        <div className={styles.catalog}>
+            <h1>Каталог</h1>
+            <div className={styles.tabs}>
+                {tabs.map(item => (
+                    <button
+                        key={item.value}
+                        type="button"
+                        aria-pressed={tab === item}
+                        onClick={() => updateFilter("tab", item.value)}
+                    >
+                        {item.label}
+                    </button>
+                ))}
+            </div>
 
-                <ToggleSwitch
-                    options={[
-                        {label: "Билды", value: "build"},
-                        {label: "Перки", value: "perk"}
-                    ]}
-                    selected={catalogType}
-                    onChange={setCatalogType}
+            <div className={styles.filters}>
+                {tab.value !== "dlcs" && (
+                    <ToggleSwitch
+                        options={sideOptions}
+                        selected={side}
+                        onChange={value => updateFilter("side", value)}
+                    />
+                )}
+                <input
+                    type="text"
+                    placeholder="Поиск по названию"
+                    aria-label="Поиск по названию"
+                    value={query}
+                    onChange={event => updateFilter("q", event.target.value)}
                 />
             </div>
 
-            {/* killer perk table / survivor perk table */}
-            {catalogType === "perk" && (
-                <PerkTable key={characterRole} side={characterRole}/>
-            )}
-
-            {/* killer build table / survivor build table */}
-            {catalogType === "build" && (
-                <BuildTable key={characterRole} side={characterRole}/>
-            )}
-        </>
-    )
+            <CatalogResults tab={tab.value} side={side} query={query} />
+        </div>
+    );
 }
 
-export default CatalogPage
+export default CatalogPage;

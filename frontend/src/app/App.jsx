@@ -3,7 +3,7 @@ import '../styles/App.css'
 import {useEffect} from "react";
 import {HashRouter, Route, Routes} from "react-router-dom";
 
-import DlcCatalogPage from "../pages/DlcCatalogPage/DlcCatalogPage.jsx";
+import BuildsPage from "../pages/BuildsPage/BuildsPage.jsx";
 import NavigationBar from "../layouts/NavigationBar/NavigationBar.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import AuthPage from "../pages/AuthPage/AuthPage.jsx";
@@ -26,11 +26,12 @@ function Page({title, children}) {
 }
 
 const routes = [
-    {path: "/", title: "Каталог дополнений", element: <DlcCatalogPage />},
+    {path: "/", title: "Каталог", element: <CatalogPage />},
     {path: "/forbidden", title: "Доступ запрещён", element: <ForbiddenPage />},
     {path: "/auth", title: "Вход и регистрация", element: <AuthPage />},
     {path: "/admin", title: "Панель управления", element: <AdminPage />, requiredRoles: ["ROLE_ADMIN"]},
-    {path: "/main", title: "Билды и перки", element: <CatalogPage />, requiredRoles: ["ROLE_USER"]},
+    {path: "/main", title: "Билды", element: <BuildsPage />, requiredRoles: ["ROLE_USER"]},
+    {path: "/character/:side/:id", title: "Персонаж", element: <CharacterPage />},
     {path: "/character/:text", title: "Персонаж", element: <CharacterPage />},
     {path: "/add-match", title: "Добавление матча", element: <CreateMatchPage />, requiredRoles: ["ROLE_USER"]},
     {path: "/generate-build", title: "Генератор билдов", element: <BuildGeneratorPage />, requiredRoles: ["ROLE_USER"]},

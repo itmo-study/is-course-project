@@ -1,7 +1,6 @@
 import {createContext, useCallback, useContext, useEffect, useMemo, useState} from "react";
 import {httpClient} from "../../../shared/api/httpClient.js";
 import {isEmptySlot} from "../../perks/perkSlots.js";
-import {getCharacterLabel} from "../../characters/getCharacterLabel.js";
 
 const DataContext = createContext();
 
@@ -9,10 +8,16 @@ function hasPerkLists(characters) {
     return Array.isArray(characters) && characters.every(character => Array.isArray(character?.perks));
 }
 
+function getCharacters(dlcs, group) {
+    return dlcs.flatMap(dlc => dlc[group].map(character => ({
+        ...character,
+        dlcName: dlc.name,
+        perks: character.perks.filter(perk => !isEmptySlot(perk))
+    })));
+}
+
 function getCharacterPerks(character) {
-    return character.perks
-        .filter(perk => !isEmptySlot(perk))
-        .map(perk => ({...perk, characterName: getCharacterLabel(character)}));
+    return character.perks.map(perk => ({...perk, character}));
 }
 
 export const DataProvider = ({ children }) => {
@@ -37,7 +42,10 @@ export const DataProvider = ({ children }) => {
                 )) {
                     throw new Error("Сервер вернул некорректный каталог");
                 }
-                setCatalog({status: "ready", dlcs: items});
+                const orderedDlcs = items
+                    .map(dlc => dlc.id === 0 ? {...dlc, name: "Базовая игра"} : dlc)
+                    .sort((a, b) => a.id - b.id);
+                setCatalog({status: "ready", dlcs: orderedDlcs});
             } catch (error) {
                 if (!signal.aborted) {
                     setCatalog({status: "error", dlcs: [], error: error.message});
@@ -49,15 +57,15 @@ export const DataProvider = ({ children }) => {
         return () => controller.abort();
     }, [status]);
 
-    const survivorPerks = useMemo(() =>
-        dlcs.flatMap(dlc => dlc.survivors.flatMap(getCharacterPerks)), [dlcs]);
-    const killerPerks = useMemo(() =>
-        dlcs.flatMap(dlc => dlc.killers.flatMap(getCharacterPerks)), [dlcs]);
+    const survivors = useMemo(() => getCharacters(dlcs, "survivors"), [dlcs]);
+    const killers = useMemo(() => getCharacters(dlcs, "killers"), [dlcs]);
+    const survivorPerks = useMemo(() => survivors.flatMap(getCharacterPerks), [survivors]);
+    const killerPerks = useMemo(() => killers.flatMap(getCharacterPerks), [killers]);
 
     return (
         <DataContext.Provider value={{
             ...catalog, loadCatalog,
-            survivorPerks, killerPerks
+            survivors, killers, survivorPerks, killerPerks
         }}>
             {children}
         </DataContext.Provider>

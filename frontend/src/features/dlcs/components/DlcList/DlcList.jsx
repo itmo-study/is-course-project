@@ -6,8 +6,8 @@ import styles from './DlcList.module.css';
 const DlcList = ({ dlcs }) => {
     return (
         <div className={styles.listContainer}>
-            {dlcs && dlcs.map((dlc, index) => (
-                <DlcCard key={index} dlc={dlc} />
+            {dlcs.map(dlc => (
+                <DlcCard key={dlc.id} dlc={dlc} />
             ))}
         </div>
     );

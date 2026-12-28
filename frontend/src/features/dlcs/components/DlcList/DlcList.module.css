@@ -1,6 +1,9 @@
 .listContainer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    justify-content: center;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+}
+
+.listContainer details + details {
+    border-top: 1px solid var(--border-color);
 }

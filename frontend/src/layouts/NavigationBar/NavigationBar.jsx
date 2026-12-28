@@ -14,7 +14,7 @@ function MenuLink({to, icon, children, active = false}) {
 
 function NavigationBar() {
     const {isAuthenticated, username, logout, hasRole} = useAuth();
-    const characterPage = useMatch("/character/:text");
+    const characterPage = useMatch("/character/*");
 
     return (
         <aside className={styles.sidebar}>
@@ -23,7 +23,7 @@ function NavigationBar() {
                 <MenuLink to="/" icon="book" active={Boolean(characterPage)}>Каталог</MenuLink>
                 {hasRole("ROLE_USER") && (
                     <>
-                        <MenuLink to="/main" icon="layer-group">Билды и перки</MenuLink>
+                        <MenuLink to="/main" icon="layer-group">Билды</MenuLink>
                         <MenuLink to="/add-match" icon="plus-circle">Добавить матч</MenuLink>
                         <MenuLink to="/generate-build" icon="random">Генератор</MenuLink>
                         <MenuLink to="/roll-dice" icon="dice">Кубик</MenuLink>
