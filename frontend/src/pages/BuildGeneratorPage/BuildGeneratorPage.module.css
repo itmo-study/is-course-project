@@ -5,3 +5,28 @@
     flex-direction: column;
     gap: 1rem;
 }
+
+.modes {
+    margin: 0;
+    padding: 0;
+    border: none;
+    text-align: left;
+    min-width: 0;
+}
+
+.modes legend {
+    font-weight: 600;
+}
+
+.modes label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
+    cursor: pointer;
+}
+
+.modes input {
+    margin: 0;
+    accent-color: var(--primary-color);
+}

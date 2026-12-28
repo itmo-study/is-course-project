@@ -1,27 +1,25 @@
-import {useEffect, useRef, useState} from 'react';
-
-import styles from "./BuildGeneratorPage.module.css";
+import {useEffect, useRef, useState} from "react";
 import BuildCard from "../../features/builds/components/BuildCard/BuildCard.jsx";
-import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
-import {sideOptions} from "../../features/characters/sideOptions.js";
-import SelectButton from "../../shared/ui/SelectButton/SelectButton.jsx";
-import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
 import {getRandomBuild} from "../../features/builds/api/buildApi.js";
+import {sideOptions} from "../../features/characters/sideOptions.js";
+import {useNotification} from "../../shared/notifications/NotificationProvider.jsx";
+import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
+import styles from "./BuildGeneratorPage.module.css";
 
-const BuildGeneratorPage = () => {
-    const { addNotification } = useNotification();
+const modes = [
+    {label: "Из случайных перков", value: ""},
+    {label: "Из одобренных", value: "approved"},
+    {label: "С высоким рейтингом", value: "top-rated"},
+    {label: "Из часто используемых", value: "most-popular"}
+];
 
-    const [generatedBuild, setGeneratedBuild] = useState(null);
-
-    const [characterRole, setCharacterRole] = useState("killer");
+function BuildGeneratorPage() {
+    const {addNotification} = useNotification();
+    const [side, setSide] = useState("killer");
+    const [mode, setMode] = useState(modes[0].value);
+    const [build, setBuild] = useState(null);
+    const [isLoading, setIsLoading] = useState(false);
     const request = useRef(null);
-
-    const buildSelectionOptions = [
-        {label: "С высоким рейтингом", value: "top-rated"},
-        {label: "Из одобренных", value: "approved"},
-        {label: "Из часто используемых", value: "most-popular"}
-    ]
-    const [selectedBuildOption, setSelectedBuildOption] = useState(buildSelectionOptions[0]);
 
     useEffect(() => {
         return () => request.current?.abort();
@@ -29,68 +27,75 @@ const BuildGeneratorPage = () => {
 
     const resetBuild = () => {
         request.current?.abort();
-        setGeneratedBuild(null);
+        request.current = null;
+        setIsLoading(false);
+        setBuild(null);
     };
 
-    const changeRole = (role) => {
-        if (role === characterRole) return;
+    const changeSide = value => {
+        if (value === side) return;
         resetBuild();
-        setCharacterRole(role);
+        setSide(value);
     };
 
-    const changeSelection = (option) => {
-        if (option.value === selectedBuildOption.value) return;
+    const changeMode = event => {
         resetBuild();
-        setSelectedBuildOption(option);
+        setMode(event.target.value);
     };
 
-    const generateBuild = async (selection) => {
-        resetBuild();
+    const generateBuild = async () => {
+        if (request.current) return;
         const controller = new AbortController();
         request.current = controller;
         const {signal} = controller;
+        setIsLoading(true);
 
         try {
-            const build = await getRandomBuild(characterRole, selection, signal);
-            if (!signal.aborted) setGeneratedBuild(build);
+            const result = await getRandomBuild(side, mode, signal);
+            if (!signal.aborted) setBuild(result);
         } catch (error) {
             if (signal.aborted) return;
-            if (selection && error.status === 404) {
-                addNotification("Подходящих билдов нет. Попробуйте другой фильтр.", "info");
+            setBuild(null);
+            if (mode && error.status === 404) {
+                addNotification("Подходящих билдов нет. Попробуйте другой режим.", "info");
             } else {
                 addNotification(error.message, "error");
             }
         } finally {
-            if (!signal.aborted) request.current = null;
+            if (!signal.aborted) {
+                request.current = null;
+                setIsLoading(false);
+            }
         }
     };
 
     return (
         <div className={styles.wrapper}>
-            {
-                generatedBuild && <BuildCard build={generatedBuild} characterRole={characterRole} />
-            }
             <div className="formPanel">
-                <ToggleSwitch
-                    options={sideOptions}
-                    selected={characterRole}
-                    onChange={changeRole}
-                />
-                <button
-                    className="primaryButton"
-                    onClick={() => generateBuild()}
-                >
-                    Сгенерировать
+                <h1>Генератор билдов</h1>
+                <ToggleSwitch options={sideOptions} selected={side} onChange={changeSide} />
+                <fieldset className={styles.modes}>
+                    <legend>Режим генерации</legend>
+                    {modes.map(option => (
+                        <label key={option.value}>
+                            <input
+                                type="radio"
+                                name="mode"
+                                value={option.value}
+                                checked={mode === option.value}
+                                onChange={changeMode}
+                            />
+                            {option.label}
+                        </label>
+                    ))}
+                </fieldset>
+                <button className="primaryButton" onClick={generateBuild} disabled={isLoading}>
+                    {isLoading ? "Генерация…" : "Сгенерировать"}
                 </button>
-                <SelectButton
-                    selected={selectedBuildOption}
-                    onChange={changeSelection}
-                    options={buildSelectionOptions}
-                    onButtonClick={selected => generateBuild(selected.value)}
-                />
             </div>
+            {build && <BuildCard build={build} characterRole={side} isNew={!mode} />}
         </div>
     );
-};
+}
 
 export default BuildGeneratorPage;
