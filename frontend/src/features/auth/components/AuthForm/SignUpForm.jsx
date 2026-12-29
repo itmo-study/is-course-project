@@ -2,6 +2,7 @@ import {signUp} from "../../api/authApi.js";
 import {useState} from "react";
 import {useAuthForm} from "../../hooks/useAuthForm.js";
 import {useNotification} from "../../../../shared/notifications/NotificationProvider.jsx";
+import styles from "./AuthForm.module.css";
 
 function SignUpForm({ onSignIn }) {
     const { addNotification } = useNotification();
@@ -36,71 +37,60 @@ function SignUpForm({ onSignIn }) {
     };
 
     return (
-        <div>
-            <form onSubmit={handleSubmit}>
+        <>
+            <form className={styles.form} onSubmit={handleSubmit}>
                 <label>
-                    Введите имя пользователя:<br/>
+                    Имя пользователя
                     <input
                         value={username}
                         onChange={e => setUsername(e.target.value)}
                         onBlur={() => setIsUsernameTouched(true)}
-                        className="login-input"
                         type="text"
                     />
-                </label><br/>
+                </label>
+                {isUsernameTouched && isUsernameInvalid && (
+                    <p>Введите не менее 4 символов. Допустимы только латинские буквы и цифры.</p>
+                )}
                 <label>
+                    Пароль
+                    <input
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        onBlur={() => setIsPasswordTouched(true)}
+                        type="password"
+                    />
+                </label>
+                <label>
+                    Повторите пароль
+                    <input
+                        value={confirmPassword}
+                        onChange={e => setConfirmPassword(e.target.value)}
+                        onBlur={() => setIsConfirmPasswordTouched(true)}
+                        type="password"
+                    />
+                </label>
+                {isPasswordTouched && isConfirmPasswordTouched && hasPasswordMismatch && (
+                    <p>Пароли не совпадают.</p>
+                )}
+                <label className={styles.admin}>
                     <input
                         checked={isAdmin}
                         onChange={e => setIsAdmin(e.target.checked)}
                         type="checkbox"
                     />
-                    Администратор?<br/>
-                </label><br/>
-                <label>
-                    Введите пароль:<br/>
-                    <input
-                        value={password}
-                        onChange={e => setPassword(e.target.value)}
-                        onBlur={() => setIsPasswordTouched(true)}
-                        className="password-input"
-                        type="password"
-                    />
-                </label><br/>
-                <label>
-                    Повторите пароль:<br/>
-                    <input
-                        value={confirmPassword}
-                        onChange={e => setConfirmPassword(e.target.value)}
-                        onBlur={() => setIsConfirmPasswordTouched(true)}
-                        className="password-input"
-                        type="password"
-                    />
-                </label><br/>
-
-                {
-                    responseError !== "" && <p style={{color: "red"}}>{responseError}</p>
-                }
-
-                {
-                    (isUsernameTouched && isUsernameInvalid) &&
-                    <p style={{color: "red"}}>
-                        Имя пользователя должно содержать минимум 4 символа!<br/>
-                        Имя пользователя может содержать строчные и заглавные символы латинского алфавита и цифры.
-                    </p>
-                }
-
-                {
-                    (isPasswordTouched && isConfirmPasswordTouched && hasPasswordMismatch)
-                        && <p style={{color: "red"}}>Пароли не совпадают!</p>
-                }
+                    Запросить права администратора
+                </label>
+                {responseError && <p>{responseError}</p>}
 
                 <button type="submit" disabled={!canSubmit || isSubmitting}>
                     Зарегистрироваться
                 </button>
             </form>
-            <br/>
-            <button type="button" onClick={onSignIn} disabled={isSubmitting}>Войти</button>
-        </div>
+            <div className={styles.switchMode}>
+                Уже есть аккаунт?{" "}
+                <button type="button" onClick={onSignIn} disabled={isSubmitting}>Войти</button>
+            </div>
+        </>
     )
 }
 

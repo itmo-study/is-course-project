@@ -1,0 +1,43 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    text-align: left;
+}
+
+.form input:not([type="checkbox"]) {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+}
+
+.admin {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin input {
+    margin: 0;
+    accent-color: var(--primary-color);
+}
+
+.form p {
+    margin: 0;
+    color: #a32d25;
+    overflow-wrap: anywhere;
+}
+
+.switchMode button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--primary-color);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.switchMode button:hover {
+    color: var(--hover-color);
+}

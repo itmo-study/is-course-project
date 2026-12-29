@@ -12,6 +12,7 @@ function AuthPage() {
 
     return (
         <div className={`formPanel ${styles.wrapper}`}>
+            <h1>{isSignInMode ? "Вход" : "Регистрация"}</h1>
             {isSignInMode ? (
                 <SignInForm
                     redirectPath={redirectPath}

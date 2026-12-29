@@ -15,6 +15,7 @@ function MenuLink({to, icon, children, active = false}) {
 function NavigationBar() {
     const {isAuthenticated, username, logout, hasRole} = useAuth();
     const characterPage = useMatch("/character/:side/:id");
+    const authPage = useMatch("/auth");
 
     return (
         <aside className={styles.sidebar}>
@@ -34,19 +35,19 @@ function NavigationBar() {
                 )}
             </nav>
 
-            <div className={styles.account}>
-                {isAuthenticated ? (
-                    <>
-                        <MenuLink to="/id" icon="user-circle">{username}</MenuLink>
-                        <button type="button" onClick={logout}>
-                            <i className="fas fa-fw fa-sign-out-alt" aria-hidden="true" />
-                            Выйти
-                        </button>
-                    </>
-                ) : (
+            {isAuthenticated ? (
+                <div className={styles.account}>
+                    <MenuLink to="/id" icon="user-circle">{username}</MenuLink>
+                    <button type="button" onClick={logout}>
+                        <i className="fas fa-fw fa-sign-out-alt" aria-hidden="true" />
+                        Выйти
+                    </button>
+                </div>
+            ) : !authPage && (
+                <div className={styles.account}>
                     <MenuLink to="/auth" icon="sign-in-alt">Войти</MenuLink>
-                )}
-            </div>
+                </div>
+            )}
         </aside>
     );
 }

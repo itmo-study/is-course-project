@@ -2,6 +2,7 @@ import {useAuth} from "../../../../shared/session/AuthContext.js";
 import {useNavigate} from "react-router-dom";
 import {useState} from "react";
 import {useAuthForm} from "../../hooks/useAuthForm.js";
+import styles from "./AuthForm.module.css";
 
 function SignInForm({ redirectPath, onSignUp }) {
     const { signIn } = useAuth();
@@ -30,43 +31,37 @@ function SignInForm({ redirectPath, onSignUp }) {
     };
 
     return (
-        <div>
-            <form onSubmit={handleSubmit}>
+        <>
+            <form className={styles.form} onSubmit={handleSubmit}>
                 <label>
-                    Введите имя пользователя:<br/>
+                    Имя пользователя
                     <input
                         value={username}
                         onChange={e => setUsername(e.target.value)}
                         onBlur={() => setIsUsernameTouched(true)}
-                        className="login-input"
                         type="text"
                     />
-                </label><br/>
+                </label>
+                {isUsernameTouched && isUsernameInvalid && <p>Неверное имя пользователя.</p>}
                 <label>
-                    Введите пароль:<br/>
+                    Пароль
                     <input
                         value={password}
                         onChange={e => setPassword(e.target.value)}
-                        className="password-input"
                         type="password"
                     />
-                </label><br/>
-
-                {
-                    (isUsernameTouched && isUsernameInvalid) && <p style={{color: "red"}}>Неверное имя пользователя.</p>
-                }
-
-                {
-                    responseError !== "" && <p style={{color: "red"}}>{responseError}</p>
-                }
+                </label>
+                {responseError && <p>{responseError}</p>}
 
                 <button type="submit" disabled={!canSubmit || isSubmitting}>
                     Войти
                 </button>
             </form>
-            <br/>
-            <button type="button" onClick={onSignUp} disabled={isSubmitting}>Регистрация</button>
-        </div>
+            <div className={styles.switchMode}>
+                Нет аккаунта?{" "}
+                <button type="button" onClick={onSignUp} disabled={isSubmitting}>Зарегистрироваться</button>
+            </div>
+        </>
     )
 }
 
