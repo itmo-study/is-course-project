@@ -42,7 +42,19 @@ const PerkSelector = ({ initialPerks, onSelect, closeModal, side }) => {
             <h2>Выберите перки</h2>
             <div>
                 <strong>Выбрано {selectedPerks.length} из {perkSlotCount}</strong>
-                <div>{selectedPerks.map(perk => perk.name).join(", ") || "Без перков"}</div>
+                <div className={styles.selectedPerks}>
+                    {selectedPerks.length === 0 && "Без перков"}
+                    {selectedPerks.map(perk => (
+                        <button
+                            key={perk.id}
+                            type="button"
+                            aria-label={`Снять выбор перка «${perk.name}»`}
+                            onClick={() => handleSelect(perk)}
+                        >
+                            {perk.name} ×
+                        </button>
+                    ))}
+                </div>
             </div>
             <input
                 type="text"

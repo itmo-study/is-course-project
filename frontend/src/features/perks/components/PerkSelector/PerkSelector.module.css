@@ -30,9 +30,20 @@
     accent-color: var(--primary-color);
 }
 
-.actions {
+.selectedPerks, .actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.5rem;
+}
+
+.selectedPerks {
+    margin-top: 0.5rem;
+    min-height: 2rem;
+    align-items: center;
+}
+
+.selectedPerks button {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
 }
