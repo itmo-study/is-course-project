@@ -1,26 +1,16 @@
-.wrapper {
+.header {
     display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem; /* Отступ между именем и ролью */
+    margin-bottom: 1rem;
 }
 
-.summary {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    text-align: center;
-}
-
-.summary p {
-    margin: 0;
+.header h1 {
     overflow-wrap: anywhere;
 }
 
-.switchContainer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 10px; /* Отступ между свитчами */
+.header span {
+    color: #62645e;
+    font-size: 0.875rem;
 }

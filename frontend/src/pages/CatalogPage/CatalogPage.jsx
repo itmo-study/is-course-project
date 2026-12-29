@@ -1,6 +1,7 @@
 import {useSearchParams} from "react-router-dom";
 import CatalogResults from "../../features/catalog/CatalogResults.jsx";
 import {sideOptions} from "../../features/characters/sideOptions.js";
+import Tabs from "../../shared/ui/Tabs/Tabs.jsx";
 import ToggleSwitch from "../../shared/ui/ToggleSwitch/ToggleSwitch.jsx";
 import styles from "./CatalogPage.module.css";
 
@@ -27,18 +28,7 @@ function CatalogPage() {
     return (
         <div className={styles.catalog}>
             <h1>Каталог</h1>
-            <div className={styles.tabs}>
-                {tabs.map(item => (
-                    <button
-                        key={item.value}
-                        type="button"
-                        aria-pressed={tab === item}
-                        onClick={() => updateFilter("tab", item.value)}
-                    >
-                        {item.label}
-                    </button>
-                ))}
-            </div>
+            <Tabs options={tabs} selected={tab.value} onChange={value => updateFilter("tab", value)} />
 
             <div className={styles.filters}>
                 {tab.value !== "dlcs" && (

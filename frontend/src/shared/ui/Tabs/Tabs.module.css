@@ -1,0 +1,24 @@
+.tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.tabs button {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 0.5rem 0;
+}
+
+.tabs button:hover, .tabs button[aria-pressed="true"] {
+    color: var(--primary-color);
+}
+
+.tabs button[aria-pressed="true"] {
+    border-color: currentColor;
+}
