@@ -50,19 +50,15 @@ const DiceRoller = () => {
     };
 
     return (
-        <div className={styles.diceRoller}>
-            <h1>Бросок кубика</h1>
+        <>
+            <h1>Кубик d20</h1>
+            <div className={`${styles.dice} ${isRolling ? styles.rolling : ""}`}>
+                {result ?? "?"}
+            </div>
             <button className="primaryButton" onClick={rollDice} disabled={isRolling}>
                 {isRolling ? 'Бросаем…' : 'Бросить'}
             </button>
-            <div className={styles.diceContainer}>
-                <div className={`${styles.dice} ${isRolling ? styles.rolling : ""}`}>
-                    {isRolling ? '?' : result || '?'}
-                </div>
-
-            </div>
-            {result && !isRolling && <p className={styles.result}>Результат: {result}</p>}
-        </div>
+        </>
     );
 };
 

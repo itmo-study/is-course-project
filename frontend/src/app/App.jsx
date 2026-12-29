@@ -34,7 +34,7 @@ const routes = [
     {path: "/character/:side/:id", title: "Персонаж", element: <CharacterPage />},
     {path: "/add-match", title: "Добавление матча", element: <CreateMatchPage />, requiredRoles: ["ROLE_USER"]},
     {path: "/generate-build", title: "Генератор билдов", element: <BuildGeneratorPage />, requiredRoles: ["ROLE_USER"]},
-    {path: "/roll-dice", title: "Бросок кубика", element: <DiceRollerPage />, requiredRoles: ["ROLE_USER"]},
+    {path: "/roll-dice", title: "Кубик d20", element: <DiceRollerPage />, requiredRoles: ["ROLE_USER"]},
     {path: "/id", title: "Профиль", element: <ProfilePage />, requiredRoles: ["ROLE_USER"]},
     {path: "*", title: "Страница не найдена", element: <NotFoundPage />}
 ];
